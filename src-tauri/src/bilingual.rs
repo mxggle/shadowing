@@ -4,6 +4,19 @@
 //! by their script, so the sentence keeps only what is said and the translation shows under it.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// Whether bilingual subtitles are split (the default) or read as one sentence per cue, both
+/// languages together, the way versions before 0.21 read them (setting `bilingual_split`).
+static SPLIT: AtomicBool = AtomicBool::new(true);
+
+pub fn set_split(split: bool) {
+    SPLIT.store(split, Ordering::Relaxed);
+}
+
+pub fn splits() -> bool {
+    SPLIT.load(Ordering::Relaxed)
+}
 
 /// The kind of writing a line is in: enough to tell the two languages of a bilingual cue apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

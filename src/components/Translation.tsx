@@ -5,7 +5,7 @@ import { useKeys } from "../hooks/useKeys";
 import { t, tk } from "../lib/i18n";
 import { fromSubtitles, targetLanguage, TRANSLATE_LANGUAGES, TRANSLATION_MODES, translationModeOf, translationOf, type TranslationMode } from "../lib/translation";
 import { useApp } from "../store";
-import { Button, fieldClass, Kbd, TextLink } from "./ui";
+import { Button, fieldClass, Kbd, Segmented, TextLink } from "./ui";
 
 /**
  * 译文 under a sentence's text. Blurred (模糊), it's there to check yourself: hovering shows it,
@@ -103,12 +103,24 @@ export function TranslationButton() {
 }
 
 function TranslationMenu({ mode, keyName, close }: { mode: TranslationMode; keyName: string; close: () => void }) {
+  const subtitles = useApp((s) => fromSubtitles(s.transcript));
+  const bilingual = useApp((s) => !!s.transcript?.bilingual);
+  const split = useApp((s) => s.settings.bilingualSplit);
+  return (
+    <div role="dialog" aria-label={t("译文")} className="absolute top-full right-0 z-20 mt-2 w-[284px] origin-top-right animate-pop-in rounded-[12px] bg-raised p-1 shadow-lift">
+      {bilingual && <Bilingual split={split} />}
+      {/* Read as one sentence, the translation is in the line: nothing below applies. */}
+      {(!bilingual || split) && <TranslationChoices mode={mode} keyName={keyName} close={close} subtitles={subtitles} />}
+    </div>
+  );
+}
+
+function TranslationChoices({ mode, keyName, close, subtitles }: { mode: TranslationMode; keyName: string; close: () => void; subtitles: boolean }) {
   const { setTranslation, setTranslateTo } = useApp.getState();
   const translateTo = useApp((s) => s.settings.translateTo);
   const target = useApp((s) => targetLanguage(s.settings.translateTo, s.lang));
-  const subtitles = useApp((s) => fromSubtitles(s.transcript));
   return (
-    <div role="dialog" aria-label={t("译文")} className="absolute top-full right-0 z-20 mt-2 w-[284px] origin-top-right animate-pop-in rounded-[12px] bg-raised p-1 shadow-lift">
+    <>
       <div role="radiogroup" aria-label={t("译文")}>
         {TRANSLATION_MODES.map((m) => (
           <button
@@ -152,6 +164,32 @@ function TranslationMenu({ mode, keyName, close }: { mode: TranslationMode; keyN
         <Kbd className="justify-self-start">{keyName}</Kbd>
         <span>{t("显示 → 模糊 → 不显示")}</span>
       </div>
+    </>
+  );
+}
+
+/**
+ * Bilingual subtitles (a line as said and a translation line in each cue): the translation
+ * under the sentence, to blur or hide, or both read as one sentence, as in the file.
+ */
+function Bilingual({ split }: { split: boolean }) {
+  const { setBilingualSplit } = useApp.getState();
+  return (
+    <div className={`px-2.5 pt-2 pb-2.5 ${split ? "mb-0.5 border-b border-line" : ""}`}>
+      <div className="text-[13px] font-medium">{t("双语字幕")}</div>
+      <p className="mt-px text-[11px] leading-relaxed text-faint">
+        {split ? t("字幕自带的译文放在原文下面，可以模糊或不显示。") : t("原文和译文连成一句，和字幕文件里一样。")}
+      </p>
+      <Segmented
+        label={t("双语字幕")}
+        value={split}
+        choices={[
+          { value: true, label: t("分开显示") },
+          { value: false, label: t("连成一句") },
+        ]}
+        onChange={(v) => void setBilingualSplit(v)}
+        className="mt-2"
+      />
     </div>
   );
 }

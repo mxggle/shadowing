@@ -59,6 +59,10 @@ pub struct Transcript {
     /// a sentence cut or joined no longer has one.
     #[serde(default, skip_serializing_if = "Translations::is_empty")]
     pub translations: Translations,
+    /// The subtitles are bilingual: true also when the learner reads them as one sentence per
+    /// cue (setting `bilingual_split` off), which leaves `translations` empty.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bilingual: bool,
 }
 
 /// Sentence text → its translation.
@@ -74,7 +78,29 @@ impl Transcript {
             edited: false,
             sections,
             translations: Translations::new(),
+            bilingual: false,
         }
+    }
+
+    /// As the learner reads it: bilingual subtitles split into what is said and its translation,
+    /// or, with `bilingual_split` off, each translation put back after its sentence as one line.
+    /// A copy saved split (imported subtitles) puts each translation after its sentence.
+    pub(crate) fn into_read(self) -> Self {
+        self.read_split(crate::bilingual::splits())
+    }
+
+    pub(crate) fn read_split(mut self, split: bool) -> Self {
+        self.bilingual |= !self.translations.is_empty();
+        if split || self.translations.is_empty() {
+            return self;
+        }
+        let translations = std::mem::take(&mut self.translations);
+        for s in &mut self.sentences {
+            if let Some(theirs) = translations.get(&s.text) {
+                s.text = subtitles::join_lines(&[s.text.clone(), theirs.clone()]);
+            }
+        }
+        self
     }
 
     /// Sections that fit the sentences, found afresh when there are none.
@@ -141,10 +167,10 @@ pub fn read_subtitle(path: &Path, source: Source) -> Result<Transcript, String> 
     let lrc = path
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("lrc"));
-    let (sentences, translations) = if lrc {
-        (lrc::parse(&text)?, Translations::new())
+    let (sentences, translations, bilingual) = if lrc {
+        (lrc::parse(&text)?, Translations::new(), false)
     } else {
-        subtitles::parse_bilingual(&text)?
+        subtitles::parse_bilingual(&text, crate::bilingual::splits())?
     };
     let origin = path
         .file_name()
@@ -152,6 +178,7 @@ pub fn read_subtitle(path: &Path, source: Source) -> Result<Transcript, String> 
         .unwrap_or_default();
     let mut transcript = Transcript::new(source, origin, sentences);
     transcript.translations = translations;
+    transcript.bilingual = bilingual;
     Ok(transcript)
 }
 
@@ -259,7 +286,9 @@ pub(crate) fn authorize(
 
 /// What a track shows: the transcript saved for it, else a subtitle file next to it.
 pub(crate) fn current(state: &AppState, audio: &Path, dir: &Path, key: &str) -> Option<Transcript> {
-    load(dir, key).or_else(|| sidecar(state, audio))
+    load(dir, key)
+        .or_else(|| sidecar(state, audio))
+        .map(Transcript::into_read)
 }
 
 /// The transcript a track shows, for an audio path the app may read.
@@ -385,7 +414,7 @@ pub async fn transcript_import(
     let file = picked.into_path().map_err(|e| e.to_string())?;
     let transcript = read_subtitle(&file, Source::Imported)?;
     save(&dir, &key, &transcript).map_err(|e| e.to_string())?;
-    Ok(Some(transcript))
+    Ok(Some(transcript.into_read()))
 }
 
 /// Asks first; returns what the track falls back to (a sidecar, or nothing).

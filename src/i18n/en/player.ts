@@ -157,6 +157,11 @@ export const player: Record<string, Entry> = {
   "悬停看译文，点一下一直显示": "Hover to see the translation, click to keep it shown",
   点一下再模糊: "Click to blur it again",
   翻译成: "Translate into",
+  双语字幕: "Bilingual subtitles",
+  "字幕自带的译文放在原文下面，可以模糊或不显示。": "The subtitles' own translation goes under the original, where you can blur it or turn it off.",
+  "原文和译文连成一句，和字幕文件里一样。": "The original and its translation stay together as one sentence, as in the subtitle file.",
+  分开显示: "Separate",
+  连成一句: "Together",
   "跟随界面（{name}）": "Interface ({name})",
   "字幕文件自带译文，直接用它的；没有译文的句子由「句子解释」的 AI 翻译。":
     "The subtitle file comes with translations, so those are used; sentences without one are translated by the explanations AI.",

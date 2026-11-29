@@ -81,6 +81,9 @@ pub struct Settings {
     pub translation: String,
     /// The language translations are made in ("zh-Hans", "en"…); "" follows the interface.
     pub translate_to: String,
+    /// Bilingual subtitles: the translation line under each sentence (true), or both languages
+    /// read as one sentence per cue, as before 0.21 (see bilingual.rs).
+    pub bilingual_split: bool,
     /// Keys the learner chose for the player's actions (action id → key); only those that
     /// differ from the defaults (src/lib/keymap.ts).
     pub shortcuts: std::collections::BTreeMap<String, String>,
@@ -139,6 +142,7 @@ impl Default for Settings {
             hide_how: "hide".into(),
             translation: "show".into(),
             translate_to: String::new(),
+            bilingual_split: true,
             shortcuts: Default::default(),
             media_keys: true,
             ui_language: String::new(),

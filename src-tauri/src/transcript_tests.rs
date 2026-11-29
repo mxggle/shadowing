@@ -17,6 +17,7 @@ fn transcript(text: &str) -> Transcript {
         edited: false,
         sections: sections::whole(),
         translations: Default::default(),
+        bilingual: false,
     }
 }
 
@@ -278,4 +279,18 @@ fn an_edit_keeps_the_subtitles_translation_and_a_repeated_line_keeps_its_own() {
     apply_edits(&mut t, &[edit(1, "Hi")]).unwrap();
     assert!(!t.translations.contains_key("Hello"));
     assert_eq!(t.translations.get("Hi").map(String::as_str), Some("你好"));
+}
+
+#[test]
+fn split_subtitles_saved_read_as_one_sentence_when_not_split() {
+    let mut t = transcript("今日は暑いね");
+    t.translations
+        .insert("今日は暑いね".into(), "今天好热啊".into());
+    let split = t.clone().read_split(true);
+    assert_eq!(split.sentences[0].text, "今日は暑いね");
+    assert!(split.bilingual);
+    let together = t.read_split(false);
+    assert_eq!(together.sentences[0].text, "今日は暑いね今天好热啊");
+    assert!(together.translations.is_empty());
+    assert!(together.bilingual);
 }

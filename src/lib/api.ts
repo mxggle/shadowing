@@ -115,6 +115,8 @@ export interface Settings {
   translation: TranslationMode;
   /** The language translations are made in ("zh-Hans", "en"…); "" follows the interface. */
   translateTo: string;
+  /** Bilingual subtitles: the translation line under each sentence (true), or both languages as one sentence per cue. */
+  bilingualSplit: boolean;
   /** Keys the learner chose (action → key), only those that differ from the defaults (lib/keymap.ts). */
   shortcuts: Record<string, string>;
   /** 媒体键: the keyboard's ⏯ ⏮ ⏭ and a headset's buttons work the player (lib/mediaKeys.ts). */
@@ -337,6 +339,8 @@ export interface Transcript {
   sections?: Section[];
   /** Translations that came with bilingual subtitles: sentence text → translation. */
   translations?: Record<string, string>;
+  /** The subtitles are bilingual (also when read as one sentence per cue, with no `translations`). */
+  bilingual?: boolean;
 }
 
 /** A word the AI thinks was misheard, shown under its sentence until accepted or ignored. */
@@ -608,6 +612,8 @@ export const api = {
   saveSettings: (settings: Settings) => invoke<void>("save_settings", { settings }),
   /** Saves the interface language and returns the one now in use. */
   setUiLanguage: (language: LangSetting) => invoke<Lang>("set_ui_language", { language }),
+  /** Bilingual subtitles split into sentence and translation, or not; transcripts read from now on follow it. */
+  setBilingualSplit: (split: boolean) => invoke<void>("set_bilingual_split", { split }),
   saveGuide: (guide: Guide) => invoke<void>("guide_save", { guide }),
   /** The bundled practice clip (Japanese for "ja", English otherwise), with its subtitles beside it. */
   sampleTrack: (language: string) => invoke<Track>("sample_track", { language }),

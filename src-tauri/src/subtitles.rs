@@ -36,12 +36,16 @@ fn utf16(bytes: &[u8], word: fn([u8; 2]) -> u16) -> Option<String> {
 /// lines as said (see bilingual.rs).
 #[cfg(test)]
 pub fn parse(text: &str) -> Result<Vec<Sentence>, String> {
-    parse_bilingual(text).map(|(sentences, _)| sentences)
+    parse_bilingual(text, true).map(|(sentences, _, _)| sentences)
 }
 
 /// The cues as `parse` reads them, and for bilingual subtitles each sentence's translation
-/// (sentence text → its translation lines).
-pub fn parse_bilingual(text: &str) -> Result<(Vec<Sentence>, Translations), String> {
+/// (sentence text → its translation lines), and whether they are bilingual. Not `split`
+/// (setting `bilingual_split` off), a bilingual cue stays one sentence in both its languages.
+pub fn parse_bilingual(
+    text: &str,
+    split: bool,
+) -> Result<(Vec<Sentence>, Translations, bool), String> {
     struct Cue {
         start: f64,
         end: f64,
@@ -79,6 +83,8 @@ pub fn parse_bilingual(text: &str) -> Result<(Vec<Sentence>, Translations), Stri
         &cues.iter().map(|c| c.lines.clone()).collect::<Vec<_>>(),
         reader,
     );
+    let bilingual = other.is_some();
+    let other = other.filter(|_| split);
     let mut out: Vec<Sentence> = Vec::new();
     let mut translations = Translations::new();
     for Cue { start, end, lines } in cues {
@@ -115,7 +121,7 @@ pub fn parse_bilingual(text: &str) -> Result<(Vec<Sentence>, Translations), Stri
             crate::i18n::pick("文件里没有找到字幕", "No subtitles found in the file").into(),
         );
     }
-    Ok((out, translations))
+    Ok((out, translations, bilingual))
 }
 
 fn parse_timing(line: &str) -> Option<(f64, f64)> {
@@ -242,9 +248,24 @@ mod tests {
     fn bilingual_cues_keep_the_translation_apart() {
         let srt = "1\n00:00:01,000 --> 00:00:02,000\n今日は暑いね\n今天好热啊\n\n\
                    2\n00:00:03,000 --> 00:00:04,000\nそうだね\n是啊\n";
-        let (s, tr) = parse_bilingual(srt).unwrap();
+        let (s, tr, bilingual) = parse_bilingual(srt, true).unwrap();
         assert_eq!(texts(&s), ["今日は暑いね", "そうだね"]);
         assert_eq!(tr.get("そうだね").map(String::as_str), Some("是啊"));
+        assert!(bilingual);
+    }
+
+    #[test]
+    fn bilingual_cues_read_together_when_not_split() {
+        // Chinese first, as in the file: one sentence per cue, as before 0.21.
+        let srt = "1\n00:00:01,000 --> 00:00:02,000\n今天好热啊\n今日は暑いね\n\n\
+                   2\n00:00:03,000 --> 00:00:04,000\n是啊\nそうだね\n";
+        let (s, tr, bilingual) = parse_bilingual(srt, false).unwrap();
+        assert_eq!(texts(&s), ["今天好热啊今日は暑いね", "是啊そうだね"]);
+        assert!(tr.is_empty());
+        assert!(bilingual);
+        let (_, _, one_language) =
+            parse_bilingual("1\n00:00:01,000 --> 00:00:02,000\nHello\n", false).unwrap();
+        assert!(!one_language);
     }
 
     #[test]

@@ -240,7 +240,16 @@ fn set_last_track(state: State<AppState>, path: Option<String>) -> Result<(), St
 
 #[tauri::command]
 fn save_settings(state: State<AppState>, settings: Settings) -> Result<(), String> {
+    bilingual::set_split(settings.bilingual_split);
     state.update(|d| d.settings = settings)
+}
+
+/// Splits bilingual subtitles into sentence and translation, or not; saved and used from the
+/// next reading of a transcript on.
+#[tauri::command]
+fn set_bilingual_split(state: State<AppState>, split: bool) -> Result<(), String> {
+    bilingual::set_split(split);
+    state.update(|d| d.settings.bilingual_split = split)
 }
 
 /// Saves the interface language ("", "zh" or "en") and returns the language now in use.
@@ -332,6 +341,7 @@ pub fn run() {
                 }
             };
             i18n::apply(&data.settings.ui_language);
+            bilingual::set_split(data.settings.bilingual_split);
             update::retitle_menu(app.handle());
             app.manage(AppState::new(
                 state_path,
@@ -387,6 +397,7 @@ pub fn run() {
             set_last_track,
             save_settings,
             set_ui_language,
+            set_bilingual_split,
             log_line,
             guide::guide_save,
             anki::anki_add,
