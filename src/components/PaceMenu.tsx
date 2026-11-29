@@ -24,7 +24,7 @@ import {
 import { sentenceIndexAt } from "../lib/sentences";
 import { paceSettingsOf } from "../paceSlice";
 import { useApp } from "../store";
-import { Kbd, Stepper, TextLink } from "./ui";
+import { Kbd, Segmented, Stepper, TextLink } from "./ui";
 
 /** How long it pauses and how many times each sentence plays; any change turns it on. */
 export function PaceMenu() {
@@ -202,32 +202,4 @@ function ModeHint({ pace, goOn }: { pace: PaceSettings; goOn: string }) {
     case "length":
       return pauseLengthOf(pace.pauseLength) === "custom" ? t("长句停得久，短句停得短：停的时间 = 句长 × 倍数，至少 1 秒。") : t("长句停得久，短句停得短。标准是句长再加 1 秒。");
   }
-}
-
-/** A row of choices, the chosen one white with a thin line (like the other pickers in the menus). */
-function Segmented<V extends string | boolean>({ label, value, choices, onChange, className = "", small }: {
-  label: string;
-  value: V | null;
-  choices: { value: V; label: string }[];
-  onChange: (value: V) => void;
-  className?: string;
-  small?: boolean;
-}) {
-  return (
-    <div className={`tint flex rounded-[10px] p-[3px] ${className}`} role="radiogroup" aria-label={label}>
-      {choices.map((c) => (
-        <button
-          key={String(c.value)}
-          role="radio"
-          aria-checked={c.value === value}
-          onClick={() => onChange(c.value)}
-          className={`${small ? "h-[24px]" : "h-[26px]"} min-w-0 flex-1 truncate rounded-[7px] px-1 text-[12px] transition-[background-color,color,box-shadow] duration-150 ${
-            c.value === value ? "bg-raised font-medium text-fg shadow-[0_0_0_1px_var(--line)]" : "text-muted hover:text-fg"
-          }`}
-        >
-          {c.label}
-        </button>
-      ))}
-    </div>
-  );
 }

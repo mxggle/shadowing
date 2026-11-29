@@ -139,3 +139,31 @@ export const fieldClass =
 export function fillNodes(text: string, nodes: Record<string, ReactNode>): ReactNode {
   return text.split(/\{(\w+)\}/).map((part, i) => (i % 2 ? <Fragment key={i}>{part in nodes ? nodes[part] : `{${part}}`}</Fragment> : part));
 }
+
+/** A row of choices, the chosen one white with a thin line (like the other pickers in the menus). */
+export function Segmented<V extends string | boolean>({ label, value, choices, onChange, className = "", small }: {
+  label: string;
+  value: V | null;
+  choices: { value: V; label: string }[];
+  onChange: (value: V) => void;
+  className?: string;
+  small?: boolean;
+}) {
+  return (
+    <div className={`tint flex rounded-[10px] p-[3px] ${className}`} role="radiogroup" aria-label={label}>
+      {choices.map((c) => (
+        <button
+          key={String(c.value)}
+          role="radio"
+          aria-checked={c.value === value}
+          onClick={() => onChange(c.value)}
+          className={`${small ? "h-[24px]" : "h-[26px]"} min-w-0 flex-1 truncate rounded-[7px] px-1 text-[12px] transition-[background-color,color,box-shadow] duration-150 ${
+            c.value === value ? "bg-raised font-medium text-fg shadow-[0_0_0_1px_var(--line)]" : "text-muted hover:text-fg"
+          }`}
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -4,7 +4,7 @@
 import { api, type Settings } from "./lib/api";
 import { featureReady } from "./lib/aiReady";
 import { t } from "./lib/i18n";
-import { batches, nextTranslationMode, targetLanguage, untranslated, type TranslationMode } from "./lib/translation";
+import { batches, fromSubtitles, nextTranslationMode, targetLanguage, untranslated, type TranslationMode } from "./lib/translation";
 import type { AppState } from "./store";
 
 export type TranslateStatus =
@@ -24,6 +24,8 @@ export interface TranslateState {
   /** T: 显示 → 模糊 → 不显示. */
   cycleTranslation(): void;
   setTranslateTo(code: string): void;
+  /** Bilingual subtitles: translation under each sentence, or both languages as one sentence (read the track again). */
+  setBilingualSplit(split: boolean): Promise<void>;
 }
 
 type Get = () => AppState;
@@ -44,7 +46,8 @@ export function createTranslateSlice(set: Set, get: Get, persistSettings: (patch
       if (!current || !transcript) return status("", { state: "idle" });
       const target = targetLanguage(settings.translateTo, lang);
       const key = `${current.path}\n${target}`;
-      if (settings.translation === "off") return status(key, { state: "idle" });
+      // Bilingual subtitles read as one sentence each already have their translation in the line.
+      if (settings.translation === "off" || (transcript.bilingual && !fromSubtitles(transcript))) return status(key, { state: "idle" });
       const kept = await api.savedTranslations(current.path, target).catch(() => ({}));
       if (mine !== generation) return;
       set({ translations: { key, byText: kept, status: { state: "idle" } } });
@@ -79,6 +82,13 @@ export function createTranslateSlice(set: Set, get: Get, persistSettings: (patch
 
     setTranslateTo(translateTo) {
       persistSettings({ translateTo });
+    },
+
+    async setBilingualSplit(bilingualSplit) {
+      set({ settings: { ...get().settings, bilingualSplit } });
+      await api.setBilingualSplit(bilingualSplit);
+      const { current, transcript } = get();
+      if (current && transcript?.bilingual) await get().loadTranscript(current.path);
     },
   };
 }
