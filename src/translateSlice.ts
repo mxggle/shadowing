@@ -4,7 +4,7 @@
 import { api, type Settings } from "./lib/api";
 import { featureReady } from "./lib/aiReady";
 import { t } from "./lib/i18n";
-import { batches, fromSubtitles, nextTranslationMode, targetLanguage, untranslated, type TranslationMode } from "./lib/translation";
+import { batches, nextTranslationMode, targetLanguage, untranslated, type TranslationMode } from "./lib/translation";
 import type { AppState } from "./store";
 
 export type TranslateStatus =
@@ -47,7 +47,7 @@ export function createTranslateSlice(set: Set, get: Get, persistSettings: (patch
       const target = targetLanguage(settings.translateTo, lang);
       const key = `${current.path}\n${target}`;
       // Bilingual subtitles read as one sentence each already have their translation in the line.
-      if (settings.translation === "off" || (transcript.bilingual && !fromSubtitles(transcript))) return status(key, { state: "idle" });
+      if (settings.translation === "off" || (transcript.bilingual && !settings.bilingualSplit)) return status(key, { state: "idle" });
       const kept = await api.savedTranslations(current.path, target).catch(() => ({}));
       if (mine !== generation) return;
       set({ translations: { key, byText: kept, status: { state: "idle" } } });

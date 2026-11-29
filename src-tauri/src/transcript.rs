@@ -59,10 +59,12 @@ pub struct Transcript {
     /// a sentence cut or joined no longer has one.
     #[serde(default, skip_serializing_if = "Translations::is_empty")]
     pub translations: Translations,
-    /// The subtitles are bilingual: true also when the learner reads them as one sentence per
-    /// cue (setting `bilingual_split` off), which leaves `translations` empty.
+    /// The subtitles are bilingual (they came with `translations`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub bilingual: bool,
+    /// In the subtitle file the translation came first: read as one sentence, it goes first.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub translation_first: bool,
 }
 
 /// Sentence text → its translation.
@@ -79,25 +81,52 @@ impl Transcript {
             sections,
             translations: Translations::new(),
             bilingual: false,
+            translation_first: false,
         }
     }
 
     /// As the learner reads it: bilingual subtitles split into what is said and its translation,
-    /// or, with `bilingual_split` off, each translation put back after its sentence as one line.
-    /// A copy saved split (imported subtitles) puts each translation after its sentence.
+    /// or, with `bilingual_split` off, each sentence and its translation as one line.
     pub(crate) fn into_read(self) -> Self {
         self.read_split(crate::bilingual::splits())
     }
 
+    /// A sentence and its translation as one line, in the subtitle file's order.
+    pub(crate) fn together(&self, said: &str, theirs: &str) -> String {
+        let (a, b) = if self.translation_first {
+            (theirs, said)
+        } else {
+            (said, theirs)
+        };
+        subtitles::join_lines(&[a.to_string(), b.to_string()])
+    }
+
+    /// Either way round, from either way it was saved: `translations` stay (said → translation),
+    /// so a copy saved while read as one sentence (a section renamed, a sentence corrected
+    /// elsewhere) still splits again. A sentence corrected while together stays as written.
     pub(crate) fn read_split(mut self, split: bool) -> Self {
         self.bilingual |= !self.translations.is_empty();
-        if split || self.translations.is_empty() {
+        if self.translations.is_empty() {
             return self;
         }
-        let translations = std::mem::take(&mut self.translations);
-        for s in &mut self.sentences {
-            if let Some(theirs) = translations.get(&s.text) {
-                s.text = subtitles::join_lines(&[s.text.clone(), theirs.clone()]);
+        let joined: std::collections::HashMap<String, String> = self
+            .translations
+            .iter()
+            .map(|(said, theirs)| (self.together(said, theirs), said.clone()))
+            .collect();
+        for i in 0..self.sentences.len() {
+            let text = &self.sentences[i].text;
+            let new = if split {
+                (!self.translations.contains_key(text))
+                    .then(|| joined.get(text).cloned())
+                    .flatten()
+            } else {
+                self.translations
+                    .get(text)
+                    .map(|theirs| self.together(text, theirs))
+            };
+            if let Some(new) = new {
+                self.sentences[i].text = new;
             }
         }
         self
@@ -167,10 +196,10 @@ pub fn read_subtitle(path: &Path, source: Source) -> Result<Transcript, String> 
     let lrc = path
         .extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("lrc"));
-    let (sentences, translations, bilingual) = if lrc {
+    let (sentences, translations, translation_first) = if lrc {
         (lrc::parse(&text)?, Translations::new(), false)
     } else {
-        subtitles::parse_bilingual(&text, crate::bilingual::splits())?
+        subtitles::parse_bilingual(&text)?
     };
     let origin = path
         .file_name()
@@ -178,7 +207,8 @@ pub fn read_subtitle(path: &Path, source: Source) -> Result<Transcript, String> 
         .unwrap_or_default();
     let mut transcript = Transcript::new(source, origin, sentences);
     transcript.translations = translations;
-    transcript.bilingual = bilingual;
+    transcript.bilingual = !transcript.translations.is_empty();
+    transcript.translation_first = translation_first;
     Ok(transcript)
 }
 
@@ -343,15 +373,22 @@ fn apply_edits(transcript: &mut Transcript, edits: &[Edit]) -> Result<(), String
         sentence.text = text;
     }
     if !edits.is_empty() {
-        // Only what some sentence still says (the same line may be there twice).
-        let said: std::collections::HashSet<&str> = transcript
+        // Only what some sentence still says (the same line may be there twice), on its own
+        // or together with its translation (bilingual subtitles read as one sentence).
+        let said: std::collections::HashSet<String> = transcript
             .sentences
             .iter()
-            .map(|s| s.text.as_str())
+            .map(|s| s.text.clone())
             .collect();
-        transcript
+        let kept: Translations = transcript
             .translations
-            .retain(|text, _| said.contains(text.as_str()));
+            .iter()
+            .filter(|(text, theirs)| {
+                said.contains(*text) || said.contains(&transcript.together(text, theirs))
+            })
+            .map(|(a, b)| (a.clone(), b.clone()))
+            .collect();
+        transcript.translations = kept;
         transcript.own();
         transcript.edited = true;
     }
