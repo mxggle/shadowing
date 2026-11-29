@@ -36,6 +36,7 @@ fn transcript() -> Transcript {
         sections: vec![section(0, None), section(2, Some("駅で")), section(4, None)],
         translations: Default::default(),
         bilingual: false,
+        translation_first: false,
     }
 }
 

@@ -18,6 +18,7 @@ fn transcript(text: &str) -> Transcript {
         sections: sections::whole(),
         translations: Default::default(),
         bilingual: false,
+        translation_first: false,
     }
 }
 
@@ -282,15 +283,43 @@ fn an_edit_keeps_the_subtitles_translation_and_a_repeated_line_keeps_its_own() {
 }
 
 #[test]
-fn split_subtitles_saved_read_as_one_sentence_when_not_split() {
+fn bilingual_subtitles_read_either_way_from_either_way_saved() {
     let mut t = transcript("今日は暑いね");
+    t.sentences.push(t.sentences[0].clone());
+    t.sentences[1].text = "そうだね".into();
     t.translations
         .insert("今日は暑いね".into(), "今天好热啊".into());
-    let split = t.clone().read_split(true);
-    assert_eq!(split.sentences[0].text, "今日は暑いね");
-    assert!(split.bilingual);
-    let together = t.read_split(false);
+    t.translations.insert("そうだね".into(), "是啊".into());
+    let together = t.clone().read_split(false);
     assert_eq!(together.sentences[0].text, "今日は暑いね今天好热啊");
-    assert!(together.translations.is_empty());
     assert!(together.bilingual);
+    // Saved while together (a section renamed), it splits again.
+    let split = together.clone().read_split(true);
+    assert_eq!(split.sentences[0].text, "今日は暑いね");
+    assert_eq!(
+        together.clone().read_split(false).sentences[0].text,
+        "今日は暑いね今天好热啊"
+    );
+    // A sentence corrected while together stays as written; the other still splits.
+    let mut edited = together;
+    apply_edits(&mut edited, &[edit(0, "今日は暑いですね今天真热")]).unwrap();
+    let split = edited.read_split(true);
+    assert_eq!(split.sentences[0].text, "今日は暑いですね今天真热");
+    assert_eq!(split.sentences[1].text, "そうだね");
+    assert_eq!(
+        split.translations.get("そうだね").map(String::as_str),
+        Some("是啊")
+    );
+}
+
+#[test]
+fn translation_first_goes_first_when_together() {
+    let mut t = transcript("How are you?");
+    t.translation_first = true;
+    t.translations
+        .insert("How are you?".into(), "你好吗？".into());
+    assert_eq!(
+        t.read_split(false).sentences[0].text,
+        "你好吗？ How are you?"
+    );
 }

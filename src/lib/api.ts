@@ -339,7 +339,7 @@ export interface Transcript {
   sections?: Section[];
   /** Translations that came with bilingual subtitles: sentence text → translation. */
   translations?: Record<string, string>;
-  /** The subtitles are bilingual (also when read as one sentence per cue, with no `translations`). */
+  /** The subtitles are bilingual (they came with `translations`; read as one sentence per cue, the text has both). */
   bilingual?: boolean;
 }
 
