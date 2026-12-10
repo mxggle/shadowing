@@ -41,7 +41,7 @@ export function ProofreadBar() {
     return (
       <div className={bar}>
         <span>{t("AI 校对用「句子解释」的服务，还没有设置好。")}</span>
-        <Button className={small} onClick={() => setSettingsOpen(true)}>
+        <Button className={small} onClick={() => setSettingsOpen(true, "ai")}>
           {t("去设置")}
         </Button>
         {close}

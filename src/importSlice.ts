@@ -29,8 +29,6 @@ export interface ImportState {
   linkImport: LinkImport | null;
   /** Downloads waiting, running (one) or failed, in the order they were asked for. */
   downloads: Download[];
-  /** Settings should scroll to this part when it opens (“更多导入方式…”). */
-  settingsFocus: "plugins" | null;
   loadPlugins(): Promise<void>;
   setPlugins(plugins: PluginInfo[]): void;
   /** Opens the sheet; with a link (or one on the clipboard) it is read at once. */
@@ -97,7 +95,6 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     plugins: [],
     linkImport: null,
     downloads: [],
-    settingsFocus: null,
 
     async loadPlugins() {
       try {
@@ -204,8 +201,8 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     },
 
     showPlugins() {
-      set({ linkImport: null, settingsFocus: "plugins" });
-      get().setSettingsOpen(true);
+      set({ linkImport: null });
+      get().setSettingsOpen(true, "plugins");
     },
 
     watchImports() {

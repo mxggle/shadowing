@@ -31,6 +31,9 @@ import { createTranscriptSlice, type LoopFrom, type TranscriptState } from "./tr
 import { createUpdateSlice, type UpdateState } from "./updateSlice";
 import { createVideoSlice, type VideoState } from "./videoSlice";
 
+/** The pages of settings (components/settings/Settings.tsx). */
+export type SettingsTab = "general" | "ai" | "shortcuts" | "plugins" | "about";
+
 export interface AppState extends TranscriptState, CorrectState, ReshapeState, ProofreadState, ExplainState, GuideState, PracticeState, UpdateState, RecordState, ReadingState, DrillState, ImportState, VideoState, AnnotateState, PaceState, HideState, TranslateState, BookState, AnkiState, FeedbackState, FolderState {
   ready: boolean;
   folder: FolderListing | null;
@@ -52,13 +55,16 @@ export interface AppState extends TranscriptState, CorrectState, ReshapeState, P
   /** Latest model download update. */
   download: DownloadStatus | null;
   settingsOpen: boolean;
+  /** Which page of settings shows; kept while the app runs, so ⌘, comes back to where you were. */
+  settingsTab: SettingsTab;
   /** Whether the recordings sidebar is shown; remembered between launches. */
   shelfOpen: boolean;
   /** Interface language in use; the app re-renders when it changes (lib/i18n.ts). */
   lang: Lang;
 
   init(): Promise<void>;
-  setSettingsOpen(open: boolean): void;
+  /** Opens (on `tab`, or the page last shown) or closes settings. */
+  setSettingsOpen(open: boolean, tab?: SettingsTab): void;
   setUiLanguage(language: LangSetting): Promise<void>;
   toggleShelf(): void;
   setAiConfig(config: AiConfig): void;
@@ -271,6 +277,7 @@ export const useApp = create<AppState>((set, get) => {
     local: null,
     download: null,
     settingsOpen: false,
+    settingsTab: "general",
     shelfOpen: loadShelfOpen(),
     lang: "zh",
     ...createTranscriptSlice(set, get, engine, applyLoop),
@@ -321,9 +328,10 @@ export const useApp = create<AppState>((set, get) => {
       if (last) get().open(last, false);
     },
 
-    setSettingsOpen(settingsOpen) {
+    setSettingsOpen(settingsOpen, tab) {
       // One overlay at a time: ⌘, while the AI wizard is open replaces it (as the wizard replaces settings).
-      set(settingsOpen ? { settingsOpen, wizardOpen: false, statsOpen: false, newsOpen: false, feedbackOpen: false } : { settingsOpen });
+      const settingsTab = tab ?? get().settingsTab;
+      set(settingsOpen ? { settingsOpen, settingsTab, wizardOpen: false, statsOpen: false, newsOpen: false, feedbackOpen: false } : { settingsOpen });
     },
     async setUiLanguage(uiLanguage) {
       // Kept in the store's settings too, so a settings save still pending can't undo it.

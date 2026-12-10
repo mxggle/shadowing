@@ -119,7 +119,7 @@ function TranscribeForm({ onClose }: { onClose: () => void }) {
           {cost !== null && (
             <span className="shrink-0 text-faint">{cost < 0.01 ? t("不到 $0.01") : t("约 ${cost}", { cost: cost.toFixed(2) })}</span>
           )}
-          <TextLink onClick={() => setSettingsOpen(true)} className="shrink-0 text-[12px]">
+          <TextLink onClick={() => setSettingsOpen(true, "ai")} className="shrink-0 text-[12px]">
             {t("更改")}
           </TextLink>
         </p>
@@ -200,7 +200,7 @@ function Failed({ message }: { message: string }) {
         <Button primary onClick={() => void startTranscribe(language)}>
           {t("重试")}
         </Button>
-        <Button onClick={() => setSettingsOpen(true)}>{t("检查设置")}</Button>
+        <Button onClick={() => setSettingsOpen(true, "ai")}>{t("检查设置")}</Button>
         <Button onClick={dismissJob}>{t("关闭")}</Button>
       </div>
     </div>
