@@ -124,7 +124,8 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
       try {
         const resolved = await api.imports.resolve(url);
         // Closed or changed to another link meanwhile: this answer is stale.
-        if (get().linkImport?.url === url) patch({ resolving: false, resolved, progress: null });
+        // A show's link: download the episode shown (`chosen`), not whichever is newest by then.
+        if (get().linkImport?.url === url) patch({ url: resolved.chosen ?? url, resolving: false, resolved, progress: null });
       } catch (e) {
         if (get().linkImport?.url !== url) return;
         patch({ resolving: false, error: String(e), progress: null });
@@ -141,9 +142,10 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
       set({ linkImport: { ...link, url, resolving: true, progress: null, error: null } });
       try {
         const resolved = await api.imports.resolve(url);
-        if (get().linkImport?.url === url) patch({ resolving: false, resolved, progress: null });
+        if (get().linkImport?.url === url) patch({ url: resolved.chosen ?? url, resolving: false, resolved, progress: null });
       } catch (e) {
-        if (get().linkImport?.url === url) patch({ resolving: false, error: String(e), progress: null });
+        // Back to the episode still shown, so 下载 gets what the sheet says.
+        if (get().linkImport?.url === url) patch({ url: link.url, resolving: false, error: String(e), progress: null });
       }
     },
 

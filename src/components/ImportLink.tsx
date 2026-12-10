@@ -241,6 +241,8 @@ function Confirm({ resolved }: { resolved: Resolved }) {
   const [subtitles, setSubtitles] = useState(() => pickSubtitle(resolved.subtitles, resolved.language, learning) ?? "");
   const [sub, setSub] = useState(resolved.folder ?? resolved.via);
   const reading = useApp((s) => !!s.linkImport?.resolving);
+  // The episode being read shows as picked while it loads.
+  const picked = useApp((s) => s.linkImport?.url);
   const pickChoice = useApp((s) => s.pickChoice);
   const choices = resolved.choices ?? [];
   const videos = resolved.videos ?? [];
@@ -265,7 +267,7 @@ function Confirm({ resolved }: { resolved: Resolved }) {
         {choices.length > 1 && (
           <label className="flex items-center gap-3">
             <span className="w-12 shrink-0 text-muted">{t("单集")}</span>
-            <select className={fieldClass} value={resolved.chosen ?? ""} disabled={reading} onChange={(e) => void pickChoice(e.target.value)}>
+            <select className={fieldClass} value={(choices.some((c) => c.url === picked) ? picked : resolved.chosen) ?? ""} disabled={reading} onChange={(e) => void pickChoice(e.target.value)}>
               {choices.map((c) => (
                 <option key={c.url} value={c.url}>
                   {choiceLabel(c)}
