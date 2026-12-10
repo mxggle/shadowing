@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type CatalogPlugin, type PluginInfo, type PluginOffer, type PluginSetting } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
@@ -6,6 +6,7 @@ import { useApp } from "../../store";
 import { Button, fieldClass, TextLink } from "../ui";
 import { formatBytes } from "./LocalModels";
 import { Listed } from "./PluginList";
+import { Group, Intro } from "./parts";
 
 /**
  * 插件: what's installed (with updates from the plugin list), the plugins in the
@@ -34,15 +35,6 @@ export function PluginsSection() {
   };
   const [offer, setOffer] = useState<PluginOffer | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Opened from 更多导入方式… (the ＋ menu) or an import that needs a plugin: show this part.
-  const focus = useApp((s) => s.settingsFocus);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (focus !== "plugins") return;
-    ref.current?.scrollIntoView({ block: "start" });
-    useApp.setState({ settingsFocus: null });
-  }, [focus]);
-
   const pick = async () => {
     try {
       setOffer(await api.plugins.pick());
@@ -63,30 +55,31 @@ export function PluginsSection() {
   };
 
   return (
-    <div ref={ref} className="mt-2 scroll-mt-4 border-t border-line pt-5">
-      <h3 className="text-[12px] font-medium text-faint">{t("插件")}</h3>
-      <p className="mt-1 text-[12px] leading-relaxed text-muted">
+    <>
+      <Intro>
         {isWindows
           ? t("插件给应用加上额外的功能，例如粘贴 YouTube 或播客链接导入音频。插件是运行在这台电脑上的程序，只安装你信任的插件。")
           : t("插件给应用加上额外的功能，例如粘贴 YouTube 或播客链接导入音频。插件是运行在这台 Mac 上的程序，只安装你信任的插件。")}
-      </p>
-      <div className="mt-1 flex flex-col divide-y divide-line">
-        {plugins.map((p) => (
-          <PluginRow key={p.id} plugin={p} update={listed?.find((l) => l.id === p.id && l.update)} onChange={changed} />
-        ))}
-      </div>
+      </Intro>
+      {plugins.length > 0 && (
+        <Group title={t("已安装")}>
+          {plugins.map((p) => (
+            <PluginRow key={p.id} plugin={p} update={listed?.find((l) => l.id === p.id && l.update)} onChange={changed} />
+          ))}
+        </Group>
+      )}
       <Listed plugins={listed?.filter((l) => !l.installed) ?? null} error={listError} onRetry={() => void loadList(true)} onChange={changed} />
       {offer ? (
         <Offer offer={offer} onInstall={() => void install()} onCancel={() => setOffer(null)} />
       ) : (
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-4 flex items-center gap-3 px-1">
           <TextLink className="text-[12px]" onClick={() => void pick()}>
             {t("从文件夹安装…")}
           </TextLink>
           {error && <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-danger">{error}</p>}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -94,7 +87,7 @@ export function PluginsSection() {
 function Offer({ offer, onInstall, onCancel }: { offer: PluginOffer; onInstall: () => void; onCancel: () => void }) {
   const { runs, network } = offer.permissions;
   return (
-    <div role="group" aria-label={t("安装插件")} className="mt-3 rounded-[10px] bg-fill px-4 py-3.5">
+    <div role="group" aria-label={t("安装插件")} className="mt-4 rounded-[10px] bg-fill px-4 py-3.5">
       <h4 className="flex items-baseline gap-2 text-[13px] font-medium">
         {t("安装插件「{name}」？", { name: offer.name })}
         <span className="tabular font-mono text-[11px] font-normal text-faint">{offer.version}</span>

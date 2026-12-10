@@ -12,7 +12,17 @@ export const settings: Record<string, Entry> = {
   "AI 设置向导": "AI setup assistant",
   "一步步设置转写和句子解释，最后用示例音频试一次。": "Set up transcription and explanations step by step, then try them on sample audio.",
   打开: "Open",
-  "AI 功能（可选）": "AI features (optional)",
+  通用: "General",
+  "AI 功能": "AI features",
+  关于: "About",
+  有新版本: "Update available",
+  "不知道选哪个？用设置向导": "Not sure which to pick? Use the setup assistant",
+  "{name}，还没设置好": "{name}, not set up yet",
+  "每个版本加了什么、改了什么。": "What each version added and changed.",
+  查看: "View",
+  已安装: "Installed",
+  播放器: "Player",
+  媒体键: "Media keys",
   "不设置也能正常播放、循环和使用字幕。API Key 保存在 macOS 钥匙串里，只在这台 Mac 上使用。":
     "Playback, loops and subtitles all work without these. API keys are kept in the macOS Keychain and only used on this Mac.",
   "不设置也能正常播放、循环和使用字幕。API Key 保存在 Windows 凭据管理器里，只在这台电脑上使用。":
@@ -23,7 +33,6 @@ export const settings: Record<string, Entry> = {
   "用于解释句子（翻译、生词、语法）和 AI 校对字幕（找出可能听错的字）。":
     "Explains sentences (translation, new words, grammar) and proofreads subtitles with AI (finds words that may be misheard).",
   录音: "Recordings",
-  版本: "Version",
   "正在检查…": "Checking…",
   已是最新版本: "You're up to date",
   "新版本 {version} 可以更新": "Version {version} is available",

@@ -60,7 +60,7 @@ src/                      前端
                           AddMenu.tsx 侧栏顶的 ＋（所有添加音频的方式，插件的导入也在这里；见 docs/plugin-ui.md 的插槽），FolderSwitcher.tsx 侧栏顶上的文件夹名和它打开的切换器（⌘O），
                           ImportLink.tsx 从链接导入的确认框（⌘V 或 ＋ 打开）、列表里下载中 / 排队 / 失败的一行；
                           Practice.tsx 学习记录面板（PracticeCharts.tsx 柱状图和日历，PracticeGoal.tsx 顶栏目标圆环和目标一行）；
-                          settings/ 是设置面板（Plugins.tsx 插件：已装的、更新、删除、从文件夹安装，PluginList.tsx 插件目录里「可以安装」的；Shortcuts.tsx 自定义快捷键）；
+                          settings/ 是设置面板（Settings.tsx 左边分页：通用 / AI 功能 / 快捷键 / 插件 / 关于，打开哪页是 store 的 settingsTab；Pages.tsx 通用、AI 功能（每个功能一张可展开的卡片）、关于；parts.tsx 共用的分组和行；Plugins.tsx 插件：已装的、更新、删除、从文件夹安装，PluginList.tsx 插件目录里「可以安装」的；Shortcuts.tsx 自定义快捷键）；
                           guide/ 是引导：Welcome.tsx 欢迎页（第一次打开是 Onboarding.tsx 三步新手引导，步骤内容在 OnboardingSteps.tsx）、PracticeCoach.tsx 示例练习清单、AiWizard.tsx 等 AI 设置向导、Hint.tsx 一次性提示、
                           AskCard.tsx 练满 3 天后右上角的一次性提问（停下 20 秒没操作才出现、练习时让开，答案经反馈接口发出，kind `card-3days`）
   dev/smoke.ts            应用内自测脚本（只在 smoke 模式加载）

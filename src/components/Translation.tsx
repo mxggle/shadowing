@@ -220,7 +220,7 @@ function Status() {
     return (
       <div className="mt-2 flex items-center justify-between gap-2 text-[12px] text-muted">
         <span className="min-w-0">{t("翻译用「句子解释」的服务，还没有设置好。")}</span>
-        <Button className="h-6 shrink-0 px-2 text-[12px]" onClick={() => setSettingsOpen(true)}>
+        <Button className="h-6 shrink-0 px-2 text-[12px]" onClick={() => setSettingsOpen(true, "ai")}>
           {t("去设置")}
         </Button>
       </div>

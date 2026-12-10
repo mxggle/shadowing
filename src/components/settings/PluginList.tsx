@@ -4,6 +4,7 @@ import { t } from "../../lib/i18n";
 import { aboutSize } from "../../lib/imports";
 import { isWindows } from "../../lib/platform";
 import { Button, TextLink } from "../ui";
+import { Group } from "./parts";
 
 /** 可以安装: the plugins in the list on the website not installed yet. */
 export function Listed({ plugins, error, onRetry, onChange }: {
@@ -14,7 +15,7 @@ export function Listed({ plugins, error, onRetry, onChange }: {
 }) {
   if (error) {
     return (
-      <p className="mt-4 flex items-baseline gap-3 text-[12px] text-muted">
+      <p className="mt-6 flex items-baseline gap-3 px-1 text-[12px] text-muted">
         {error}
         <TextLink className="text-[12px]" onClick={onRetry}>
           {t("再试一次")}
@@ -22,17 +23,14 @@ export function Listed({ plugins, error, onRetry, onChange }: {
       </p>
     );
   }
-  if (!plugins) return <p className="mt-4 text-[12px] text-faint">{t("读取插件列表…")}</p>;
+  if (!plugins) return <p className="mt-6 px-1 text-[12px] text-faint">{t("读取插件列表…")}</p>;
   if (plugins.length === 0) return null;
   return (
-    <>
-      <h4 className="mt-5 text-[12px] font-medium text-faint">{t("可以安装")}</h4>
-      <div className="mt-1 flex flex-col divide-y divide-line">
-        {plugins.map((p) => (
-          <ListedRow key={p.id} plugin={p} onChange={onChange} />
-        ))}
-      </div>
-    </>
+    <Group title={t("可以安装")}>
+      {plugins.map((p) => (
+        <ListedRow key={p.id} plugin={p} onChange={onChange} />
+      ))}
+    </Group>
   );
 }
 

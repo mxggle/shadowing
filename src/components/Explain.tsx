@@ -25,7 +25,7 @@ export function ExplainNote({ index, entry }: { index: number; entry: Explain })
       {entry.state === "unset" && (
         <div className={line}>
           <span className="min-w-0">{t("解释用「句子解释」的服务，还没有设置好。")}</span>
-          <Button className="h-6 px-2 text-[12px]" onClick={() => setSettingsOpen(true)}>
+          <Button className="h-6 px-2 text-[12px]" onClick={() => setSettingsOpen(true, "ai")}>
             {t("去设置")}
           </Button>
         </div>

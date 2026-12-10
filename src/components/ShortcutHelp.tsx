@@ -94,9 +94,7 @@ const groups = (seekStep: number, key: (a: Action) => string, mediaKeys: boolean
 
 /** Opens settings at 快捷键. */
 function customize() {
-  useApp.getState().setSettingsOpen(true);
-  // The sheet renders on the next frame.
-  requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("settings-shortcuts")?.scrollIntoView({ block: "start" })));
+  useApp.getState().setSettingsOpen(true, "shortcuts");
 }
 
 /** Keyboard button in the top bar; `?` toggles it, Esc or a click outside closes it. */
