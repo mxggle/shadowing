@@ -116,7 +116,7 @@ pub struct Offer {
 }
 
 /// Reads a plugin folder that is about to be installed.
-fn installable(source: &Path) -> Result<Manifest, String> {
+pub(super) fn installable(source: &Path) -> Result<Manifest, String> {
     let manifest = Manifest::read(source)?;
     if !source.join(manifest.program_path()?).is_file() {
         return Err(crate::i18n::pick(

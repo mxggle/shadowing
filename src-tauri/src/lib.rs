@@ -364,6 +364,7 @@ pub fn run() {
             app.manage(update::Pending::default());
             app.manage(plugins::import::Imports::default());
             app.manage(plugins::install::Picked::default());
+            app.manage(plugins::get::Catalog::default());
             let practice = std::sync::Arc::new(practice::Practice::open(
                 &app.state::<AppState>().data_dir(),
             ));
@@ -447,6 +448,9 @@ pub fn run() {
             plugins::plugins_list,
             plugins::install::plugins_pick,
             plugins::install::plugins_install,
+            plugins::get::plugins_catalog,
+            plugins::get::plugins_suggest,
+            plugins::get::plugins_install_listed,
             plugins::plugins_remove,
             plugins::annotate::plugins_annotate,
             plugins::options::plugins_set_setting,

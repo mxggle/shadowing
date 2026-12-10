@@ -96,6 +96,19 @@ pub struct VideoChoice {
     pub size: Option<u64>,
 }
 
+/// One of the things a link names (an episode of a podcast).
+#[derive(Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Choice {
+    pub url: String,
+    pub title: String,
+    #[serde(default)]
+    pub duration: Option<f64>,
+    /// `2026-12-09`.
+    #[serde(default)]
+    pub date: Option<String>,
+}
+
 /// What a link is, for the confirmation before downloading.
 #[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -117,6 +130,16 @@ pub struct Resolved {
     /// About how big the sound alone is.
     #[serde(default)]
     pub audio_size: Option<u64>,
+    /// The subfolder to suggest (a podcast's name); the importer's title when not given.
+    #[serde(default)]
+    pub folder: Option<String>,
+    /// The link names many things (a podcast's feed): the others to choose from,
+    /// newest first. Picking one reads its `url` like a pasted link.
+    #[serde(default)]
+    pub choices: Vec<Choice>,
+    /// Which of `choices` this answer is about.
+    #[serde(default)]
+    pub chosen: Option<String>,
     /// Filled in by the app: the plugin's name and the importer's title.
     #[serde(default)]
     pub plugin: String,
@@ -216,6 +239,8 @@ pub fn import_resolve(
                 "Couldn't understand the plugin's answer: {e}"
             )
         })?;
+        // A list to scroll, not a library: the newest few hundred are plenty.
+        resolved.choices.truncate(300);
         resolved.plugin = plugin.manifest.name.clone();
         resolved.via = importer.title.clone();
         Ok(resolved)

@@ -1,8 +1,9 @@
 import { AlertCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { Resolved } from "../lib/api";
+import type { CatalogPlugin, Resolved } from "../lib/api";
 import { t } from "../lib/i18n";
-import { aboutSize, downloadLine, languageName, percent, pickHeight, pickSubtitle, progressText, type Download } from "../lib/imports";
+import { aboutSize, choiceLabel, downloadLine, languageName, percent, pickHeight, pickSubtitle, progressText, type Download } from "../lib/imports";
+import { isWindows } from "../lib/platform";
 import { formatTime } from "../lib/time";
 import { useApp } from "../store";
 import { Button, fieldClass, fillNodes, IconButton, Kbd, TextLink } from "./ui";
@@ -124,8 +125,8 @@ export function ImportDialog() {
           </IconButton>
         </header>
         <div className="scrollbar-none overflow-y-auto px-6 pt-5 pb-6">
-          <UrlField key={link.url} url={link.url} busy={link.resolving} />
-          {link.resolving && (
+          <UrlField key={link.pasted} url={link.pasted} busy={link.resolving || link.installing} />
+          {link.resolving && !link.resolved && (
             <div className="mt-4 flex flex-col gap-1.5">
               <Bar done={link.progress?.done ?? 0} total={link.progress?.total ?? 0} />
               <p className="tabular font-mono text-[11px] text-muted">
@@ -133,8 +134,12 @@ export function ImportDialog() {
               </p>
             </div>
           )}
-          {link.error && <Problem message={link.error} />}
-          {link.resolved && <Confirm resolved={link.resolved} />}
+          {link.suggestion ? (
+            <Suggestion plugin={link.suggestion} installing={link.installing} error={link.error} />
+          ) : (
+            link.error && <Problem message={link.error} />
+          )}
+          {link.resolved && <Confirm key={link.resolved.chosen ?? link.url} resolved={link.resolved} />}
           {!link.url && !link.resolving && (
             <p className="mt-3 text-[12px] leading-relaxed text-muted">
               {fillNodes(t("在别处复制了链接后，也可以在应用里直接按 {key}。"), { key: <Kbd>⌘V</Kbd> })}
@@ -162,7 +167,7 @@ function UrlField({ url, busy }: { url: string; busy: boolean }) {
         className={fieldClass}
         value={text}
         autoFocus={!url}
-        placeholder={t("粘贴 YouTube 链接")}
+        placeholder={t("粘贴链接：YouTube 视频、播客…")}
         spellCheck={false}
         onChange={(e) => setText(e.target.value)}
       />
@@ -189,13 +194,55 @@ function Problem({ message }: { message: string }) {
   );
 }
 
+/**
+ * No installed plugin takes the link, but one in the plugin list does: what it is
+ * and will do, and one button that installs it and reads the link.
+ */
+function Suggestion({ plugin, installing, error }: { plugin: CatalogPlugin; installing: boolean; error: string | null }) {
+  const install = useApp((s) => s.installSuggested);
+  const { runs, network } = plugin.permissions;
+  return (
+    <div role="group" aria-label={t("安装插件")} className="mt-4 rounded-[10px] bg-fill px-4 py-3.5">
+      <h3 className="text-[13px] font-medium">
+        {plugin.update
+          ? t("更新插件「{name}」就能导入这个链接", { name: plugin.name })
+          : t("装上插件「{name}」就能导入这个链接", { name: plugin.name })}
+      </h3>
+      <div className="mt-1.5 flex flex-col gap-1 text-[12px] leading-relaxed text-muted">
+        <p>{plugin.description}</p>
+        {runs && <p>{t("它会：{runs}", { runs })}</p>}
+        {network.length > 0 && <p>{t("联网：{hosts}", { hosts: network.join(t("、")) })}</p>}
+        <p>
+          {[plugin.official ? t("Shadowing 官方插件") : t("作者：{author}", { author: plugin.author }), plugin.version, aboutSize(plugin.size)]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        {!plugin.official && (
+          <p className="text-fg">
+            {isWindows ? t("插件是运行在这台电脑上的程序，可以读写你的文件。只安装你信任的插件。") : t("插件是运行在这台 Mac 上的程序，可以读写你的文件。只安装你信任的插件。")}
+          </p>
+        )}
+        {error && <p className="text-danger">{error}</p>}
+      </div>
+      <div className="mt-3 flex justify-end">
+        <Button primary disabled={installing} onClick={() => void install()}>
+          {installing ? t("正在安装…") : plugin.update ? t("更新并读取这个链接") : t("安装并读取这个链接")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function Confirm({ resolved }: { resolved: Resolved }) {
   const folder = useApp((s) => s.folder);
   const learning = useApp((s) => s.guide.language);
   const start = useApp((s) => s.startImport);
   const chooseFolder = useApp((s) => s.chooseFolder);
   const [subtitles, setSubtitles] = useState(() => pickSubtitle(resolved.subtitles, resolved.language, learning) ?? "");
-  const [sub, setSub] = useState(resolved.via);
+  const [sub, setSub] = useState(resolved.folder ?? resolved.via);
+  const reading = useApp((s) => !!s.linkImport?.resolving);
+  const pickChoice = useApp((s) => s.pickChoice);
+  const choices = resolved.choices ?? [];
   const videos = resolved.videos ?? [];
   // 0: only the sound; else the picture too, at most this tall (as last time).
   const [video, setVideo] = useState(() => pickHeight(videos, useApp.getState().settings.importVideo));
@@ -215,6 +262,18 @@ function Confirm({ resolved }: { resolved: Resolved }) {
       </p>
 
       <div className="mt-5 flex flex-col gap-3 text-[13px]">
+        {choices.length > 1 && (
+          <label className="flex items-center gap-3">
+            <span className="w-12 shrink-0 text-muted">{t("单集")}</span>
+            <select className={fieldClass} value={resolved.chosen ?? ""} disabled={reading} onChange={(e) => void pickChoice(e.target.value)}>
+              {choices.map((c) => (
+                <option key={c.url} value={c.url}>
+                  {choiceLabel(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex items-center gap-3">
           <span className="w-12 shrink-0 text-muted">{t("字幕")}</span>
           {resolved.subtitles.length > 0 ? (
@@ -222,12 +281,12 @@ function Confirm({ resolved }: { resolved: Resolved }) {
               <option value="">{t("不要字幕")}</option>
               {resolved.subtitles.map((s) => (
                 <option key={s.lang} value={s.lang}>
-                  {t("{language}（人工字幕）", { language: languageName(s.lang, s.name) })}
+                  {languageName(s.lang, s.name)}
                 </option>
               ))}
             </select>
           ) : (
-            <span className="text-[12px] leading-relaxed text-muted">{t("没有人工字幕，导入后可以用转写生成。")}</span>
+            <span className="text-[12px] leading-relaxed text-muted">{t("没有现成的字幕，导入后可以用转写生成。")}</span>
           )}
         </label>
         {videos.length > 0 && (
@@ -281,13 +340,15 @@ function Confirm({ resolved }: { resolved: Resolved }) {
       <p className="mt-4 text-[11px] leading-relaxed text-faint">
         {video > 0
           ? t("下载 mp4 画面（H.264）和原始的 m4a 音轨，合成一个视频，不转码。字幕断句不好时，可以移除后改用转写。只下载你有权使用的内容。")
-          : t("下载原始的 m4a 音轨，不转码。字幕断句不好时，可以移除后改用转写。只下载你有权使用的内容。")}
+          : videos.length > 0
+            ? t("下载原始的 m4a 音轨，不转码。字幕断句不好时，可以移除后改用转写。只下载你有权使用的内容。")
+            : t("下载原始的音频，不转码。字幕断句不好时，可以移除后改用转写。只下载你有权使用的内容。")}
       </p>
       <div className="mt-4 flex justify-end gap-2">
         <Button onClick={() => useApp.getState().closeImport()}>{t("取消")}</Button>
         {folder ? (
-          <Button primary onClick={() => start(subtitles || null, sub, video || null)}>
-            {t("下载")}
+          <Button primary disabled={reading} onClick={() => start(subtitles || null, sub, video || null)}>
+            {reading ? t("读取中…") : t("下载")}
           </Button>
         ) : (
           <Button primary onClick={() => void chooseFolder()}>

@@ -3,17 +3,24 @@
 // here and run one at a time; each shows as a row in the folder group it lands in
 // (lib/imports.ts, Library.tsx), and becomes a normal track when it's done.
 import { listen } from "@tauri-apps/api/event";
-import { api, type ImportStatus, type PluginInfo, type Resolved, type Settings } from "./lib/api";
+import { api, type CatalogPlugin, type ImportStatus, type PluginInfo, type Resolved, type Settings } from "./lib/api";
 import { nextDownload, type Download } from "./lib/imports";
 import type { AppState } from "./store";
 
 export interface LinkImport {
+  /** The link to download: the pasted one, or the episode picked from its list. */
   url: string;
+  /** The link as pasted (shown in the field). */
+  pasted: string;
   /** Asking the plugin what the link is (the first time it also fetches its tools). */
   resolving: boolean;
   progress: { message: string; done: number; total: number } | null;
   resolved: Resolved | null;
   error: string | null;
+  /** No installed plugin takes the link: one from the plugin list that could. */
+  suggestion: CatalogPlugin | null;
+  /** Installing `suggestion`. */
+  installing: boolean;
 }
 
 export interface ImportState {
@@ -29,6 +36,10 @@ export interface ImportState {
   /** Opens the sheet; with a link (or one on the clipboard) it is read at once. */
   openImport(url?: string): Promise<void>;
   resolveImport(url: string): Promise<void>;
+  /** Switches the sheet to another of the things the link names (an episode), keeping the list shown. */
+  pickChoice(url: string): Promise<void>;
+  /** Installs the suggested plugin, then reads the link with it. */
+  installSuggested(): Promise<void>;
   /**
    * Queues the link the sheet read. `folder`: subfolder of the open folder ("" = the folder itself);
    * `video`: the picture too, at most this tall (null: only the sound), remembered for next time.
@@ -49,6 +60,17 @@ type Get = () => AppState;
 type Set = (patch: Partial<AppState>) => void;
 
 let lastId = 0;
+
+const blank = (url: string): LinkImport => ({
+  url,
+  pasted: url,
+  resolving: false,
+  progress: null,
+  resolved: null,
+  error: null,
+  suggestion: null,
+  installing: false,
+});
 
 export function createImportSlice(set: Set, get: Get, persistSettings: (patch: Partial<Settings>) => void): ImportState {
   const patch = (change: Partial<LinkImport>) => {
@@ -90,7 +112,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     },
 
     async openImport(url) {
-      set({ linkImport: { url: url ?? "", resolving: false, progress: null, resolved: null, error: null } });
+      set({ linkImport: blank(url ?? "") });
       const link = url ?? (await api.imports.clipboard().catch(() => null));
       if (link && get().linkImport) await get().resolveImport(link);
     },
@@ -98,19 +120,49 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     async resolveImport(url) {
       url = url.trim();
       if (!url) return;
-      set({ linkImport: { url, resolving: true, progress: null, resolved: null, error: null } });
+      set({ linkImport: { ...blank(url), resolving: true } });
       try {
         const resolved = await api.imports.resolve(url);
         // Closed or changed to another link meanwhile: this answer is stale.
+        if (get().linkImport?.url === url) patch({ resolving: false, resolved, progress: null });
+      } catch (e) {
+        if (get().linkImport?.url !== url) return;
+        patch({ resolving: false, error: String(e), progress: null });
+        // Maybe a plugin in the list takes it: offer to install that one.
+        const suggestion = await api.plugins.suggest(url).catch(() => null);
+        if (suggestion && get().linkImport?.url === url && !get().linkImport?.resolved) patch({ suggestion });
+      }
+    },
+
+    async pickChoice(url) {
+      const link = get().linkImport;
+      if (!link || link.url === url) return;
+      // The answer so far stays (with its list) while the other one is read.
+      set({ linkImport: { ...link, url, resolving: true, progress: null, error: null } });
+      try {
+        const resolved = await api.imports.resolve(url);
         if (get().linkImport?.url === url) patch({ resolving: false, resolved, progress: null });
       } catch (e) {
         if (get().linkImport?.url === url) patch({ resolving: false, error: String(e), progress: null });
       }
     },
 
+    async installSuggested() {
+      const link = get().linkImport;
+      if (!link?.suggestion || link.installing) return;
+      patch({ installing: true, error: null });
+      try {
+        set({ plugins: await api.plugins.installListed(link.suggestion.id) });
+      } catch (e) {
+        if (get().linkImport?.url === link.url) patch({ installing: false, error: String(e) });
+        return;
+      }
+      if (get().linkImport?.url === link.url) await get().resolveImport(link.pasted);
+    },
+
     startImport(subtitles, folder, video) {
       const link = get().linkImport;
-      if (!link?.resolved) return;
+      if (!link?.resolved || link.resolving) return;
       if (link.resolved.videos?.length) persistSettings({ importVideo: video ?? 0 });
       const download: Download = {
         id: ++lastId,

@@ -3,11 +3,14 @@
 //! Extension points: 从链接导入 (import.rs, accept.rs) and 标注 (annotate.rs);
 //! a plugin's own options are in options.rs.
 //! A plugin's own lasting files go in its `data/` folder, kept across updates.
-//! Installing: the native folder picker, then 安装 in settings (plugins_pick, plugins_install).
+//! Installing: from the plugin list on the website (catalog.rs, get.rs), or the
+//! native folder picker, then 安装 in settings (plugins_pick, plugins_install).
 
 pub mod accept;
 pub mod annotate;
+pub mod catalog;
 mod clipboard;
+pub mod get;
 pub mod import;
 pub mod install;
 mod job;
@@ -84,12 +87,25 @@ pub fn installed(state: &AppState) -> Vec<Installed> {
         .collect()
 }
 
-/// The installed plugin (and its importer) that takes this link.
+/// The installed plugin (and its importer) that takes this link: one whose pattern
+/// names the link's site before one that takes any site (YouTube before 播客 for a
+/// YouTube link, even when the podcast plugin's `https://*/*feed*` fits too).
 pub fn importer_for(state: &AppState, url: &str) -> Option<(Installed, Importer)> {
-    installed(state).into_iter().find_map(|p| {
-        let importer = p.manifest.importer_for(url)?.clone();
-        Some((p, importer))
-    })
+    let mut any_site = None;
+    for p in installed(state) {
+        match p.manifest.importer_for(url) {
+            Some((importer, true)) => {
+                let importer = importer.clone();
+                return Some((p, importer));
+            }
+            Some((importer, false)) if any_site.is_none() => {
+                let importer = importer.clone();
+                any_site = Some((p, importer));
+            }
+            _ => {}
+        }
+    }
+    any_site
 }
 
 #[derive(Serialize)]

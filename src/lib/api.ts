@@ -562,6 +562,34 @@ export interface PluginOffer {
   replacing: string | null;
 }
 
+/** A plugin in the list on the website (shadowing.nihongo.day/plugins.json) this computer can install. */
+export interface CatalogPlugin {
+  id: string;
+  name: string;
+  author: string;
+  official: boolean;
+  description: string;
+  /** Sites it imports from (“YouTube”). */
+  imports: string[];
+  version: string;
+  permissions: { network: string[]; runs: string };
+  /** Download size in bytes. */
+  size: number;
+  /** The version installed now, if any. */
+  installed: string | null;
+  /** The list has a newer version than the one installed. */
+  update: boolean;
+}
+
+/** One of the things a link names (an episode of a podcast), to switch to. */
+export interface ImportChoice {
+  url: string;
+  title: string;
+  duration?: number | null;
+  /** `2026-12-09`. */
+  date?: string | null;
+}
+
 /** What a link is, told by the plugin before downloading. */
 export interface Resolved {
   title: string;
@@ -578,6 +606,11 @@ export interface Resolved {
   videos?: { height: number; size: number | null }[];
   /** About how big the sound alone is. */
   audioSize?: number | null;
+  /** The subfolder to suggest (a podcast's name); `via` when not given. */
+  folder?: string | null;
+  /** The link names many things (a podcast's feed): all of them, newest first, and which one this is. */
+  choices?: ImportChoice[];
+  chosen?: string | null;
 }
 
 /** `import:status` events while resolving or downloading a link, and how it ended. */
@@ -753,6 +786,12 @@ export const api = {
     pick: () => invoke<PluginOffer | null>("plugins_pick"),
     /** Installs the folder `pick` offered. */
     install: () => invoke<PluginInfo[]>("plugins_install"),
+    /** The plugin list on the website, for this computer (`fresh`: not the copy read in the last 10 minutes). */
+    catalog: (fresh: boolean) => invoke<CatalogPlugin[]>("plugins_catalog", { fresh }),
+    /** A listed plugin that could import this link (null when none, or the list can't be read). */
+    suggest: (url: string) => invoke<CatalogPlugin | null>("plugins_suggest", { url }),
+    /** Downloads a listed plugin, checks it against the list and installs it (or updates it). */
+    installListed: (id: string) => invoke<PluginInfo[]>("plugins_install_listed", { id }),
     remove: (id: string) => invoke<PluginInfo[]>("plugins_remove", { id }),
     setSetting: (id: string, key: string, value: string | boolean) => invoke<PluginInfo[]>("plugins_set_setting", { id, key, value }),
     /** What the annotating plugins mark on each sentence (empty when none does). */
