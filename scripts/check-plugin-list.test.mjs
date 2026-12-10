@@ -42,4 +42,10 @@ describe("plugins.json", () => {
     expect(problems(withEntry({ permissions: { network: ["https://youtube.com"] } }))).toHaveLength(1);
     expect(problems(withEntry({ permissions: { network: [] } }))).toEqual([]);
   });
+
+  it("takes link patterns like a manifest's", () => {
+    expect(problems(withEntry({ match: ["https://*/*.mp3*", "http://*/*rss*"] }))).toEqual([]);
+    expect(problems(withEntry({ match: ["youtube.com/*"] }))).toHaveLength(1);
+    expect(problems(withEntry({ match: "https://*/*" }))).toHaveLength(1);
+  });
 });

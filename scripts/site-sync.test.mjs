@@ -91,4 +91,19 @@ describe("site-sync", () => {
     });
     expect(syncSize(html, release)).toContain("v0.14.0 · 约 11 MB");
   });
+
+  it("lists what a new importer plugin imports and the links it takes", () => {
+    const release = { tagName: "v0.23.0", assets: [{ name: "Shadowing-Podcast-plugin-0.1.0-macos-arm64.zip", size: 9, digest: `sha256:${"b".repeat(64)}` }] };
+    const manifest = {
+      id: "podcast",
+      name: "播客导入",
+      author: "Shadowing",
+      description: "播客",
+      version: "0.1.0",
+      minAppVersion: "0.23.0",
+      contributes: { importers: [{ id: "episode", title: "播客", match: ["https://podcasts.apple.com/*", "https://*/*.mp3*"] }] },
+    };
+    const out = syncPlugins({ version: 1, plugins: [] }, release, { Podcast: { folder: "podcast", manifest } }, "2026-12-10");
+    expect(out.plugins[0]).toMatchObject({ id: "podcast", imports: ["播客"], match: ["https://podcasts.apple.com/*", "https://*/*.mp3*"], minAppVersion: "0.23.0" });
+  });
 });

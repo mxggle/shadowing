@@ -28,11 +28,16 @@ The interface is in English or Simplified Chinese: it follows your Mac's languag
 
 ## Import from a link (plugins)
 
-- Plugins add new ways to bring audio in. The first one is **YouTube import**: copy a YouTube link, press `⌘V` in the app,
-  pick the subtitles and a folder, and download. You get the original m4a audio track (not re-encoded) and the
-  human-made subtitles when there are any.
-- Install a plugin from Settings → Plugins → Install from folder. The YouTube plugin is attached to each
-  [release](../../releases) as `Shadowing-YouTube-plugin-…-macos-arm64.zip`. To write your own, see [docs/plugin-dev.md](docs/plugin-dev.md).
+- Plugins add new ways to bring audio in. Copy a link, press `⌘V` in the app, pick the subtitles and a folder, and download:
+  - **Podcast import**: an Apple Podcasts episode or show link, a show's RSS feed, or a link to the audio file. For a whole
+    show you pick the episode. You get the original audio, and the show's own subtitles when its feed has them
+    (most podcasts don't; transcribe after importing).
+  - **YouTube import**: the original m4a audio track (not re-encoded) and the human-made subtitles when there are any,
+    or the picture too.
+- Install plugins in the app: Settings → Plugins lists the plugins in the [plugin directory](https://shadowing.nihongo.day/plugins),
+  one click installs or updates one. Paste a link no installed plugin can import and the import sheet offers the plugin that can.
+  A plugin is installed only when its download matches the size and SHA-256 in the directory. The zips are also attached to each
+  [release](../../releases) for Settings → Plugins → Install from folder. To write your own, see [docs/plugin-dev.md](docs/plugin-dev.md).
 - Plugins are programs that run on your Mac: only install plugins you trust, and only download content you have the right to use.
 
 ## Player
@@ -124,11 +129,15 @@ and what's done and what's still unverified in [PROGRESS.md](PROGRESS.md). These
     the sentences to the model you chose. With on-device options (Whisper, Ollama, LM Studio) nothing leaves your Mac.
     Settings says where each feature sends its content. All requests are made from Rust, not from the web view;
   - **models**: the on-device transcription and speaker models download from Hugging Face the first time you need them,
-    at pinned versions with SHA-256 checks.
+    at pinned versions with SHA-256 checks;
+  - **the plugin list**: Settings → Plugins, and pasting a link no installed plugin takes, read the plugin directory
+    (shadowing.nihongo.day/plugins.json); installing downloads the plugin's zip from GitHub Releases.
 - **Plugins** you install are separate programs that do their own networking. The YouTube plugin talks to YouTube and,
   on first use, downloads yt-dlp and QuickJS from GitHub (checksums verified), then checks for a newer yt-dlp at most once a day.
+  The podcast plugin asks Apple's public iTunes lookup for a show's feed (for Apple Podcasts links), reads the feed and
+  downloads the episode and its subtitles from wherever the show is hosted.
   Plugins run with your user account's permissions and could read and write your files, so only install plugins you trust.
-  The YouTube plugin writes only to its own data folder and to a staging folder, and the app checks the files there
+  The import plugins write only to their own data folder and to a staging folder, and the app checks the files there
   before moving them into your folder.
 - API keys and sign-in tokens are stored only in the system's credential store (the macOS Keychain, Windows Credential Manager). The app's own data file holds just a hint like `sk-…abcd`.
 
@@ -137,7 +146,7 @@ and what's done and what's still unverified in [PROGRESS.md](PROGRESS.md). These
 - [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) and the OpenAI Whisper models (MIT);
 - the [3D-Speaker](https://github.com/modelscope/3D-Speaker) CAM++ speaker model (Apache-2.0), run with [tract](https://github.com/sonos/tract);
 - symphonia, cpal, rubato, signalsmith-stretch and other audio libraries, see `src-tauri/Cargo.toml`;
-- the YouTube plugin uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) and [QuickJS-ng](https://github.com/quickjs-ng/quickjs) (MIT), downloaded on first use;
+- the YouTube plugin uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense) and [QuickJS-ng](https://github.com/quickjs-ng/quickjs) (MIT), downloaded on first use; the podcast plugin reads feeds with [roxmltree](https://github.com/RazrFalcon/roxmltree) (MIT / Apache-2.0);
 - the bundled sample recordings and texts are in the public domain; sources are in [src-tauri/samples/README.md](src-tauri/samples/README.md).
 
 ## License

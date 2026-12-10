@@ -16,6 +16,7 @@ win_sha="${3:-}"
 repo="${GITHUB_REPOSITORY:-mxggle/shadowing}"
 plugin_version=$(node -p 'require("./plugins/youtube/manifest.json").version')
 furigana_version=$(node -p 'require("./plugins/furigana/manifest.json").version')
+podcast_version=$(node -p 'require("./plugins/podcast/manifest.json").version')
 
 # Everything under "## [X.Y.Z] - date" up to the next version heading or the link list at the end.
 section=$(awk -v v="$version" '
@@ -66,36 +67,27 @@ if [ -n "$win_sha" ]; then
 装好以后有新版本时，应用打开时会提示，点“更新并重新打开”即可（也可以在 设置 里点“检查更新”）。
 要 64 位的 Windows 10 或 11；转写只能用云端服务（本机转写只在 Mac 上）。
 
-## YouTube 导入插件
-粘贴 YouTube 链接，把音频（m4a，不转码）和人工字幕导入到打开的文件夹。
-1. 下载插件：Mac 是 \`Shadowing-YouTube-plugin-$plugin_version-macos-arm64.zip\`，双击解压出 \`youtube\` 文件夹；
-   Windows 是 \`Shadowing-YouTube-plugin-$plugin_version-windows-x86_64.zip\`，右键“全部解压”，里面是 \`youtube\` 文件夹。
-2. 在 Shadowing 里打开 设置 → 插件 → 从文件夹安装…，选这个文件夹，看过它会做什么后点「安装」。
-3. 复制一个 YouTube 链接，回到 Shadowing 按 ⌘V（Windows 上是 Ctrl+V；或者点左侧列表顶上的 ＋ →「从链接导入…」）。
+## 插件
+插件在应用里安装：设置 → 插件 →「可以安装」，点「安装」。粘贴一个还没有插件能导入的链接（YouTube 视频、播客）时，导入框里也会直接推荐能导入它的插件，点「安装并读取这个链接」。
 
-第一次导入时，插件会从 GitHub 下载 yt-dlp（Mac 上约 51 MB，Windows 上约 18 MB）。插件是运行在你电脑上的程序，只安装你信任的插件；只下载你有权使用的内容。
+- 播客导入 $podcast_version：粘贴 Apple Podcasts、RSS 或音频文件的链接，导入一集的原始音频，节目自带字幕时一起导入。
+- YouTube 导入 $plugin_version：导入视频的音频（m4a，不转码）和人工字幕，也可以连画面一起。第一次用时会从 GitHub 下载 yt-dlp（Mac 上约 51 MB，Windows 上约 18 MB）。
+- 日语注音 $furigana_version：在日语字幕的汉字上方标出读音。
 
-## 日语注音插件
-在日语字幕的汉字上方标出读音：平假名、片假名或罗马音（设置 → 插件 里选）。词典在插件里，不联网。
-1. 下载插件：Mac 是 \`Shadowing-Furigana-plugin-$furigana_version-macos-arm64.zip\`，Windows 是 \`Shadowing-Furigana-plugin-$furigana_version-windows-x86_64.zip\`，解压出 \`furigana\` 文件夹。
-2. 设置 → 插件 → 从文件夹安装…，选这个文件夹，点「安装」。打开一份日语字幕就能看到；播放设置里「插件标注」可以隐藏。
+这些插件的 zip 也在本页的附件里（\`Shadowing-<名字>-plugin-<版本>-<平台>.zip\`），解压后可以在 设置 → 插件 → 从文件夹安装… 安装。插件是运行在你电脑上的程序，只安装你信任的插件；只下载你有权使用的内容。
 EOF
 else
   cat <<EOF
 只有 Apple Silicon 版；Intel Mac 和 Windows 没有构建。
 
-## YouTube 导入插件
-粘贴 YouTube 链接，把音频（m4a，不转码）和人工字幕导入到打开的文件夹。
-1. 下载 \`Shadowing-YouTube-plugin-$plugin_version-macos-arm64.zip\`，双击解压出 \`youtube\` 文件夹。
-2. 在 Shadowing 里打开 设置 → 插件 → 从文件夹安装…，选这个文件夹，看过它会做什么后点「安装」。
-3. 复制一个 YouTube 链接，回到 Shadowing 按 ⌘V（或者点左侧列表顶上的 ＋ →「从链接导入…」）。
+## 插件
+插件在应用里安装：设置 → 插件 →「可以安装」，点「安装」。粘贴一个还没有插件能导入的链接（YouTube 视频、播客）时，导入框里也会直接推荐能导入它的插件，点「安装并读取这个链接」。
 
-第一次导入时，插件会从 GitHub 下载 yt-dlp（约 51 MB）。插件是运行在你 Mac 上的程序，只安装你信任的插件；只下载你有权使用的内容。
+- 播客导入 $podcast_version：粘贴 Apple Podcasts、RSS 或音频文件的链接，导入一集的原始音频，节目自带字幕时一起导入。
+- YouTube 导入 $plugin_version：导入视频的音频（m4a，不转码）和人工字幕，也可以连画面一起。第一次用时会从 GitHub 下载 yt-dlp（Mac 上约 51 MB，Windows 上约 18 MB）。
+- 日语注音 $furigana_version：在日语字幕的汉字上方标出读音。
 
-## 日语注音插件
-在日语字幕的汉字上方标出读音：平假名、片假名或罗马音（设置 → 插件 里选）。词典在插件里，不联网。
-1. 下载 \`Shadowing-Furigana-plugin-$furigana_version-macos-arm64.zip\`，双击解压出 \`furigana\` 文件夹。
-2. 设置 → 插件 → 从文件夹安装…，选这个文件夹，点「安装」。打开一份日语字幕就能看到；播放设置里「插件标注」可以隐藏。
+这些插件的 zip 也在本页的附件里（\`Shadowing-<名字>-plugin-<版本>-<平台>.zip\`），解压后可以在 设置 → 插件 → 从文件夹安装… 安装。插件是运行在你电脑上的程序，只安装你信任的插件；只下载你有权使用的内容。
 EOF
 fi
 if [ -n "$win_sha" ]; then

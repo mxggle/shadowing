@@ -21,8 +21,10 @@
 
 ## 从链接导入（插件）
 
-- 插件给应用加新的导入方式。第一个插件是 **YouTube 导入**：复制一个 YouTube 链接，回到应用按 `⌘V`，选好字幕和文件夹就下载。音频是 YouTube 原来的 m4a 音轨（不转码），有人工字幕时一起导入。
-- 在 设置 → 插件 → 从文件夹安装 里安装。YouTube 导入插件在每个版本的 [Releases](../../releases) 附件里（`Shadowing-YouTube-plugin-…-macos-arm64.zip`）。自己写插件见 [docs/plugin-dev.md](docs/plugin-dev.md)。
+- 插件给应用加新的导入方式。复制一个链接，回到应用按 `⌘V`，选好字幕和文件夹就下载：
+  - **播客导入**：Apple Podcasts 的单集或节目链接、节目的 RSS 地址、音频文件的直链；整个节目时从里面选一集。导入原始音频，节目在 RSS 里自带字幕时一起导入（大多数播客没有，导入后用转写生成）。
+  - **YouTube 导入**：YouTube 原来的 m4a 音轨（不转码），有人工字幕时一起导入，也可以连画面一起。
+- 插件在应用里安装：设置 → 插件 列出[插件目录](https://shadowing.nihongo.day/plugins)里的插件，点一下就安装或更新。粘贴一个还没有插件能导入的链接时，导入框会推荐能导入它的插件。下载的插件要和目录里写的大小、SHA-256 一致才会安装。插件的 zip 也在每个版本的 [Releases](../../releases) 附件里，可以在 设置 → 插件 → 从文件夹安装 里装。自己写插件见 [docs/plugin-dev.md](docs/plugin-dev.md)。
 - 插件是运行在你 Mac 上的程序，只安装你信任的插件；只下载你有权使用的内容。
 
 ## 播放
@@ -91,8 +93,9 @@ npm run smoke -- <文件夹>   # 构建调试版，在真实应用里跑自测�
   - **检查更新**：打开时读 GitHub 上最新版本的 `latest.json`；
   - **你发的反馈**：在应用里写了反馈（设置 → 版本 → 意见反馈，或 Mac 上应用菜单里的“发送反馈…”）并按下发送时，你写的内容、选填的联系方式、应用版本、系统和界面语言，以及诊断信息（没取消勾选“附上诊断信息”时才有：macOS 或 Windows 版本、芯片、内存、转写和句子解释用的服务与模型、装了哪些插件；不含 Key、文件和录音）会发到 shadowing.nihongo.day，作为一条 issue 存在开发者的私有 GitHub 仓库里；
   - **你设置的 AI**：转写会上传音频给你选的服务，解释和校对会把句子发给你选的模型；选本机模型（Whisper、Ollama、LM Studio）则不出这台电脑。设置里每个功能都写明内容发到哪里。请求都从 Rust 发出，不经过网页界面；
-  - **下载模型**：本机转写和区分说话人的模型在第一次用到时从 Hugging Face 下载，固定版本并校验 SHA-256。
-- **你安装的插件**是独立的程序，自己联网。YouTube 导入插件会访问 YouTube，第一次用时从 GitHub 下载 yt-dlp 和 QuickJS（校验 SHA-256），之后每天最多查一次 yt-dlp 新版本。插件以你的用户权限运行，能读写你的文件，所以只安装你信任的插件。YouTube 导入插件只写自己的数据文件夹和一个暂存文件夹，应用检查过里面的文件才移进你的文件夹。
+  - **下载模型**：本机转写和区分说话人的模型在第一次用到时从 Hugging Face 下载，固定版本并校验 SHA-256；
+  - **插件列表**：打开 设置 → 插件，或粘贴一个已装的插件都导入不了的链接时，读插件目录（shadowing.nihongo.day/plugins.json）；安装时从 GitHub Releases 下载插件的 zip。
+- **你安装的插件**是独立的程序，自己联网。YouTube 导入插件会访问 YouTube，第一次用时从 GitHub 下载 yt-dlp 和 QuickJS（校验 SHA-256），之后每天最多查一次 yt-dlp 新版本。播客导入插件对 Apple Podcasts 的链接会查 Apple 公开的 iTunes 接口找到节目的 RSS，然后从节目所在的网站读 RSS、下载这一集和它的字幕。插件以你的用户权限运行，能读写你的文件，所以只安装你信任的插件。导入插件只写自己的数据文件夹和一个暂存文件夹，应用检查过里面的文件才移进你的文件夹。
 - API Key 和登录 token 只存系统的密码库（macOS 钥匙串、Windows 凭据管理器），应用自己的数据文件里只有 `sk-…abcd` 这样的提示。
 
 ## 第三方
@@ -100,7 +103,7 @@ npm run smoke -- <文件夹>   # 构建调试版，在真实应用里跑自测�
 - [whisper.cpp](https://github.com/ggml-org/whisper.cpp)（MIT）和 OpenAI Whisper 模型（MIT）；
 - [3D-Speaker](https://github.com/modelscope/3D-Speaker) CAM++ 声纹模型（Apache-2.0），用 [tract](https://github.com/sonos/tract) 运行；
 - symphonia、cpal、rubato、signalsmith-stretch 等音频库，见 `src-tauri/Cargo.toml`；
-- YouTube 导入插件用 [yt-dlp](https://github.com/yt-dlp/yt-dlp)（Unlicense）和 [QuickJS-ng](https://github.com/quickjs-ng/quickjs)（MIT），第一次用时下载；
+- YouTube 导入插件用 [yt-dlp](https://github.com/yt-dlp/yt-dlp)（Unlicense）和 [QuickJS-ng](https://github.com/quickjs-ng/quickjs)（MIT），第一次用时下载；播客导入插件用 [roxmltree](https://github.com/RazrFalcon/roxmltree)（MIT / Apache-2.0）读 RSS；
 - 自带的示例录音和文字属于公有领域，出处见 [src-tauri/samples/README.md](src-tauri/samples/README.md)。
 
 ## 许可

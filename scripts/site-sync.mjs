@@ -97,6 +97,12 @@ export function changelogInSync(html, changelog) {
   return syncChangelog(html, changelog) === html;
 }
 
+/** What a manifest's importers import from (their titles) and the link patterns they take (the app suggests the plugin for those). */
+function importers(manifest) {
+  const list = manifest.contributes?.importers ?? [];
+  return { imports: list.map((i) => i.title), match: list.flatMap((i) => i.match ?? []) };
+}
+
 const PLUGIN_ZIP = /^Shadowing-(.+)-plugin-(\d+\.\d+\.\d+)-(macos-arm64|windows-x86_64)\.zip$/;
 const PLATFORM = { "macos-arm64": "darwin-arm64", "windows-x86_64": "windows-x86_64" };
 
@@ -121,17 +127,28 @@ export function syncPlugins(list, release, manifests, today) {
   const plugins = list.plugins.map((p) => {
     const z = zips[p.id];
     if (!z || p.version === z.manifest.version) return p;
-    return { ...p, version: z.manifest.version, minAppVersion: z.manifest.minAppVersion ?? p.minAppVersion, released: today, packages: z.packages };
+    const { match } = importers(z.manifest);
+    return {
+      ...p,
+      version: z.manifest.version,
+      minAppVersion: z.manifest.minAppVersion ?? p.minAppVersion,
+      released: today,
+      ...(match.length ? { match } : {}),
+      packages: z.packages,
+    };
   });
   for (const [id, z] of Object.entries(zips)) {
     if (plugins.some((p) => p.id === id)) continue;
     const m = z.manifest;
+    const { imports, match } = importers(m);
     plugins.push({
       id,
       name: m.name,
       author: m.author,
       official: m.author === "Shadowing",
       description: m.description.slice(0, 200),
+      ...(imports.length ? { imports } : {}),
+      ...(match.length ? { match } : {}),
       source: `${REPO}/tree/main/plugins/${z.folder}`,
       version: m.version,
       minAppVersion: m.minAppVersion ?? "0.9.0",
