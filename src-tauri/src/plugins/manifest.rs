@@ -225,17 +225,24 @@ impl Manifest {
         Ok(path)
     }
 
-    /// The first importer that takes this link.
-    pub fn importer_for(&self, url: &str) -> Option<&Importer> {
-        self.contributes
-            .importers
-            .iter()
-            .find(|i| i.matches.iter().any(|p| matches(p, url)))
+    /// The first importer that takes this link, and whether a pattern naming its
+    /// site took it (`true`) or one for any site (`https://*/…`, `false`).
+    pub fn importer_for(&self, url: &str) -> Option<(&Importer, bool)> {
+        let hit = |named: bool| {
+            self.contributes.importers.iter().find(|i| {
+                i.matches
+                    .iter()
+                    .any(|p| names_site(p) == named && matches(p, url))
+            })
+        };
+        hit(true)
+            .map(|i| (i, true))
+            .or_else(|| hit(false).map(|i| (i, false)))
     }
 }
 
 /// "0.8.1" < "0.9.0"; missing parts count as 0, anything after `-` is ignored.
-fn older(version: &str, than: &str) -> bool {
+pub(super) fn older(version: &str, than: &str) -> bool {
     let parts = |v: &str| -> Vec<u64> {
         v.split('-')
             .next()
@@ -273,16 +280,24 @@ fn split_url(url: &str) -> Option<(&str, String, &str)> {
 
 /// Like a browser extension's match pattern: `https://*.youtube.com/watch?*`
 /// takes youtube.com and any subdomain; `*` in the rest matches anything.
+/// A host of just `*` takes any site (`https://*/*.mp3*`); such patterns give way
+/// to ones naming the site (see `names_site`). Apps before 0.23 match them to nothing.
 pub fn matches(pattern: &str, url: &str) -> bool {
     let (Some((ps, ph, pr)), Some((us, uh, ur))) = (split_url(pattern), split_url(url.trim()))
     else {
         return false;
     };
     let host_ok = match ph.strip_prefix("*.") {
+        _ if ph == "*" => true,
         Some(base) => uh == base || uh.ends_with(&format!(".{base}")),
         None => uh == ph,
     };
     ps == us && host_ok && glob(pr, if ur.is_empty() { "/" } else { ur })
+}
+
+/// Whether a pattern names a site, rather than taking any site (`https://*/…`).
+pub fn names_site(pattern: &str) -> bool {
+    split_url(pattern).is_some_and(|(_, host, _)| host != "*")
 }
 
 /// `*` matches any run of characters (including none); everything else is literal.

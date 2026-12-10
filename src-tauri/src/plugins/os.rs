@@ -96,6 +96,43 @@ pub fn hide(command: &mut Command) -> &mut Command {
     command
 }
 
+/// Unpacks a plugin zip into `dest` with what comes with the system: `ditto` on a
+/// Mac, `tar` on Windows (bsdtar, which reads zip); `unzip` elsewhere (tests).
+pub fn unzip(zip: &Path, dest: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(dest).map_err(|e| e.to_string())?;
+    #[cfg(target_os = "macos")]
+    let mut command = {
+        let mut c = Command::new("/usr/bin/ditto");
+        c.args(["-x", "-k"]).arg(zip).arg(dest);
+        c
+    };
+    #[cfg(windows)]
+    let mut command = {
+        let mut c = Command::new(system32("tar.exe"));
+        c.arg("-xf").arg(zip).arg("-C").arg(dest);
+        c
+    };
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let mut command = {
+        let mut c = Command::new("unzip");
+        c.arg("-q").arg(zip).arg("-d").arg(dest);
+        c
+    };
+    let out = hide(&mut command)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        let why = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        Err(tr!(
+            "无法解压插件：{why}",
+            "Couldn't unpack the plugin: {why}"
+        ))
+    }
+}
+
 /// Ends a plugin that didn't stop when asked. On Windows what it started (a
 /// download) ends with it: `taskkill /T` finds those by their parent, so it runs
 /// while the plugin is still there. On macOS they stop by themselves: their

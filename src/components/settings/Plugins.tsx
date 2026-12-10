@@ -1,15 +1,37 @@
 import { useEffect, useRef, useState } from "react";
-import { api, type PluginInfo, type PluginOffer, type PluginSetting } from "../../lib/api";
+import { api, type CatalogPlugin, type PluginInfo, type PluginOffer, type PluginSetting } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
 import { useApp } from "../../store";
-import { Button, fieldClass } from "../ui";
+import { Button, fieldClass, TextLink } from "../ui";
 import { formatBytes } from "./LocalModels";
+import { Listed } from "./PluginList";
 
-/** 插件: what's installed, removing one, and installing from a folder (picked, then confirmed here). */
+/**
+ * 插件: what's installed (with updates from the plugin list), the plugins in the
+ * list to install with one click, and installing from a folder (for people writing one).
+ */
 export function PluginsSection() {
   const plugins = useApp((s) => s.plugins);
   const setPlugins = useApp((s) => s.setPlugins);
+  const [listed, setListed] = useState<CatalogPlugin[] | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const loadList = async (fresh: boolean) => {
+    try {
+      setListed(await api.plugins.catalog(fresh));
+      setListError(null);
+    } catch (e) {
+      setListError(String(e));
+    }
+  };
+  useEffect(() => {
+    void loadList(false);
+  }, []);
+  // Installed, updated or removed: the list says again what is installed.
+  const changed = (list: PluginInfo[]) => {
+    setPlugins(list);
+    void loadList(false);
+  };
   const [offer, setOffer] = useState<PluginOffer | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Opened from 更多导入方式… (the ＋ menu) or an import that needs a plugin: show this part.
@@ -45,19 +67,22 @@ export function PluginsSection() {
       <h3 className="text-[12px] font-medium text-faint">{t("插件")}</h3>
       <p className="mt-1 text-[12px] leading-relaxed text-muted">
         {isWindows
-          ? t("插件给应用加上额外的功能，例如粘贴 YouTube 链接导入音频。插件是运行在这台电脑上的程序，只安装你信任的插件。")
-          : t("插件给应用加上额外的功能，例如粘贴 YouTube 链接导入音频。插件是运行在这台 Mac 上的程序，只安装你信任的插件。")}
+          ? t("插件给应用加上额外的功能，例如粘贴 YouTube 或播客链接导入音频。插件是运行在这台电脑上的程序，只安装你信任的插件。")
+          : t("插件给应用加上额外的功能，例如粘贴 YouTube 或播客链接导入音频。插件是运行在这台 Mac 上的程序，只安装你信任的插件。")}
       </p>
       <div className="mt-1 flex flex-col divide-y divide-line">
         {plugins.map((p) => (
-          <PluginRow key={p.id} plugin={p} onChange={setPlugins} />
+          <PluginRow key={p.id} plugin={p} update={listed?.find((l) => l.id === p.id && l.update)} onChange={changed} />
         ))}
       </div>
+      <Listed plugins={listed?.filter((l) => !l.installed) ?? null} error={listError} onRetry={() => void loadList(true)} onChange={changed} />
       {offer ? (
         <Offer offer={offer} onInstall={() => void install()} onCancel={() => setOffer(null)} />
       ) : (
         <div className="mt-3 flex items-center gap-3">
-          <Button onClick={() => void pick()}>{t("从文件夹安装…")}</Button>
+          <TextLink className="text-[12px]" onClick={() => void pick()}>
+            {t("从文件夹安装…")}
+          </TextLink>
           {error && <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-danger">{error}</p>}
         </div>
       )}
@@ -94,9 +119,21 @@ function Offer({ offer, onInstall, onCancel }: { offer: PluginOffer; onInstall: 
   );
 }
 
-function PluginRow({ plugin, onChange }: { plugin: PluginInfo; onChange: (list: PluginInfo[]) => void }) {
+function PluginRow({ plugin, update, onChange }: { plugin: PluginInfo; update?: CatalogPlugin; onChange: (list: PluginInfo[]) => void }) {
   const [confirm, setConfirm] = useState(false);
+  const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const upgrade = async () => {
+    if (!update) return;
+    setUpdating(true);
+    try {
+      onChange(await api.plugins.installListed(update.id));
+      setError(null);
+    } catch (e) {
+      setError(String(e));
+    }
+    setUpdating(false);
+  };
   const remove = async () => {
     try {
       onChange(await api.plugins.remove(plugin.id));
@@ -123,12 +160,19 @@ function PluginRow({ plugin, onChange }: { plugin: PluginInfo; onChange: (list: 
           <PluginOption key={s.key} plugin={plugin.id} setting={s} onChange={onChange} onError={setError} />
         ))}
       </div>
+      {update && !confirm && (
+        <Button primary disabled={updating} onClick={() => void upgrade()}>
+          {updating ? t("正在更新…") : t("更新到 {version}", { version: update.version })}
+        </Button>
+      )}
       {confirm ? (
         <Button primary onClick={() => void remove()}>
           {t("确定删除")}
         </Button>
       ) : (
-        <Button onClick={() => setConfirm(true)}>{t("删除")}</Button>
+        <Button disabled={updating} onClick={() => setConfirm(true)}>
+          {t("删除")}
+        </Button>
       )}
     </div>
   );

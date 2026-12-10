@@ -32,24 +32,21 @@ export function AddMenu() {
       {open && (
         // Right-aligned and no wider than the sidebar, which clips what sticks out.
         <div role="menu" aria-label={t("添加音频")} className="absolute top-full right-0 z-20 mt-1.5 w-[228px] origin-top-right animate-pop-in rounded-[12px] bg-raised p-1 shadow-lift">
-          {sites.length > 0 && (
-            <>
-              <MenuItem
-                icon={<Link2 size={15} strokeWidth={1.9} />}
-                label={t("从链接导入…")}
-                hint={sites.join(t("、"))}
-                title={t("复制链接后，在应用里按 {key} 也可以", { key: shortcut("⌘V") })}
-                onClick={run(() => void useApp.getState().openImport())}
-              />
-              <MenuSeparator />
-            </>
-          )}
+          {/* Always here: a link no installed plugin takes gets an offer to install one that does. */}
+          <MenuItem
+            icon={<Link2 size={15} strokeWidth={1.9} />}
+            label={t("从链接导入…")}
+            hint={sites.length > 0 ? sites.join(t("、")) : t("YouTube、播客…")}
+            title={t("复制链接后，在应用里按 {key} 也可以", { key: shortcut("⌘V") })}
+            onClick={run(() => void useApp.getState().openImport())}
+          />
+          <MenuSeparator />
           <MenuItem icon={<FolderOpen size={15} strokeWidth={1.9} />} label={t("打开其他文件夹…")} onClick={run(() => void useApp.getState().chooseFolder())} />
           <MenuSeparator />
           <MenuItem
             icon={<Puzzle size={15} strokeWidth={1.9} />}
             label={t("更多导入方式…")}
-            title={t("在 设置 → 插件 里安装插件")}
+            title={t("在 设置 → 插件 里浏览和安装插件")}
             muted
             onClick={run(() => useApp.getState().showPlugins())}
           />

@@ -43,6 +43,35 @@ fn matches_youtube_links_and_nothing_else() {
 }
 
 #[test]
+fn any_site_patterns_give_way_to_named_sites() {
+    let m = manifest(&format!(
+        r#"{{"id":"podcast","name":"播客导入","version":"0.1.0","protocol":1,
+        "main":{{"{}":"bin/p"}},
+        "contributes":{{"importers":[{{"id":"episode","title":"播客",
+          "match":["https://*/*.mp3*","https://*/*feed*","https://podcasts.apple.com/*"]}}]}}}}"#,
+        platform()
+    ));
+    let named = |url: &str| m.importer_for(url).map(|(_, named)| named);
+    assert_eq!(
+        named("https://podcasts.apple.com/jp/podcast/x/id1?i=2"),
+        Some(true)
+    );
+    assert_eq!(named("https://cdn.example.fm/a/42.mp3?x=1"), Some(false));
+    assert_eq!(named("https://example.fm/feed/podcast"), Some(false));
+    assert_eq!(named("https://example.fm/about"), None);
+    assert_eq!(named("ftp://example.fm/42.mp3"), None);
+    assert!(!names_site("https://*/*"));
+    assert!(names_site("https://*.youtube.com/*"));
+    // A YouTube link that also fits `*feed*`: YouTube's own pattern names the site.
+    assert_eq!(
+        youtube()
+            .importer_for("https://www.youtube.com/watch?v=feed")
+            .map(|(_, n)| n),
+        Some(true)
+    );
+}
+
+#[test]
 fn glob_handles_several_stars() {
     assert!(glob("/a*b*c", "/aXXbYYc"));
     assert!(glob("/*", "/"));

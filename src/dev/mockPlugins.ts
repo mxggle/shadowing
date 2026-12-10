@@ -1,7 +1,7 @@
 // Plugins and 从链接导入 in the browser mock: the YouTube plugin is installed,
 // a link resolves after a moment, and a download adds a track to the folder.
 import { emit } from "@tauri-apps/api/event";
-import type { Annotation, FolderListing, ImportStatus, PluginInfo, Resolved } from "../lib/api";
+import type { Annotation, CatalogPlugin, FolderListing, ImportStatus, PluginInfo, Resolved } from "../lib/api";
 
 let plugins: PluginInfo[] = [
   {
@@ -91,6 +91,47 @@ const resolved: Resolved = {
   audioSize: 11_299_164,
 };
 
+/** The plugin list on the website: the podcast plugin isn't installed in the mock. */
+const PODCAST: CatalogPlugin = {
+  id: "podcast",
+  name: "播客导入",
+  author: "Shadowing",
+  official: true,
+  description: "粘贴播客单集或节目的链接（Apple Podcasts、RSS、音频文件），导入这一集的音频；节目自带字幕时一起导入。只下载你有权使用的内容。",
+  imports: ["播客"],
+  version: "0.1.0",
+  permissions: { network: ["itunes.apple.com", "播客所在的网站"], runs: "只下载你选的那一集，不运行别的程序" },
+  size: 712_000,
+  installed: null,
+  update: false,
+};
+const catalog = (): CatalogPlugin[] =>
+  [PODCAST].map((p) => ({ ...p, installed: plugins.some((i) => i.id === p.id) ? p.version : null }));
+const isPodcast = (url: string) => /podcasts\.apple\.com|rss|feed|\.mp3/.test(url);
+const episodes = [
+  { title: "#42 カフェで注文", duration: 1834, date: "2026-12-09" },
+  { title: "#41 電話とメール", duration: 754, date: "2026-12-02" },
+  { title: "#40 駅で", duration: 1210, date: "2026-11-25" },
+];
+function podcast(url: string): Resolved {
+  const base = url.split("#")[0];
+  const choices = episodes.map((e, i) => ({ ...e, url: `${base}#episode=${42 - i}` }));
+  const chosen = choices.find((c) => c.url === url) ?? choices[0];
+  return {
+    title: chosen.title,
+    duration: chosen.duration,
+    uploader: "にほんご Example",
+    language: "ja",
+    subtitles: chosen === choices[0] ? [{ lang: "ja", name: "" }] : [],
+    plugin: "播客导入",
+    via: "播客",
+    folder: "にほんご Example",
+    audioSize: 10_800_000,
+    choices,
+    chosen: chosen.url,
+  };
+}
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const status = (s: ImportStatus) => void emit("import:status", s);
 let cancelled = false;
@@ -110,6 +151,16 @@ export async function mockPlugins(cmd: string, a: Record<string, never>, folder:
       };
     case "plugins_install":
       return plugins;
+    case "plugins_catalog":
+      await wait(400);
+      return catalog();
+    case "plugins_suggest":
+      return isPodcast(a.url) ? (catalog().find((p) => !p.installed) ?? null) : null;
+    case "plugins_install_listed":
+      await wait(1200);
+      if (!plugins.some((p) => p.id === a.id))
+        plugins = [...plugins, { ...PODCAST, importers: ["播客"], annotators: [], settings: [], bytes: 1_400_000, problem: null }];
+      return plugins;
     case "plugins_annotate":
       await wait(300);
       return plugins.some((p) => p.id === "furigana") ? annotate(a.texts) : (a.texts as string[]).map(() => ({}));
@@ -128,6 +179,12 @@ export async function mockPlugins(cmd: string, a: Record<string, never>, folder:
       return null;
     case "import_resolve": {
       const url = a.url as string;
+      if (isPodcast(url)) {
+        if (!plugins.some((p) => p.id === "podcast")) throw "没有能导入这个链接的插件";
+        status({ state: "resolving", message: "读取节目", done: 0, total: 0 });
+        await wait(700);
+        return podcast(url);
+      }
       if (!plugins.length) throw "还没有能导入 YouTube 链接的插件。在 设置 → 插件 里安装 YouTube 导入插件。";
       if (!/youtu/.test(url)) throw "没有能导入这个链接的插件";
       status({ state: "resolving", message: "读取视频信息", done: 0, total: 0 });

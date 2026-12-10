@@ -38,6 +38,7 @@ fn real_plugin_import() {
     let importer = manifest
         .importer_for(&url)
         .expect("the plugin takes this link")
+        .0
         .clone();
     let tmp = tempfile::tempdir().unwrap();
     let data = env_path("SHADOWING_PLUGIN_DATA", || tmp.path().join("data"));

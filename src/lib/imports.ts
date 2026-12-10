@@ -1,7 +1,8 @@
 // 从链接导入: which subtitles to bring along, how progress reads, and the
 // downloads waiting or running in the track list (one runs at a time).
-import type { PluginInfo, Resolved, Track } from "./api";
+import type { ImportChoice, PluginInfo, Resolved, Track } from "./api";
 import { isEnglish, t } from "./i18n";
+import { formatTime } from "./time";
 
 /** A link being downloaded, waiting its turn, or failed (shown in its folder's group). */
 export interface Download {
@@ -166,4 +167,9 @@ export function aboutSize(bytes: number | null | undefined): string {
   if (!bytes) return "";
   const mb = bytes / 1e6;
   return t("约 {size} MB", { size: mb < 10 ? mb.toFixed(1) : Math.round(mb) });
+}
+
+/** One of the things a link names, in the sheet's list: "2026-12-09 · #42 カフェで注文 · 30:34". */
+export function choiceLabel(c: ImportChoice): string {
+  return [c.date, c.title || t("未命名"), c.duration ? formatTime(c.duration) : null].filter(Boolean).join(" · ");
 }

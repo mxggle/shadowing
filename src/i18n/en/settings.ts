@@ -113,10 +113,17 @@ export const settings: Record<string, Entry> = {
 
   // Plugins
   插件: "Plugins",
-  "插件给应用加上额外的功能，例如粘贴 YouTube 链接导入音频。插件是运行在这台 Mac 上的程序，只安装你信任的插件。":
-    "Plugins add extra features to the app, such as importing audio by pasting a YouTube link. A plugin is a program that runs on this Mac; only install plugins you trust.",
-  "插件给应用加上额外的功能，例如粘贴 YouTube 链接导入音频。插件是运行在这台电脑上的程序，只安装你信任的插件。":
-    "Plugins add extra features to the app, such as importing audio by pasting a YouTube link. A plugin is a program that runs on this PC; only install plugins you trust.",
+  "插件给应用加上额外的功能，例如粘贴 YouTube 或播客链接导入音频。插件是运行在这台 Mac 上的程序，只安装你信任的插件。":
+    "Plugins add extra features to the app, such as importing audio by pasting a YouTube or podcast link. A plugin is a program that runs on this Mac; only install plugins you trust.",
+  "插件给应用加上额外的功能，例如粘贴 YouTube 或播客链接导入音频。插件是运行在这台电脑上的程序，只安装你信任的插件。":
+    "Plugins add extra features to the app, such as importing audio by pasting a YouTube or podcast link. A plugin is a program that runs on this PC; only install plugins you trust.",
+  "读取插件列表…": "Loading the plugin list…",
+  可以安装: "Available",
+  "Shadowing 官方插件": "Official Shadowing plugin",
+  "不联网。": "Doesn't go online.",
+  "正在安装…": "Installing…",
+  "正在更新…": "Updating…",
+  "更新到 {version}": "Update to {version}",
   "从文件夹安装…": "Install from folder…",
   安装插件: "Install plugin",
   "安装插件「{name}」？": "Install plugin “{name}”?",

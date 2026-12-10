@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { PluginInfo, Track } from "./api";
 import { setLang } from "./i18n";
-import { aboutSize, downloadLine, folderName, languageName, linkSites, nextDownload, percent, pickHeight, pickSubtitle, placeDownloads, progressText, type Download } from "./imports";
+import { aboutSize, choiceLabel, downloadLine, folderName, languageName, linkSites, nextDownload, percent, pickHeight, pickSubtitle, placeDownloads, progressText, type Download } from "./imports";
 
 const subs = (...langs: string[]) => langs.map((lang) => ({ lang, name: lang }));
 
@@ -172,5 +172,13 @@ describe("aboutSize", () => {
     expect(aboutSize(96_400_000)).toBe("约 96 MB");
     expect(aboutSize(8_250_000)).toBe("约 8.3 MB");
     expect(aboutSize(null)).toBe("");
+  });
+});
+
+describe("choiceLabel", () => {
+  it("shows the date, title and length that are known", () => {
+    expect(choiceLabel({ url: "u", title: "#42 カフェで注文", duration: 1834, date: "2026-12-09" })).toBe("2026-12-09 · #42 カフェで注文 · 30:34");
+    expect(choiceLabel({ url: "u", title: "#41" })).toBe("#41");
+    expect(choiceLabel({ url: "u", title: "", duration: 3723 })).toBe("未命名 · 1:02:03");
   });
 });
