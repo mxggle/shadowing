@@ -545,7 +545,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>New in 0.17</b>Hide the text<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#plugins"><b>New in 0.23</b>Podcast import<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">Put your voice</span> <span class="ph">side by side with native speech.</span></h1>
       <p class="lede">Shadowing is a shadow recording app for Mac and Windows. Drop in any audio and it transcribes it into timed sentences—running locally on your Mac. Loop any sentence, slow down without changing pitch, and expand AI explanations when you're stuck. Then speak along: your recording aligns side by side with the original waveform, showing how close you are in timing and pace at a glance.</p>
       <div class="actions">
@@ -718,8 +718,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
       <div class="wrap">
         <section class="chapter" aria-labelledby="plugins-title">
           <div class="head">
-            <div><p class="new">New in 0.9</p><h2 id="plugins-title"><span class="ph">What the core app doesn't do,</span> <span class="ph">plugins can.</span></h2></div>
-            <p>Plugins extend Shadowing with superpowers anyone can write. The first official plugin, “YouTube Import”: copy a video link anywhere, press <kbd>⌘V</kbd> in the app, and pristine audio plus human-made subtitles download straight into your library. Want to shadow while watching? Download the video track too.</p>
+            <div><p class="new">New in 0.23: podcasts</p><h2 id="plugins-title"><span class="ph">What the core app doesn't do,</span> <span class="ph">plugins can.</span></h2></div>
+            <p>Plugins add what the core app doesn't do, and anyone can write one. Today there are “YouTube Import”, “Podcast Import” and “Japanese Furigana”; click “Install” in Settings → Plugins and it's ready. Copy a video or podcast link anywhere, press <kbd>⌘V</kbd> in the app, and the audio and subtitles land in your folder. For YouTube you can download the picture too.</p>
           </div>
           <div class="split flip">
             <figure class="shot imp">
@@ -747,15 +747,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
               <figcaption>Press <kbd>⌘V</kbd> to inspect track details and available subtitles, choose audio-only or video, and download. Tracks queue immediately in their destination folders in the sidebar.</figcaption>
             </figure>
             <dl class="points">
-              <div><dt>Paste link to import</dt><dd>Preview title, duration, and human subtitles before choosing your destination subfolder. Keep practicing other tracks while downloads proceed in the background. Audio is saved as the original untranscoded m4a track; video combines pristine H.264 visuals and audio into mp4 without re-encoding or requiring ffmpeg.</dd></div>
-              <div><dt>Anyone can build one</dt><dd>A plugin is just a standalone executable and a manifest.json communicating over stdio via JSON-RPC—just like LSP or MCP. Write in any programming language you like. If a plugin crashes or hangs, the core player stays rock-solid.</dd></div>
-              <div><dt>Sandboxed and transparent</dt><dd>Plugins never get direct access to your audio library. They only write to a temporary staging directory, which the app inspects before importing. Before installing, permissions clearly state which network endpoints it reaches and what binaries run. All registry plugins undergo source review.</dd></div>
+              <div><dt>Paste a link to import</dt><dd>Preview the title and whether subtitles exist, pick a subfolder, then download. Keep practicing while it downloads; when it's done it's just another track in your list. For podcasts, paste an Apple Podcasts episode or show link, an RSS feed, or a direct audio link; subtitles that come with the show are imported too. YouTube audio is the original m4a track, and with the picture it's muxed with H.264 video into one mp4. Nothing is re-encoded and you don't need ffmpeg.</dd></div>
+              <div><dt>Install and update in the app</dt><dd>Settings → Plugins lists the plugins in the directory: click “Install”, and “Update to …” when a new version is out. Paste a link no installed plugin can import, and the import dialog suggests one that can, then loads your link as soon as it's installed.</dd></div>
+              <div><dt>Anyone can build one</dt><dd>A plugin is a standalone program plus a manifest.json that talks JSON-RPC over stdio, just like LSP or MCP. Write it in any language. If a plugin crashes or hangs, playback keeps going.</dd></div>
+              <div><dt>Only install what you trust</dt><dd>Plugins are regular programs running on your computer. They are not sandboxed and can read and write your files. So before installing, the app shows which hosts a plugin reaches and what it downloads or runs. Every plugin in the directory is source-reviewed, and a download installs only if its size and SHA-256 match the directory.</dd></div>
             </dl>
           </div>
           <div class="plug-more">
             <a class="btn btn-ink" href="/plugins">Browse plugin directory</a>
             <a class="btn btn-quiet" href="/plugins#write">Write a plugin & contribute</a>
-            <p>Anki export and dictionary lookup plugin slots are in the works.</p>
+            <p>Browsing and installing plugins in the app needs Shadowing 0.23 or later.</p>
           </div>
         </section>
       </div>
@@ -776,10 +777,21 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="chapter" id="updates" aria-labelledby="updates-title">
       <div class="head">
-        <h2 id="updates-title"><span class="ph">20 releases in 23 days.</span> <span class="ph">Evolving fast.</span></h2>
+        <h2 id="updates-title"><span class="ph">31 releases in 63 days.</span> <span class="ph">Evolving fast.</span></h2>
         <p>When a new version lands, the app lets you know on launch. One click on “Update and reopen” installs it smoothly, preserving all your settings, subtitles, and practice takes.</p>
       </div>
       <ol class="log">
+        <li><span class="v">0.24</span><time datetime="2026-12-10">Dec 10</time><p><b>Settings, reorganized.</b> Instead of one long page, settings now have five pages in a sidebar: General, AI features, Keyboard shortcuts, Plugins and About.</p></li>
+        <li><span class="v">0.23</span><time datetime="2026-12-10">Dec 10</time><p><b>Podcast import, and plugins in the app.</b> Paste a podcast link to import an episode into your folder. Find, install and update plugins right in Settings → Plugins. Thanks to 雨太郎 for the idea.</p></li>
+        <li><span class="v">0.22</span><time datetime="2026-11-29">Nov 29</time><p><b>Bilingual subtitles, your way.</b> Show the translation on its own line under each sentence, or keep both languages together as one sentence.</p></li>
+        <li><span class="v">0.21</span><time datetime="2026-11-17">Nov 17</time><p><b>A translation under every sentence.</b> Show it, blur it until you've shadowed, or hide it (T key).</p></li>
+        <li><span class="v">0.20</span><time datetime="2026-11-14">Nov 14</time><p><b>Add a sentence to Anki.</b> The card gets the text and the audio of that sentence, plus its translation and saved explanation.</p></li>
+        <li><span class="v">0.19.2</span><time datetime="2026-11-14">Nov 14</time><p><b>Furigana shows right away in theater mode.</b></p></li>
+        <li><span class="v">0.19.1</span><time datetime="2026-11-10">Nov 10</time><p><b>“Edit this sentence” no longer shrinks to a thin line.</b></p></li>
+        <li><span class="v">0.19</span><time datetime="2026-11-08">Nov 8</time><p><b>Read a section, easier to find.</b> Plus a suggested way to practice the first time you open audio with subtitles.</p></li>
+        <li><span class="v">0.18</span><time datetime="2026-11-07">Nov 7</time><p><b>Feedback.</b> Write to the developer right from the app.</p></li>
+        <li><span class="v">0.17.2</span><time datetime="2026-11-04">Nov 4</time><p><b>Steady picture in theater mode.</b> The video no longer jumps in size when the subtitles grow from two lines to three.</p></li>
+        <li><span class="v">0.17.1</span><time datetime="2026-11-03">Nov 3</time><p><b>No more blank video.</b> Clicking the playing video again no longer leaves only the sound.</p></li>
         <li><span class="v">0.17</span><time datetime="2026-10-31">Oct 31</time><p><b>Hide the text.</b> Shadow by ear, without reading along.</p></li>
         <li><span class="v">0.16</span><time datetime="2026-10-30">Oct 30</time><p><b>Media keys and headphone buttons.</b> The keyboard's ⏯ ⏮ ⏭ and your headphones' buttons now control shadowing, even while you're in another app.</p></li>
         <li><span class="v">0.15</span><time datetime="2026-10-29">Oct 29</time><p><b>Pause to repeat.</b> Each sentence plays, then pauses so you can say it, then the next one plays on its own.</p></li>
