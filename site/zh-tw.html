@@ -545,7 +545,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>0.17 新增</b>隱藏字幕<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#plugins"><b>0.23 新增</b>Podcast 匯入<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">把你的聲音，</span><span class="ph">放在母語者身旁聽。</span></h1>
       <p class="lede">Shadowing 是專為 Mac 和 Windows 設計的跟讀應用程式。拖入你手邊的日語音訊，自動轉寫成逐句字幕（在 Mac 上直接於本機轉寫）：循環練習這一句、放慢也不變調、聽不懂隨時展開詳細解釋。接著開口跟讀，你的錄音與母語原聲上下對齊，慢了多少、晚了幾秒，一眼就能看清。</p>
       <div class="actions">
@@ -718,8 +718,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
       <div class="wrap">
         <section class="chapter" aria-labelledby="plugins-title">
           <div class="head">
-            <div><p class="new">0.9 版新增</p><h2 id="plugins-title"><span class="ph">核心功能之外，</span><span class="ph">全交給外掛模組。</span></h2></div>
-            <p>外掛模組能為 Shadowing 擴充無限可能，任何人都能自行開發。第一個官方外掛「YouTube 匯入」：在其他地方複製影片連結，回到應用程式按下 <kbd>⌘V</kbd>，音訊與人工字幕即刻儲存至你的檔案夾；想對照畫面跟讀，還能連同影像一併下載。</p>
+            <div><p class="new">0.23 版：Podcast 匯入</p><h2 id="plugins-title"><span class="ph">核心功能之外，</span><span class="ph">全交給外掛模組。</span></h2></div>
+            <p>外掛模組為 Shadowing 加上它本身沒有的功能，任何人都能開發。目前有「YouTube 匯入」「Podcast 匯入」與「日語注音」，在 設定 → 外掛 裡點「安裝」就裝好。在其他地方複製影片或 Podcast 連結，回到應用程式按 <kbd>⌘V</kbd>，音訊與字幕就存進你的檔案夾；YouTube 影片還能連同畫面一起下載。</p>
           </div>
           <div class="split flip">
             <figure class="shot imp">
@@ -747,15 +747,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
               <figcaption>按下 <kbd>⌘V</kbd> 即可預覽內容資訊與人工字幕，自由選擇僅保留聲音或下載完整畫面。欲下載的項目會立即顯示於清單中的目標檔案夾下，依序平穩下載。</figcaption>
             </figure>
             <dl class="points">
-              <div><dt>貼上連結即刻匯入</dt><dd>預先預覽標題、片長與人工字幕，選定放置的子檔案夾即可開始下載。下載期間可照常練習其他音訊，完成後便成為播放清單中的一般項目。音訊保留原始 m4a 音軌；若需視訊則下載 H.264 畫面並封裝為 mp4，全程不重新轉碼，也不需額外安裝 ffmpeg。</dd></div>
-              <div><dt>人人都能輕鬆開發</dt><dd>外掛模組僅由一支執行檔與一個 manifest.json 組成，透過標準輸入輸出溝通 JSON-RPC，機制如同 LSP 與 MCP，能使用任何程式語言撰寫。外掛當機或卡死也不會影響主程式播放。</dd></div>
-              <div><dt>安裝前權限一目了然</dt><dd>應用程式絕不向外掛公開你的檔案夾路徑：外掛僅能寫入暫存檔案夾，經應用程式檢驗確認後才會存入。安裝前會清楚條列連線目標與下載執行的項目；外掛目錄中的所有項目皆通過原始碼審核。</dd></div>
+              <div><dt>貼上連結即刻匯入</dt><dd>先預覽標題與有沒有字幕，選定放置的子檔案夾再下載；下載期間可照常練習其他音訊，完成後便是清單中的一般項目。Podcast 可以貼上 Apple Podcasts 的單集或節目連結、RSS 網址或音訊檔案的連結，節目自帶字幕時一併匯入。YouTube 下載原始 m4a 音軌，需要畫面時與 H.264 影像封裝為一個 mp4。全程不重新轉碼，也不需安裝 ffmpeg。</dd></div>
+              <div><dt>在應用程式裡安裝、更新</dt><dd>設定 → 外掛 會列出外掛目錄中的外掛，點「安裝」就裝好，有新版本時點「更新到 …」。貼上的連結還沒有外掛能匯入時，匯入視窗會推薦能匯入它的外掛，裝好後接著讀取這個連結。</dd></div>
+              <div><dt>人人都能開發</dt><dd>外掛模組由一支執行檔與一個 manifest.json 組成，透過標準輸入輸出溝通 JSON-RPC，機制如同 LSP 與 MCP，能使用任何程式語言撰寫。外掛當機或卡死也不會影響播放。</dd></div>
+              <div><dt>只安裝你信任的</dt><dd>外掛是在你電腦上執行的程式，沒有沙盒，可以讀寫你的檔案。因此安裝前會列出它會連線到哪裡、會下載執行什麼；外掛目錄中的項目皆先通過原始碼審核，下載的安裝包須與目錄所寫的大小、SHA-256 完全一致才會安裝。</dd></div>
             </dl>
           </div>
           <div class="plug-more">
             <a class="btn btn-ink" href="/plugins">瀏覽外掛模組目錄</a>
             <a class="btn btn-quiet" href="/plugins#write">開發外掛模組並提交</a>
-            <p>匯出至 Anki、辭典查詞等外掛模組接口正持續規劃中。</p>
+            <p>在應用程式裡瀏覽與安裝外掛需要 0.23 或更新版本。</p>
           </div>
         </section>
       </div>
@@ -776,10 +777,21 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="chapter" id="updates" aria-labelledby="updates-title">
       <div class="head">
-        <h2 id="updates-title"><span class="ph">二十三天推出二十個版本，</span><span class="ph">持續高速迭代。</span></h2>
+        <h2 id="updates-title"><span class="ph">六十三天推出三十一個版本，</span><span class="ph">持續高速迭代。</span></h2>
         <p>新版本發布時，應用程式啟動時會主動通知，點擊「更新並重新開啟」即可一鍵完成安裝，所有偏好設定、字幕與錄音資料均完整保留。</p>
       </div>
       <ol class="log">
+        <li><span class="v">0.24</span><time datetime="2026-12-10">12 月 10 日</time><p><b>設定重新整理。</b>設定不再是一整頁長長的清單，左側分成「一般」「AI 功能」「快捷鍵」「外掛」「關於」五頁，一次只看一頁。</p></li>
+        <li><span class="v">0.23</span><time datetime="2026-12-10">12 月 10 日</time><p><b>Podcast 匯入，在應用程式裡安裝外掛。</b>貼上 Podcast 連結，把一集匯入到檔案夾裡練習；在 設定 → 外掛 直接瀏覽、安裝與更新外掛。感謝雨太郎的建議。</p></li>
+        <li><span class="v">0.22</span><time datetime="2026-11-29">11 月 29 日</time><p><b>雙語字幕可以合成一句。</b>可以選「分開顯示」（譯文在原文下一行）或「合成一句」（原文與譯文作為一句）。</p></li>
+        <li><span class="v">0.21</span><time datetime="2026-11-17">11 月 17 日</time><p><b>每句下方加上譯文。</b>可切換顯示、模糊、不顯示（快捷鍵 T）。</p></li>
+        <li><span class="v">0.20</span><time datetime="2026-11-14">11 月 14 日</time><p><b>把一句加入 Anki。</b>正面是原文與這一句的錄音，背面是譯文與儲存的解釋。</p></li>
+        <li><span class="v">0.19.2</span><time datetime="2026-11-14">11 月 14 日</time><p><b>劇院模式下注音直接顯示。</b></p></li>
+        <li><span class="v">0.19.1</span><time datetime="2026-11-10">11 月 10 日</time><p><b>「修改這一句」不再縮成一條細線。</b></p></li>
+        <li><span class="v">0.19</span><time datetime="2026-11-08">11 月 8 日</time><p><b>整段錄音更好找。</b>第一次開啟有字幕的音訊時，還會建議怎麼練。</p></li>
+        <li><span class="v">0.18</span><time datetime="2026-11-07">11 月 7 日</time><p><b>意見回饋。</b>在應用程式裡直接寫給開發者。</p></li>
+        <li><span class="v">0.17.2</span><time datetime="2026-11-04">11 月 4 日</time><p><b>劇院模式的畫面不再忽大忽小。</b>字幕從兩行變三行時，畫面不會跟著縮放。</p></li>
+        <li><span class="v">0.17.1</span><time datetime="2026-11-03">11 月 3 日</time><p><b>影片畫面不再變成空白。</b>再點一下正在播放的影片，不會只剩聲音。</p></li>
         <li><span class="v">0.17</span><time datetime="2026-10-31">10 月 31 日</time><p><b>隱藏字幕。</b>不看原文、只聽著跟讀。</p></li>
         <li><span class="v">0.16</span><time datetime="2026-10-30">10 月 30 日</time><p><b>媒體鍵與耳機按鍵。</b>鍵盤上的 ⏯ ⏮ ⏭ 與耳機上的按鍵現在可以控制跟讀，切換到其他應用程式時也能使用。</p></li>
         <li><span class="v">0.15</span><time datetime="2026-10-29">10 月 29 日</time><p><b>跟讀停頓。</b>每句播完稍作停頓，讓你跟著說，再自動播放下一句。</p></li>

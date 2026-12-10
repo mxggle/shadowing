@@ -757,7 +757,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>0.17 新機能</b>字幕を隠す<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#plugins"><b>0.23 新機能</b>ポッドキャストのインポート<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">お手本の声と、</span><span class="ph">自分の声を並べて聴く。</span></h1>
       <p class="lede">Shadowing（シャドーイング）は、Mac と Windows のためのシャドーイングアプリです。手元の音声ファイルをドラッグ＆ドロップするだけで、一文ずつ自動で文字起こし（Mac なら完全ローカルで処理）。この一文をループ再生したり、音程を変えずにスロー再生したり、聞き取れない箇所は AI 解説を展開。そしてお手本に続いて声に出せば、あなたの録音とお手本の波形が上下に並び、テンポやタイミングのズレが一目で分かります。</p>
       <div class="actions">
@@ -930,8 +930,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
       <div class="wrap">
         <section class="chapter" aria-labelledby="plugins-title">
           <div class="head">
-            <div><p class="new">0.9 版新機能</p><h2 id="plugins-title"><span class="ph">足りない機能は、</span><span class="ph">プラグインで広がる。</span></h2></div>
-            <p>プラグイン機能によって、Shadowing の可能性はさらに広がります。誰でも自由に開発可能です。第1弾公式プラグイン「YouTube インポート」：動画の URL をコピーしてアプリ内で <kbd>⌘V</kbd> を押すだけで、音声と公式字幕が指定フォルダに直接届きます。映像を見ながら練習したい場合は動画ごと保存も可能です。</p>
+            <div><p class="new">0.23 の新機能：ポッドキャスト</p><h2 id="plugins-title"><span class="ph">足りない機能は、</span><span class="ph">プラグインで広がる。</span></h2></div>
+            <p>プラグインは、アプリ本体にない機能を追加します。誰でも開発できます。現在は「YouTube インポート」「ポッドキャストインポート」「日本語ふりがな」があり、設定 → プラグイン で「インストール」を押すだけで使えます。動画やポッドキャストのリンクをコピーしてアプリで <kbd>⌘V</kbd> を押せば、音声と字幕がフォルダに届きます。YouTube なら映像ごと保存もできます。</p>
           </div>
           <div class="split flip">
             <figure class="shot imp">
@@ -959,15 +959,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
               <figcaption><kbd>⌘V</kbd> を押すと動画タイトルや公式字幕の有無をプレビュー。音声のみか動画ごとも選べます。ダウンロード中も他の音声で練習でき、完了するとリストの指定フォルダにすぐ並びます。</figcaption>
             </figure>
             <dl class="points">
-              <div><dt>URL を貼るだけで即インポート</dt><dd>タイトル、再生時間、公式字幕の有無を確認し、保存先フォルダを選んでダウンロード。ダウンロード中も他の教材で普段どおり練習できます。音声はオリジナルの M4A 音声を無劣化で抽出。動画が必要な場合も H.264 映像と音声を高速結合するため、ffmpeg 等の面倒な追加インストールは一切不要です。</dd></div>
-              <div><dt>誰でも作れるシンプルな設計</dt><dd>プラグインは実行ファイルと manifest.json だけで構成され、LSP や MCP と同様に標準入出力の JSON-RPC で通信します。言語の制限はなく、万が一プラグイン側でエラーや遅延が起きてもアプリの再生は止まりません。</dd></div>
-              <div><dt>インストール前の安全確認</dt><dd>アプリはユーザーのフォルダ全体をプラグインに渡しません。専用の一時ディレクトリにのみ書き込ませ、安全確認後に正規のフォルダへ配置します。インストール前にはアクセス先の通信先や実行内容を明示し、公式プラグインディレクトリに掲載されるものは事前にソースコードを審査しています。</dd></div>
+              <div><dt>URL を貼るだけでインポート</dt><dd>タイトルと字幕の有無を確認し、保存先のサブフォルダを選んでダウンロード。ダウンロード中も普段どおり練習でき、終われば一覧の普通の1曲になります。ポッドキャストは Apple Podcasts のエピソードや番組のリンク、RSS の URL、音声ファイルの直リンクに対応し、番組に字幕が付いていれば一緒に取り込みます。YouTube はオリジナルの M4A 音声を、映像が必要なら H.264 映像と結合して1つの MP4 に。再エンコードはせず、ffmpeg も不要です。</dd></div>
+              <div><dt>アプリ内でインストール・更新</dt><dd>設定 → プラグイン にプラグイン一覧が表示され、「インストール」を押すだけ。新しいバージョンが出たら「アップデート」を押します。まだどのプラグインも読めないリンクを貼ると、読めるプラグインをおすすめし、インストール後そのままリンクを読み込みます。</dd></div>
+              <div><dt>誰でも作れるシンプルな設計</dt><dd>プラグインは実行ファイルと manifest.json だけで構成され、LSP や MCP と同様に標準入出力の JSON-RPC で通信します。言語の制限はなく、プラグインがクラッシュしたり止まったりしても再生は止まりません。</dd></div>
+              <div><dt>信頼できるものだけを</dt><dd>プラグインはあなたのパソコンで動く普通のプログラムで、サンドボックスはなく、ファイルを読み書きできます。そのためインストール前に通信先とダウンロード・実行する内容を表示します。一覧に載るプラグインはすべてソースコードを審査済みで、ダウンロードしたパッケージはサイズと SHA-256 が一覧の記載と一致したときだけインストールされます。</dd></div>
             </dl>
           </div>
           <div class="plug-more">
             <a class="btn btn-ink" href="/plugins">プラグイン一覧を見る</a>
             <a class="btn btn-quiet" href="/plugins#write">プラグインを自作・公開する</a>
-            <p>Anki への単語書き出しや、辞書連携プラグインなども順次開発予定です。</p>
+            <p>アプリ内でのプラグインの閲覧・インストールには Shadowing 0.23 以降が必要です。</p>
           </div>
         </section>
       </div>
@@ -988,10 +989,21 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
 
     <section class="chapter" id="updates" aria-labelledby="updates-title">
       <div class="head">
-        <h2 id="updates-title"><span class="ph">23日間で20バージョン。</span><span class="ph">ハイペースで進化中。</span></h2>
+        <h2 id="updates-title"><span class="ph">63日間で31バージョン。</span><span class="ph">ハイペースで進化中。</span></h2>
         <p>新バージョンが公開されると起動時にお知らせします。「更新して再起動」を1クリックするだけで完了。設定や字幕、録音データもすべてそのまま引き継がれます。</p>
       </div>
       <ol class="log">
+        <li><span class="v">0.24</span><time datetime="2026-12-10">12月10日</time><p><b>設定を整理。</b>長い1ページだった設定を、サイドバーの「一般」「AI 機能」「ショートカット」「プラグイン」「情報」の5ページに分けました。</p></li>
+        <li><span class="v">0.23</span><time datetime="2026-12-10">12月10日</time><p><b>ポッドキャストのインポートと、アプリ内のプラグイン一覧。</b>ポッドキャストのリンクを貼って1話をフォルダに取り込めます。プラグインは 設定 → プラグイン から探して、インストール・アップデートできます。アイデアをくれた雨太郎さんに感謝します。</p></li>
+        <li><span class="v">0.22</span><time datetime="2026-11-29">11月29日</time><p><b>対訳字幕の表示を選べる。</b>訳文を原文の下に別の行で表示するか、原文と訳文を1つの文としてまとめるかを選べます。</p></li>
+        <li><span class="v">0.21</span><time datetime="2026-11-17">11月17日</time><p><b>文ごとに訳文。</b>表示・ぼかし・非表示を切り替えられます（T キー）。</p></li>
+        <li><span class="v">0.20</span><time datetime="2026-11-14">11月14日</time><p><b>1文を Anki に追加。</b>表面は原文とその文の音声、裏面は訳文と保存した解説です。</p></li>
+        <li><span class="v">0.19.2</span><time datetime="2026-11-14">11月14日</time><p><b>シアターモードでもふりがながすぐ表示。</b></p></li>
+        <li><span class="v">0.19.1</span><time datetime="2026-11-10">11月10日</time><p><b>「この文を修正」が細い線に縮まらないように。</b></p></li>
+        <li><span class="v">0.19</span><time datetime="2026-11-08">11月8日</time><p><b>まとめて録音が見つけやすく。</b>字幕付きの音声を初めて開いたとき、おすすめの練習方法も表示します。</p></li>
+        <li><span class="v">0.18</span><time datetime="2026-11-07">11月7日</time><p><b>フィードバック。</b>アプリから開発者に直接送れます。</p></li>
+        <li><span class="v">0.17.2</span><time datetime="2026-11-04">11月4日</time><p><b>シアターモードの映像が安定。</b>字幕が2行から3行になっても映像の大きさが変わりません。</p></li>
+        <li><span class="v">0.17.1</span><time datetime="2026-11-03">11月3日</time><p><b>動画が真っ白にならないように。</b>再生中の動画をもう一度クリックしても、音だけになりません。</p></li>
         <li><span class="v">0.17</span><time datetime="2026-10-31">10月31日</time><p><b>字幕を隠す。</b>原文を見ずに、耳だけでシャドーイングできます。</p></li>
         <li><span class="v">0.16</span><time datetime="2026-10-30">10月30日</time><p><b>メディアキーとイヤホンのボタン。</b>キーボードの ⏯ ⏮ ⏭ やイヤホンのボタンでシャドーイングを操作できるようになりました。ほかのアプリを使っているときも効きます。</p></li>
         <li><span class="v">0.15</span><time datetime="2026-10-29">10月29日</time><p><b>文ごとの一時停止。</b>1文再生するたびに少し止まって声に出す時間をつくり、自動で次の文へ進みます。</p></li>

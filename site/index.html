@@ -545,7 +545,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>0.23 新增</b>播客导入<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#plugins"><b>0.23 新增</b>播客导入<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">把你的声音，</span><span class="ph">放在母语者旁边听。</span></h1>
       <p class="lede">Shadowing 是给 Mac 和 Windows 的跟读应用。拖进你手里的日语音频，它转写成一句一句（在 Mac 上直接在本机转写）：循环这一句、放慢也不变调、听不懂就展开解释。然后跟着说，你的录音和原声上下对齐，慢了多少、晚了几秒，一眼就看出来。</p>
       <div class="actions">
@@ -718,8 +718,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
       <div class="wrap">
         <section class="chapter" aria-labelledby="plugins-title">
           <div class="head">
-            <div><p class="new">0.9 版新增</p><h2 id="plugins-title"><span class="ph">应用做不到的，</span><span class="ph">交给插件。</span></h2></div>
-            <p>插件给 Shadowing 加上它本身不带的功能，谁都可以写。第一个插件「YouTube 导入」：在别处复制一个视频链接，回到应用按 <kbd>⌘V</kbd>，音频和人工字幕就进了你的文件夹；想看着画面跟读，就连画面一起下。</p>
+            <div><p class="new">0.23 版：播客导入</p><h2 id="plugins-title"><span class="ph">应用做不到的，</span><span class="ph">交给插件。</span></h2></div>
+            <p>插件给 Shadowing 加上它本身不带的功能，谁都可以写。现在有「YouTube 导入」「播客导入」和「日语注音」，在 设置 → 插件 里点「安装」就装好。在别处复制一个视频或播客链接，回到应用按 <kbd>⌘V</kbd>，音频和字幕就进了你的文件夹；YouTube 视频还可以连画面一起下。</p>
           </div>
           <div class="split flip">
             <figure class="shot imp">
@@ -747,15 +747,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
               <figcaption>按 <kbd>⌘V</kbd> 先看到是什么、有没有人工字幕，选只要声音还是连画面一起，再下载。要下载的音频马上出现在列表里它要去的文件夹下，一个接一个下载。</figcaption>
             </figure>
             <dl class="points">
-              <div><dt>粘贴链接就导入</dt><dd>先看标题、时长和有没有人工字幕，选好放在哪个子文件夹再下载。下载时照常练别的，下好就是列表里普通的一行。音频是原始的 m4a 音轨；要画面时下载 H.264 的画面，和声音合成一个 mp4，都不转码，也不用装 ffmpeg。</dd></div>
+              <div><dt>粘贴链接就导入</dt><dd>先看标题和有没有字幕，选好放在哪个子文件夹再下载；下载时照常练别的，下好就是列表里普通的一行。播客可以粘贴 Apple Podcasts 的单集或节目链接、RSS 地址或音频文件的链接，节目自带字幕时一起导入。YouTube 下载原始的 m4a 音轨，要画面时和 H.264 的画面合成一个 mp4。都不转码，也不用装 ffmpeg。</dd></div>
+              <div><dt>在应用里安装、更新</dt><dd>设置 → 插件 列出插件目录里的插件，点「安装」就装好，有新版本时点「更新到 …」。粘贴的链接还没有插件能导入时，导入框会推荐能导入它的插件，装好就接着读这个链接。</dd></div>
               <div><dt>谁都能写</dt><dd>插件是一个程序加一个 manifest.json，在标准输入输出上说 JSON-RPC，和 LSP、MCP 一样，用什么语言写都行。崩了、卡了也不影响播放。</dd></div>
-              <div><dt>装之前看清楚</dt><dd>应用不把你的文件夹交给插件：它只往暂存文件夹写，应用检查过再放进你的文件夹。安装前列出它会联网到哪里、会下载运行什么；插件目录里的都先审过源代码。</dd></div>
+              <div><dt>只装你信任的</dt><dd>插件是在你电脑上运行的程序，没有沙盒，可以读写你的文件。所以安装前会列出它会联网到哪里、会下载运行什么；插件目录里的都先审过源代码，下载的安装包要和目录里写的大小、SHA-256 一致才会装。</dd></div>
             </dl>
           </div>
           <div class="plug-more">
             <a class="btn btn-ink" href="/plugins">浏览插件目录</a>
             <a class="btn btn-quiet" href="/plugins#write">写一个插件，提交上来</a>
-            <p>导出到 Anki、查词典这些插件位置在计划中。</p>
+            <p>在应用里浏览和安装插件需要 0.23 或更新。</p>
           </div>
         </section>
       </div>
