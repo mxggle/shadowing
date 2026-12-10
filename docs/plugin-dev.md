@@ -2,8 +2,8 @@
 
 插件给 Shadowing 加上应用本身不带的功能。写好以后可以提交到[插件目录](https://shadowing.nihongo.day/plugins)，审过源代码就上架，谁都能下载。
 
-这份文档写的是**插件协议 1**（Shadowing 0.9.0 起）。参考实现是 [YouTube 导入](../plugins/youtube/)（Rust，几百行）
-和 [日语注音](../plugins/furigana/)（Rust，一百多行加上词典）。
+这份文档写的是**插件协议 1**（Shadowing 0.9.0 起）。参考实现是 [YouTube 导入](../plugins/youtube/)（Rust，几百行）、
+[播客导入](../plugins/podcast/)（Rust，读 RSS，用系统的 curl 下载）和 [日语注音](../plugins/furigana/)（Rust，一百多行加上词典）。
 为什么这样设计、以后的计划，见 [plugin-plan.md](plugin-plan.md)。
 
 ## 插件是什么
@@ -79,6 +79,9 @@ Rust、Go、Swift 编译出来的程序，或者用系统自带解释器的脚�
 - 主机名前的 `*.` 表示这个域名和它的所有子域名：`https://*.youtube.com/watch?*` 接 `www.youtube.com`、`m.youtube.com`，也接 `youtube.com`。
 - 路径里的 `*` 匹配任意长的一段文字（包括空的）；其余字符原样比较。
 - 一个导入可以写好几条规则，任何一条匹配就交给这个插件。
+- 主机名只写 `*`（应用 0.23 起）表示任何网站，例如 `https://*/*.mp3*`、`https://*/*feed*`。这种规则排在后面：
+  同一个链接有插件的规则写了它的网站（`https://*.youtube.com/watch?*`）时，交给那个插件。旧版应用里这种规则什么都不匹配。
+  只在确实要接任何网站的链接时用（播客的 RSS 可以在任何地方），读不懂的链接要清楚地回答错误。
 
 `importers` 里每一项还有 `id`（发给插件，用来区分同一个插件的几种导入）和 `title`（显示给用户，例如“YouTube”）。
 
@@ -146,6 +149,9 @@ Rust、Go、Swift 编译出来的程序，或者用系统自带解释器的脚�
 | `subtitles` | | 人工字幕：`[{ "lang": "ja", "name": "日本語" }]`。没有就是 `[]` |
 | `videos` | | 也能带画面时：有哪些高度、每种连声音大约多大（字节），从低到高：`[{ "height": 720, "size": 96000000 }]`。不写或 `[]` 就只给声音（应用 0.13 起） |
 | `audioSize` | | 只要声音时大约多大（字节） |
+| `folder` | | 建议存到的子文件夹（例如节目名）；不写就用导入的 `title`（“YouTube”）（应用 0.23 起） |
+| `choices` | | 链接指向很多东西（一个播客节目、一个播放列表）时，可以选的每一个，新的在前：`[{ "url": "…", "title": "#42 …", "duration": 1834, "date": "2026-12-09" }]`。用户选了一个，应用把它的 `url` 当作粘贴的链接再 `import/resolve` 一次，所以 `url` 也要是这个插件的链接规则接的。最多显示 300 个（应用 0.23 起） |
+| `chosen` | | 这次回答的是 `choices` 里的哪一个（它的 `url`） |
 
 要快（一两秒），用户在等。
 
@@ -320,6 +326,7 @@ SHA-256 是固定的，Release 里的文件被换掉，插件目录里的旧条�
   "author": "你的名字",
   "description": "粘贴播客单集的链接，导入音频。",
   "imports": ["播客"],
+  "match": ["https://*.example.fm/episodes/*"],
   "source": "https://github.com/you/shadowing-podcast",
   "version": "0.1.0",
   "minAppVersion": "0.9.0",
@@ -332,7 +339,9 @@ SHA-256 是固定的，Release 里的文件被换掉，插件目录里的旧条�
 }
 ```
 
-`official: true` 只给 Shadowing 自己写的插件。
+`official: true` 只给 Shadowing 自己写的插件。`match` 抄 manifest 里所有导入的链接规则：用户粘贴一个已装的插件都接不了的链接时，
+应用按它推荐能接的插件（「安装并读取这个链接」）。应用 0.23 起，设置 → 插件 里直接列出插件目录里的插件，点一下安装或更新，
+下载的 zip 大小和 SHA-256 必须和这里写的一样。
 
 ## 协议会怎么变
 

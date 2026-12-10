@@ -60,7 +60,7 @@ src/                      前端
                           AddMenu.tsx 侧栏顶的 ＋（所有添加音频的方式，插件的导入也在这里；见 docs/plugin-ui.md 的插槽），FolderSwitcher.tsx 侧栏顶上的文件夹名和它打开的切换器（⌘O），
                           ImportLink.tsx 从链接导入的确认框（⌘V 或 ＋ 打开）、列表里下载中 / 排队 / 失败的一行；
                           Practice.tsx 学习记录面板（PracticeCharts.tsx 柱状图和日历，PracticeGoal.tsx 顶栏目标圆环和目标一行）；
-                          settings/ 是设置面板（Plugins.tsx 插件：已装的、删除、从文件夹安装；Shortcuts.tsx 自定义快捷键）；
+                          settings/ 是设置面板（Plugins.tsx 插件：已装的、更新、删除、从文件夹安装，PluginList.tsx 插件目录里「可以安装」的；Shortcuts.tsx 自定义快捷键）；
                           guide/ 是引导：Welcome.tsx 欢迎页（第一次打开是 Onboarding.tsx 三步新手引导，步骤内容在 OnboardingSteps.tsx）、PracticeCoach.tsx 示例练习清单、AiWizard.tsx 等 AI 设置向导、Hint.tsx 一次性提示、
                           AskCard.tsx 练满 3 天后右上角的一次性提问（停下 20 秒没操作才出现、练习时让开，答案经反馈接口发出，kind `card-3days`）
   dev/smoke.ts            应用内自测脚本（只在 smoke 模式加载）
@@ -126,7 +126,11 @@ src-tauri/src/
                           复制进来时去掉浏览器下载留下的隔离标记（带着它 macOS 会直接杀掉插件程序，复制也会保留它；Windows 上去掉 Zone.Identifier）；rpc.rs 把程序当子进程运行（环境变量清空，只留系统 PATH、HOME、代理，
                           Windows 上要的那几个见 os.rs：环境、不弹控制台窗口、取消时连子进程一起结束），
                           stdin/stdout 上每行一条 JSON-RPC 2.0，取消时先发 $/cancel、2 秒后结束进程；
-                          import.rs 从链接导入（import/resolve → import/run，一次一个，进度发 import:status；clipboard.rs 读剪贴板）；
+                          import.rs 从链接导入（import/resolve → import/run，一次一个，进度发 import:status；clipboard.rs 读剪贴板；
+                          回答里可以有 choices（一个节目的各集），选一集就把它的链接再 resolve 一次）；
+                          catalog.rs 网站上的插件目录（site/plugins.json）：这台电脑能装哪些、粘贴的链接没插件接时推荐哪个（按条目里的 match）；
+                          get.rs 从目录安装 / 更新（大小和 SHA-256 对上才用系统的 ditto / tar 解压，再像从文件夹安装一样复制进来）；
+                          链接规则的主机可以是 `*`（任何网站），这种规则排在写了网站的规则后面（manifest.rs）；
                           accept.rs 插件只写暂存文件夹，应用检查文件（不收链接出去的、不是音频或视频的；有视频时用视频）后自己移进打开的文件夹，
                           字幕存成可移除的导入字幕（不放在音频旁边）；annotate.rs 标注（插件说要在句子上画什么：字上方的小字、悬停说明、下划线 / 加粗、句子下面一行；
                           不认识的都跳过）；options.rs 插件自己的选项（select / toggle / text，存在 state.json 的 plugins）；names.rs 用标题起文件名（Windows 不允许的字符和 CON、NUL 这类名字也处理，和 src/lib/imports.ts 一样）
@@ -140,6 +144,8 @@ plugins/youtube/          「YouTube 导入」插件：单独的小 Rust 程序�
                           每天最多查一次 yt-dlp 新版本；取 m4a 音轨（不用 ffmpeg）和人工字幕；要画面时另取 H.264 的 mp4 画面（video.rs），
                           mux/ 把两个分片的 DASH 文件合成一个普通 mp4（不转码，`moov` 在前，约半秒交错一次）。
                           scripts/build-plugin.sh youtube [Rust target] 生成可安装的文件夹（带 target 时在 dist/<平台>/ 下）
+plugins/podcast/          「播客导入」插件：链接是 Apple Podcasts（iTunes Lookup 找 RSS 和 guid）、RSS 或音频直链；lib 里是纯函数（link.rs、feed.rs 用 roxmltree 读 RSS、apple.rs、
+                          transcript.rs 选带时间的 podcast:transcript、JSON 转 WebVTT、episode.rs 找到这一集和可选的其他集），main.rs + net.rs 用系统的 curl 联网
 plugins/furigana/         「日语注音」插件：标注插件，lindera + 内嵌的 IPADIC（构建时从 Lindera.dev 下载词典），ruby.rs 把整词读音拆到各个汉字上、罗马音；
                           只标有假名的字幕。随每个版本发布的插件列在 scripts/release-plugins.sh
 src-tauri/tauri.windows.conf.json   只在 Windows 上叠加到 tauri.conf.json 的配置（JSON Merge Patch，数组整个替换）：

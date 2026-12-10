@@ -39,6 +39,8 @@ export function problems(list) {
     if (!text(p.description, 200)) bad("description 不能为空，最多 200 个字");
     if (p.official !== undefined && typeof p.official !== "boolean") bad("official 要是 true 或 false");
     if (p.imports !== undefined && !(Array.isArray(p.imports) && p.imports.every((s) => text(s, 30)))) bad("imports 要是一组网站名");
+    if (p.match !== undefined && !(Array.isArray(p.match) && p.match.every((m) => typeof m === "string" && /^https?:\/\/[^/?#]+/.test(m))))
+      bad("match 要是一组 https:// 或 http:// 开头的链接规则（和 manifest 里 importers 的 match 一样）");
     if (!https(p.source)) bad("source 要是 https:// 开头的源代码地址");
     if (!VERSION.test(p.version ?? "")) bad("version 要写成 1.2.3");
     if (!VERSION.test(p.minAppVersion ?? "")) bad("minAppVersion 要写成 0.9.0");

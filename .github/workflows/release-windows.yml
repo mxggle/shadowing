@@ -55,6 +55,7 @@ jobs:
             src-tauri
             plugins/youtube
             plugins/furigana
+            plugins/podcast
           key: installer
 
       - name: Version
