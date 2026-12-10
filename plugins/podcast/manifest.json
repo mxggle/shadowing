@@ -1,0 +1,56 @@
+{
+  "id": "podcast",
+  "name": "播客导入",
+  "version": "0.1.0",
+  "protocol": 1,
+  "minAppVersion": "0.23.0",
+  "author": "Shadowing",
+  "description": "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。",
+  "main": {
+    "darwin-arm64": "bin/shadowing-podcast",
+    "windows-x86_64": "bin/shadowing-podcast.exe"
+  },
+  "contributes": {
+    "importers": [
+      {
+        "id": "episode",
+        "title": "播客",
+        "match": [
+          "https://podcasts.apple.com/*",
+          "https://itunes.apple.com/*",
+          "https://anchor.fm/*",
+          "https://*.libsyn.com/*",
+          "https://*.simplecast.com/*",
+          "https://*.megaphone.fm/*",
+          "https://*.buzzsprout.com/*",
+          "https://*.transistor.fm/*",
+          "https://*.captivate.fm/*",
+          "https://*.podbean.com/*",
+          "https://*.acast.com/*",
+          "https://*.omny.fm/*",
+          "https://*.art19.com/*",
+          "https://*.audioboom.com/*",
+          "https://*.spreaker.com/*",
+          "https://*.blubrry.com/*",
+          "https://*.fireside.fm/*",
+          "https://*.listen.style/*",
+          "https://stand.fm/rss/*",
+          "https://*/*rss*",
+          "https://*/*feed*",
+          "https://*/*.xml*",
+          "https://*/*.mp3*",
+          "https://*/*.m4a*",
+          "http://*/*rss*",
+          "http://*/*feed*",
+          "http://*/*.xml*",
+          "http://*/*.mp3*",
+          "http://*/*.m4a*"
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "network": ["itunes.apple.com"],
+    "runs": "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序"
+  }
+}
