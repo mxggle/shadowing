@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>不戴耳机，也能边听边说地录跟读 · Shadowing 文章</title>
+<meta name="description" content="Shadowing 0.7 的跟读录音是怎么做到外放原声、同时录自己，录完只留下你的声音的：参考 K 歌应用的思路、离线去回声，以及真机上踩到的坑。">
+<link rel="canonical" href="https://shadowing.nihongo.day/blog/no-headphones-shadow-recording">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Shadowing · nihongo.day">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://shadowing.nihongo.day/blog/no-headphones-shadow-recording">
+<meta property="og:title" content="不戴耳机，也能边听边说地录跟读">
+<meta property="og:description" content="Shadowing 0.7 的跟读录音是怎么做到外放原声、同时录自己，录完只留下你的声音的：参考 K 歌应用的思路、离线去回声，以及真机上踩到的坑。">
+<meta property="og:image" content="https://shadowing.nihongo.day/og.png">
+<meta property="article:published_time" content="2026-12-12">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"不戴耳机，也能边听边说地录跟读","description":"Shadowing 0.7 的跟读录音是怎么做到外放原声、同时录自己，录完只留下你的声音的：参考 K 歌应用的思路、离线去回声，以及真机上踩到的坑。","datePublished":"2026-12-12","dateModified":"2026-12-12","inLanguage":"zh-CN","url":"https://shadowing.nihongo.day/blog/no-headphones-shadow-recording","mainEntityOfPage":"https://shadowing.nihongo.day/blog/no-headphones-shadow-recording","image":"https://shadowing.nihongo.day/og.png","author":{"@type":"Person","name":"harry","url":"https://www.xiaohongshu.com/user/profile/606524e3000000000100884d"},"publisher":{"@type":"Organization","name":"日语Day","url":"https://nihongo.day/"},"about":{"@type":"SoftwareApplication","name":"Shadowing","url":"https://shadowing.nihongo.day/"}}</script>
+<link rel="stylesheet" href="/blog/blog.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="64 64 896 896" aria-hidden="true"><rect x="64" y="64" width="896" height="896" rx="208" fill="#252927"/><path d="M 648 326 A 238 238 0 1 0 748 513" fill="none" stroke="#F7F5EE" stroke-width="55" stroke-linecap="round"/><path d="M 748 447 L 803 541 L 693 541 Z" fill="#F7F5EE"/><g fill="#EFA477"><rect x="389" y="455" width="53" height="114" rx="26.5"/><rect x="486" y="393" width="53" height="238" rx="26.5"/><rect x="583" y="432" width="53" height="160" rx="26.5"/></g></svg>Shadowing</a>
+  <nav aria-label="主导航"><a href="/blog">文章</a><a href="/#install">下载</a></nav>
+</header>
+<main>
+<article class="sheet">
+<h1>不戴耳机，也能边听边说地录跟读</h1>
+<p class="meta"><time datetime="2026-12-12">2026 年 12 月 12 日</time> · harry</p>
+<p>跟读（shadowing）最有效的练法，是听着原声、几乎同时跟着说。可一旦想把自己录下来对比，就会碰到一个老问题：喇叭里的原声也会被麦克风录进去，回放时分不清哪句是母语者、哪句是你。常见的建议是“戴上耳机”。</p>
+<p>Shadowing 从 0.7 版（2026 年 10 月 15 日）开始不需要耳机：外放原声，同时录你，录完自动把录进来的原声去掉，只留下你的声音，再和原句的波形上下对齐。这篇记一下它是怎么做出来的。</p>
+<h2>先看 K 歌应用怎么做</h2>
+<p>全民K歌这类应用也有一样的问题：伴奏从喇叭出来，又被麦克风录回去。公开的实时音视频 SDK 文档里，通用做法是外放时打开回声消除，戴耳机时关掉。关键在于：伴奏是应用自己放的，所以它手里有一份“喇叭到底放了什么”的参考信号，回声消除要做的，就是把“喇叭 → 麦克风”这条路径上的声音减掉。</p>
+<p>跟读正好是同一个场景。Shadowing 的声音完全由自己的播放引擎输出，变速、循环、音量都在这里处理，所以送进声卡的每一个采样都能抄一份下来。</p>
+<h2>为什么选“录完再处理”</h2>
+<p>跟读和打电话不一样：原声和人声从头到尾一直重叠，这是实时回声消除最难的情况。而跟读录音只是用来回放、比节奏和语调，不需要边录边听。所以 Shadowing 选择两路一起录：麦克风原样录，同时记下实际送给喇叭的那一份，停止以后再离线去回声。没有实时的压力，就可以先把两路对齐，再慢慢算。</p>
+<p>对齐分两步：先用两路各自的主机时间戳粗对齐，再用互相关找出喇叭到麦克风的实际延迟。去回声时整段估计喇叭到麦克风的路径、把原声减掉，剩下的残留再按频率压低。</p>
+<h2>真机上踩到的坑</h2>
+<ul>
+<li><b>把风扇声当成了你</b>。看 10 月 16 日存下的几条“边听边说”录音时发现，有一条存下的“你的声音”其实是原句开始前 1.2 秒的风扇声。原因是去回声把原句那一段连同房间底噪一起压低了，原句开始前没被压低的房间声反而显得像人声。后来改成：只有至少 0.1 秒的声音落在原句解释不了的地方，或者在原句底下明显高出房间声，才算你开口了。</li>
+<li><b>喇叭开得响时，残留的原声也像人声</b>。残留只可能出现在原句正在响、或刚停下的一小会儿，所以判断时把这一段单独对待。</li>
+<li><b>回声比“放出去的副本”还早到</b>。别的应用把音频缓冲调大时，时间戳会偏晚，原来只能压低 10 dB 左右，修好以后能压低约 35 dB。</li>
+</ul>
+<p>在 MacBook 自带的喇叭和麦克风上实测，去回声能把原声压低 17–20 dB，同时你的声音音量基本不变。用来听节奏、对语调已经够用；残留一点原声，在跟读回放里几乎听不出来。</p>
+<h2>现在能怎么用</h2>
+<ul>
+<li>点句子旁边的麦克风（或按 M），选“听完再说”或“边听边说”，说完会自动停。</li>
+<li>你的波形放在原句下面，对齐显示，写着你晚了几秒、快了还是慢了；可以把两条放在一起听。</li>
+<li>用 AirPods 等蓝牙耳机时，会改用 Mac 自带的麦克风录，耳机的音质不受影响。</li>
+</ul>
+<div class="cta"><p>Shadowing 免费开源，有 Mac 和 Windows 版：<a href="https://shadowing.nihongo.day/">shadowing.nihongo.day</a></p></div>
+</article>
+</main>
+<footer class="foot"><a href="/blog">← 全部文章</a> · <a href="/">Shadowing 首页</a> · <a href="https://github.com/mxggle/shadowing">GitHub</a></footer>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

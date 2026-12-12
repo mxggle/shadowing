@@ -24,6 +24,7 @@ Site in Simplified Chinese (default), Traditional Chinese, English and Japanese.
 - [日本語](https://shadowing.nihongo.day/ja): the same page in Japanese
 - [繁體中文](https://shadowing.nihongo.day/zh-tw): the same page in Traditional Chinese
 - [Plugin directory](https://shadowing.nihongo.day/plugins): available plugins and how to write one
+- [Articles (Chinese)](https://shadowing.nihongo.day/blog): development notes, e.g. how shadow recording works without headphones
 
 ## Download
 
