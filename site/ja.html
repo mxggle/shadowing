@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Shadowing · お手本の声と、自分の声を並べて聴くシャドーイングアプリ</title>
+<title>Shadowing · お手本の声と自分の声を並べて聴くシャドーイングアプリ（Mac / Windows）</title>
 <meta name="description" content="Shadowing：Mac と Windows のためのシャドーイングアプリ。音声を一文ずつ書き起こし、ループ再生、音程を変えずにスロー再生、AI解説、そしてお手本と自分の声を波形で並べて比較。完全無料・オープンソース。">
 <link rel="canonical" href="https://shadowing.nihongo.day/ja">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
@@ -26,7 +26,8 @@
 <meta property="og:image:alt" content="Shadowing のアプリ画面：日本語の文の下に、お手本と自分の2つの波形が上下に並んで比較表示されている様子。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://shadowing.nihongo.day/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shadowing","alternateName":"Shadowing","url":"https://shadowing.nihongo.day/ja","description":"Mac と Windows のためのシャドーイングアプリ：音声を一文ずつ書き起こし、ループ再生、音程を変えずにスロー再生、AI解説、そしてお手本と自分の声を波形で並べて比較。","applicationCategory":"EducationalApplication","operatingSystem":"macOS, Windows","inLanguage":"ja","image":"https://shadowing.nihongo.day/og.png","screenshot":"https://shadowing.nihongo.day/shots/hero-light.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg","publisher":{"@type":"Organization","name":"日本語Day","url":"https://nihongo.day/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shadowing","alternateName":"Shadowing","url":"https://shadowing.nihongo.day/ja","description":"Mac と Windows のためのシャドーイングアプリ：音声を一文ずつ書き起こし、ループ再生、音程を変えずにスロー再生、AI解説、そしてお手本と自分の声を波形で並べて比較。","applicationCategory":"EducationalApplication","operatingSystem":"macOS 11+ (Apple Silicon), Windows 10/11 (x64)","inLanguage":"ja","image":"https://shadowing.nihongo.day/og.png","screenshot":"https://shadowing.nihongo.day/shots/hero-light.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg","publisher":{"@type":"Organization","name":"日本語Day","url":"https://nihongo.day/"},"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","sameAs":["https://github.com/mxggle/shadowing"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"シャドーイングとは？Shadowing で何ができますか？","acceptedAnswer":{"@type":"Answer","text":"シャドーイングは、ネイティブの音声を聞きながら、ほぼ同時に同じ言葉を声に出す練習法で、発音・イントネーション・リズムを鍛えられます。Shadowing は音声を一文ずつに分け、一文をループしたり、音程を変えずにスロー再生したりできます。録音した自分の声はお手本の波形の下に揃えて表示され、何秒遅れたか、速いか遅いかがわかり、二つを重ねて聴くこともできます。"}},{"@type":"Question","name":"どの言語で練習できますか？","acceptedAnswer":{"@type":"Answer","text":"日本語、英語、そのほか音声があればどの言語でも。日本語と英語のサンプルが一つずつ入っています。画面表示は英語と簡体字中国語です。"}},{"@type":"Question","name":"録音にイヤホンは必要ですか？","acceptedAnswer":{"@type":"Answer","text":"いりません。聞きながら話すとスピーカーのお手本がマイクに入りますが、録音後に自動で取り除き、あなたの声だけが残ります。"}},{"@type":"Question","name":"手持ちの音声は使えますか？","acceptedAnswer":{"@type":"Answer","text":"使えます。フォルダを開くだけで、一般的な音声（mp3、m4a など）と mp4、mov の動画を再生できます。同じ名前の SRT・VTT・LRC 字幕は自動で読み込み、字幕がなければ書き起こせます。プラグインを入れれば、YouTube やポッドキャストのリンクを貼り付けて取り込むこともできます。"}},{"@type":"Question","name":"無料ですか？登録は必要ですか？","acceptedAnswer":{"@type":"Answer","text":"無料のオープンソース（MIT）で、アカウント登録もいりません。再生、ループ、シャドーイング録音にはモデルも API キーも不要です。書き起こしと AI 解説は任意で、自分で設定したサービスか ChatGPT のログインを使います。"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;600;700&display=swap">
@@ -715,6 +716,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
 @media (max-width: 720px) { .deck { gap: 10px; } .tog { padding: 0 11px; } .tog kbd { display: none; } }
 @media (max-width: 560px) { .deck { gap: 10px 8px; padding-inline: 12px; } .deck .grp { order: 1; } #loop { order: 2; } #rec { order: 3; } .speeds { order: 4; } #exp { order: 5; } .speeds button { min-width: 44px; } }
 .caption { margin-top: 12px; font-size: 13px; color: var(--faint); }
+.faq { margin: 0; display: grid; max-width: 46em; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding-block: 18px; font-weight: 600; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq p { margin: 0 0 18px; color: var(--muted); }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -1060,6 +1069,19 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
         </picture>
         <figcaption>初期セットアップガイド：Mac のチップ・メモリ・空き容量を自動検出し、最適な文字起こしモデルを提案。ワンクリックでバックグラウンドダウンロードが始まります。</figcaption>
       </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="faq" aria-labelledby="faq-title">
+      <div class="head">
+        <h2 id="faq-title">よくある質問</h2>
+      </div>
+      <div class="faq">
+        <details><summary>シャドーイングとは？Shadowing で何ができますか？</summary><p>シャドーイングは、ネイティブの音声を聞きながら、ほぼ同時に同じ言葉を声に出す練習法で、発音・イントネーション・リズムを鍛えられます。Shadowing は音声を一文ずつに分け、一文をループしたり、音程を変えずにスロー再生したりできます。録音した自分の声はお手本の波形の下に揃えて表示され、何秒遅れたか、速いか遅いかがわかり、二つを重ねて聴くこともできます。</p></details>
+        <details><summary>どの言語で練習できますか？</summary><p>日本語、英語、そのほか音声があればどの言語でも。日本語と英語のサンプルが一つずつ入っています。画面表示は英語と簡体字中国語です。</p></details>
+        <details><summary>録音にイヤホンは必要ですか？</summary><p>いりません。聞きながら話すとスピーカーのお手本がマイクに入りますが、録音後に自動で取り除き、あなたの声だけが残ります。</p></details>
+        <details><summary>手持ちの音声は使えますか？</summary><p>使えます。フォルダを開くだけで、一般的な音声（mp3、m4a など）と mp4、mov の動画を再生できます。同じ名前の SRT・VTT・LRC 字幕は自動で読み込み、字幕がなければ書き起こせます。プラグインを入れれば、YouTube やポッドキャストのリンクを貼り付けて取り込むこともできます。</p></details>
+        <details><summary>無料ですか？登録は必要ですか？</summary><p>無料のオープンソース（MIT）で、アカウント登録もいりません。再生、ループ、シャドーイング録音にはモデルも API キーも不要です。書き起こしと AI 解説は任意で、自分で設定したサービスか ChatGPT のログインを使います。</p></details>
       </div>
     </section>
 
