@@ -3,7 +3,9 @@
 //! results to stdout and exits. Uses a throwaway data folder (state.json, transcripts), cleared on start.
 
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
+#[cfg(desktop)]
+use tauri::Manager;
 
 pub fn folder() -> Option<PathBuf> {
     if !cfg!(debug_assertions) {
@@ -128,6 +130,10 @@ pub fn smoke_mode() -> bool {
 
 #[tauri::command]
 pub fn smoke_window(app: AppHandle, minimized: bool) {
+    // Smoke runs are a desktop debug tool; a phone's window can't be minimised.
+    #[cfg(mobile)]
+    let _ = (app, minimized);
+    #[cfg(desktop)]
     if let (Some(_), Some(w)) = (folder(), app.get_webview_window("main")) {
         let _ = if minimized {
             w.minimize()

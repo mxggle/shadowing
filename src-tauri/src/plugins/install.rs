@@ -137,18 +137,14 @@ pub async fn plugins_pick(
     state: State<'_, AppState>,
     picked: State<'_, Picked>,
 ) -> Result<Option<Offer>, String> {
-    let Some(folder) = app
-        .dialog()
-        .file()
-        .set_title(crate::i18n::pick(
-            "选择插件文件夹（里面有 manifest.json）",
-            "Choose a plugin folder (one with manifest.json)",
-        ))
-        .blocking_pick_folder()
+    let Some(folder) = crate::pick_folder(app.dialog().file().set_title(crate::i18n::pick(
+        "选择插件文件夹（里面有 manifest.json）",
+        "Choose a plugin folder (one with manifest.json)",
+    )))?
     else {
         return Ok(None);
     };
-    let source = plugin_folder(folder.into_path().map_err(|e| e.to_string())?);
+    let source = plugin_folder(folder);
     let manifest = installable(&source)?;
     let replacing = Manifest::read(&root(&state).join(&manifest.id))
         .ok()

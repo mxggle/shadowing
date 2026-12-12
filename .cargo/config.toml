@@ -1,0 +1,4 @@
+# iOS Simulator: bindgen (signalsmith-stretch) hands clang the Rust triple `arm64-apple-ios-sim`,
+# which clang rejects; clang's own spelling is `-simulator`. Only this target is affected.
+[env]
+BINDGEN_EXTRA_CLANG_ARGS_aarch64_apple_ios_sim = "--target=arm64-apple-ios-simulator"

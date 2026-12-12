@@ -3,6 +3,8 @@ mod i18n;
 mod ai;
 mod anki;
 mod audio;
+#[cfg(target_os = "ios")]
+mod audio_session;
 mod bilingual;
 mod book;
 mod explain;
@@ -28,6 +30,11 @@ mod timing;
 mod transcribe;
 mod transcript;
 mod translate;
+#[cfg(desktop)]
+mod update;
+// iOS/Android: no in-app updater and no app menu; the same commands answer "no update".
+#[cfg(mobile)]
+#[path = "update_mobile.rs"]
 mod update;
 
 use library::FolderListing;
@@ -189,12 +196,34 @@ async fn choose_folder(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<Option<folders::Opened>, String> {
-    let Some(picked) = app.dialog().file().blocking_pick_folder() else {
+    let Some(path) = pick_folder(app.dialog().file())? else {
         return Ok(None);
     };
-    let path = picked.into_path().map_err(|e| e.to_string())?;
     let listing = library::scan(&path).map_err(|e| e.to_string())?;
     folders::enter(&state, listing).map(Some)
+}
+
+/// The native folder picker; None when cancelled.
+#[cfg(desktop)]
+pub(crate) fn pick_folder(
+    dialog: tauri_plugin_dialog::FileDialogBuilder<tauri::Wry>,
+) -> Result<Option<PathBuf>, String> {
+    match dialog.blocking_pick_folder() {
+        Some(picked) => picked.into_path().map(Some).map_err(|e| e.to_string()),
+        None => Ok(None),
+    }
+}
+
+/// iOS/Android: the dialog plugin has no folder picker (prototype: the bundled samples only).
+#[cfg(mobile)]
+pub(crate) fn pick_folder(
+    _dialog: tauri_plugin_dialog::FileDialogBuilder<tauri::Wry>,
+) -> Result<Option<PathBuf>, String> {
+    Err(i18n::pick(
+        "这台设备上还不能打开文件夹",
+        "Opening folders isn't available on this device yet",
+    )
+    .to_string())
 }
 
 #[tauri::command(async)]
@@ -297,9 +326,9 @@ fn data_dir(path: &tauri::path::PathResolver<tauri::Wry>) -> tauri::Result<PathB
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_updater::Builder::new().build());
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     // The app menu (检查更新…, 新功能… and 发送反馈… under the app name) is a Mac convention; on Windows
     // it would be a menu bar inside the window, and Settings has both.
     #[cfg(target_os = "macos")]
@@ -308,6 +337,8 @@ pub fn run() {
         .on_menu_event(|app, event| update::on_menu(app, event.id().as_ref()));
     builder
         .setup(|app| {
+            #[cfg(target_os = "ios")]
+            audio_session::for_playback();
             let smoke_run = smoke::folder().is_some();
             let (state_path, data) = match smoke::folder() {
                 Some(folder) => {

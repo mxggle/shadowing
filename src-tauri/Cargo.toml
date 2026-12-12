@@ -44,8 +44,6 @@ getrandom = "0.3"
 # no native libraries; realfft (already in the tree via rubato) for its input features.
 tract-onnx = "0.23"
 realfft = "3.5"
-# In-app updates (src/update.rs): signed .app.tar.gz (macOS) or installer (Windows) + latest.json from GitHub Releases. native-tls like reqwest above.
-tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "system-proxy", "zip"] }
 # Interface language (src/i18n.rs): the Mac's preferred languages, read before the window opens
 # (the native menu is built in Rust). Small, no dependencies on macOS.
 sys-locale = "0.3"
@@ -53,6 +51,11 @@ sys-locale = "0.3"
 # chardetng is Firefox's detector for such text, by the author of encoding_rs (already in the tree via symphonia).
 chardetng = "1.0"
 encoding_rs = "0.8"
+
+# In-app updates (src/update.rs): signed .app.tar.gz (macOS) or installer (Windows) + latest.json from GitHub Releases. native-tls like reqwest above.
+# Desktop only: iOS/Android apps are updated by their store (src/update_mobile.rs answers "no update").
+[target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "system-proxy", "zip"] }
 
 # Which microphone records (src/record/devices.rs): opening AirPods' mic switches them to call
 # quality, so with a Bluetooth headset the Mac's own mic is used. Both already in the tree via cpal.
@@ -69,6 +72,11 @@ objc2-media-player = { version = "0.3", default-features = false, features = ["s
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSDictionary", "NSObject", "NSString", "NSValue"] }
 block2 = "0.6"
+
+# iOS: the audio session must allow recording (跟读录音) and play through the speaker, not the earpiece (src/audio_session.rs).
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVAudioSession", "AVAudioSessionTypes"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSError", "NSString"] }
 
 # Windows: API keys in Credential Manager; clipboard, opening links, RAM and free disk, the performance counter (windows-sys is already in the tree via cpal and tauri).
 [target.'cfg(windows)'.dependencies]

@@ -41,6 +41,8 @@ pub struct Mic {
 
 /// Opens and starts the default microphone, with room for `secs` between drains.
 pub fn open(secs: f64) -> Result<Mic, String> {
+    #[cfg(target_os = "ios")]
+    crate::audio_session::for_recording();
     let device = input_device(&cpal::default_host()).ok_or(no_mic())?;
     let name = device_name(&device).unwrap_or_default();
     let supported = device.default_input_config().map_err(|e| {
