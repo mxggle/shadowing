@@ -7,7 +7,10 @@ import { describe, expect, it } from "vitest";
 const SITE = join(import.meta.dirname, "..", "site");
 const ORIGIN = "https://shadowing.nihongo.day";
 const read = (f) => readFileSync(join(SITE, f), "utf8");
-const pages = readdirSync(SITE, { recursive: true }).filter((f) => f.endsWith(".html") && !f.startsWith("api/"));
+// readdirSync 在 Windows 上用 \ 分隔子文件夹，统一成 /。
+const pages = readdirSync(SITE, { recursive: true })
+  .map((f) => f.replaceAll("\\", "/"))
+  .filter((f) => f.endsWith(".html") && !f.startsWith("api/"));
 const LANG_PAGES = ["index.html", "zh-tw.html", "en.html", "ja.html"];
 
 /** 页面地址（cleanUrls：/en → en.html，/ → index.html）。 */
