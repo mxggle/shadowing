@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Shadowing 跟读</title>
-<meta name="description" content="Shadowing：给 Mac 和 Windows 的跟读应用。把音频转写成一句一句，循环、放慢不变调、看解释，再录下自己和原声对比。免费开源。">
+<title>Shadowing 跟读：把你的声音放在母语者旁边听 · Mac / Windows 跟读软件</title>
+<meta name="description" content="Shadowing：给 Mac 和 Windows 的免费跟读软件。录下你的跟读，和母语原声的波形上下对齐对比，不戴耳机也行；音频分成一句一句，循环、放慢不变调、看解释。MIT 开源。">
 <link rel="canonical" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw">
@@ -26,7 +26,8 @@
 <meta property="og:image:alt" content="Shadowing 的窗口：一句日语下面，原句和我的两条波形上下对齐。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://shadowing.nihongo.day/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shadowing","alternateName":"Shadowing 跟读","url":"https://shadowing.nihongo.day/","description":"给 Mac 和 Windows 的跟读应用：把音频转写成一句一句，循环、放慢不变调、看解释，再录下自己和原声对比。","applicationCategory":"EducationalApplication","operatingSystem":"macOS, Windows","inLanguage":"zh-CN","image":"https://shadowing.nihongo.day/og.png","screenshot":"https://shadowing.nihongo.day/shots/hero-light.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg","publisher":{"@type":"Organization","name":"日语Day","url":"https://nihongo.day/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shadowing","alternateName":"Shadowing 跟读","url":"https://shadowing.nihongo.day/","description":"给 Mac 和 Windows 的跟读应用：把音频转写成一句一句，循环、放慢不变调、看解释，再录下自己和原声对比。","applicationCategory":"EducationalApplication","operatingSystem":"macOS 11+ (Apple Silicon), Windows 10/11 (x64)","inLanguage":"zh-CN","image":"https://shadowing.nihongo.day/og.png","screenshot":"https://shadowing.nihongo.day/shots/hero-light.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg","publisher":{"@type":"Organization","name":"日语Day","url":"https://nihongo.day/"},"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","sameAs":["https://github.com/mxggle/shadowing"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"什么是跟读？Shadowing 能帮我做什么？","acceptedAnswer":{"@type":"Answer","text":"跟读（shadowing）是听着母语者的录音，几乎同时跟着说出来，用来练发音、语调和语速。Shadowing 把音频分成一句一句，可以循环一句、放慢不变调，再录下你的跟读：你的波形和原句上下对齐，看得出你晚了几秒、快了还是慢了，还能两条一起听。"}},{"@type":"Question","name":"能练哪些语言？","acceptedAnswer":{"@type":"Answer","text":"日语、英语或任何一门语言，只要你有这门语言的音频。应用自带一段日语和一段英语示例；界面有简体中文和英文。"}},{"@type":"Question","name":"跟读录音要戴耳机吗？","acceptedAnswer":{"@type":"Answer","text":"不用。边听边说时，喇叭里的原声会录进麦克风，录完自动去掉，只留下你的声音。"}},{"@type":"Question","name":"我手里的音频能用吗？","acceptedAnswer":{"@type":"Answer","text":"能。打开一个文件夹就行：常见的音频（mp3、m4a 等）和 mp4、mov 视频都能放；旁边同名的 SRT、VTT、LRC 字幕会自动读进来，没有字幕可以转写。装上插件还能粘贴 YouTube 或播客的链接导入。"}},{"@type":"Question","name":"免费吗？要注册吗？","acceptedAnswer":{"@type":"Answer","text":"免费，MIT 协议开源，不用注册账号。播放、循环和跟读录音不需要模型和 API Key；转写和 AI 解释是可选的，用你自己设置的服务，或者用 ChatGPT 账号登录。"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap">
@@ -503,6 +504,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 @media (max-width: 720px) { .deck { gap: 10px; } .tog { padding: 0 11px; } .tog kbd { display: none; } }
 @media (max-width: 560px) { .deck { gap: 10px 8px; padding-inline: 12px; } .deck .grp { order: 1; } #loop { order: 2; } #rec { order: 3; } .speeds { order: 4; } #exp { order: 5; } .speeds button { min-width: 44px; } }
 .caption { margin-top: 12px; font-size: 13px; color: var(--faint); }
+.faq { margin: 0; display: grid; max-width: 46em; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding-block: 18px; font-weight: 600; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq p { margin: 0 0 18px; color: var(--muted); }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -848,6 +857,19 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         </picture>
         <figcaption>新手引导：看这台 Mac 的芯片、内存和空间，推荐一个转写模型，点一下在后台下载。</figcaption>
       </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="faq" aria-labelledby="faq-title">
+      <div class="head">
+        <h2 id="faq-title">常见问题</h2>
+      </div>
+      <div class="faq">
+        <details><summary>什么是跟读？Shadowing 能帮我做什么？</summary><p>跟读（shadowing）是听着母语者的录音，几乎同时跟着说出来，用来练发音、语调和语速。Shadowing 把音频分成一句一句，可以循环一句、放慢不变调，再录下你的跟读：你的波形和原句上下对齐，看得出你晚了几秒、快了还是慢了，还能两条一起听。</p></details>
+        <details><summary>能练哪些语言？</summary><p>日语、英语或任何一门语言，只要你有这门语言的音频。应用自带一段日语和一段英语示例；界面有简体中文和英文。</p></details>
+        <details><summary>跟读录音要戴耳机吗？</summary><p>不用。边听边说时，喇叭里的原声会录进麦克风，录完自动去掉，只留下你的声音。</p></details>
+        <details><summary>我手里的音频能用吗？</summary><p>能。打开一个文件夹就行：常见的音频（mp3、m4a 等）和 mp4、mov 视频都能放；旁边同名的 SRT、VTT、LRC 字幕会自动读进来，没有字幕可以转写。装上插件还能粘贴 YouTube 或播客的链接导入。</p></details>
+        <details><summary>免费吗？要注册吗？</summary><p>免费，MIT 协议开源，不用注册账号。播放、循环和跟读录音不需要模型和 API Key；转写和 AI 解释是可选的，用你自己设置的服务，或者用 ChatGPT 账号登录。</p></details>
       </div>
     </section>
 

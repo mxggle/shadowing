@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Shadowing · Put your voice side by side with native speech</title>
-<meta name="description" content="Shadowing: the shadow recording app for Mac and Windows. Transcribe audio into sentences, loop, slow down without changing pitch, see AI explanations, and compare your voice side by side with the original. Free and open source.">
+<title>Shadowing · Free shadowing practice app for Mac & Windows</title>
+<meta name="description" content="Free shadowing app for Mac and Windows: record yourself and compare your waveform side by side with native speech, no headphones needed. Loop, slow down, open source.">
 <link rel="canonical" href="https://shadowing.nihongo.day/en">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw">
@@ -26,7 +26,8 @@
 <meta property="og:image:alt" content="Shadowing app window: two waveforms aligned side by side showing original speech and learner's recording under a Japanese sentence.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://shadowing.nihongo.day/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shadowing","alternateName":"Shadowing","url":"https://shadowing.nihongo.day/en","description":"The shadow recording app for Mac and Windows: transcribe audio into sentences, loop, slow down without changing pitch, see AI explanations, and compare your voice side by side with the original.","applicationCategory":"EducationalApplication","operatingSystem":"macOS, Windows","inLanguage":"en","image":"https://shadowing.nihongo.day/og.png","screenshot":"https://shadowing.nihongo.day/shots/hero-light.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg","publisher":{"@type":"Organization","name":"Nihongo Day","url":"https://nihongo.day/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shadowing","alternateName":"Shadowing","url":"https://shadowing.nihongo.day/en","description":"The shadow recording app for Mac and Windows: transcribe audio into sentences, loop, slow down without changing pitch, see AI explanations, and compare your voice side by side with the original.","applicationCategory":"EducationalApplication","operatingSystem":"macOS 11+ (Apple Silicon), Windows 10/11 (x64)","inLanguage":"en","image":"https://shadowing.nihongo.day/og.png","screenshot":"https://shadowing.nihongo.day/shots/hero-light.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg","publisher":{"@type":"Organization","name":"Nihongo Day","url":"https://nihongo.day/"},"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","sameAs":["https://github.com/mxggle/shadowing"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is shadowing, and what does Shadowing do?","acceptedAnswer":{"@type":"Answer","text":"Shadowing means listening to a native speaker and saying the same words almost at the same time, to practice pronunciation, intonation and rhythm. Shadowing splits your audio into sentences so you can loop one and slow it down without changing pitch, then record yourself: your waveform sits under the original's, lined up, showing how many seconds you lagged and whether you were faster or slower, and you can play the two together."}},{"@type":"Question","name":"Which languages can I practice?","acceptedAnswer":{"@type":"Answer","text":"Japanese, English or any other language you have audio for. The app comes with a Japanese and an English sample. The interface is in English or Simplified Chinese."}},{"@type":"Question","name":"Do I need headphones to record?","acceptedAnswer":{"@type":"Answer","text":"No. When you speak along, the original leaks from the speakers into the mic; it's removed after recording, leaving only your voice."}},{"@type":"Question","name":"Can I use my own audio?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open a folder: common audio files (mp3, m4a and more) and mp4 or mov videos play; SRT, VTT or LRC subtitles with the same name are picked up automatically, and audio without subtitles can be transcribed. With plugins you can also paste a YouTube or podcast link to import it."}},{"@type":"Question","name":"Is it free? Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"It's free and open source (MIT), with no sign-up. Playing, looping and shadow recording need no models or API keys. Transcription and AI explanations are optional and use a service you set up, or your ChatGPT sign-in."}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;600&display=swap">
@@ -503,6 +504,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 @media (max-width: 720px) { .deck { gap: 10px; } .tog { padding: 0 11px; } .tog kbd { display: none; } }
 @media (max-width: 560px) { .deck { gap: 10px 8px; padding-inline: 12px; } .deck .grp { order: 1; } #loop { order: 2; } #rec { order: 3; } .speeds { order: 4; } #exp { order: 5; } .speeds button { min-width: 44px; } }
 .caption { margin-top: 12px; font-size: 13px; color: var(--faint); }
+.faq { margin: 0; display: grid; max-width: 46em; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding-block: 18px; font-weight: 600; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq p { margin: 0 0 18px; color: var(--muted); }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -848,6 +857,19 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         </picture>
         <figcaption>Onboarding assistant: inspects your Mac's chip, memory, and storage to recommend an optimal transcription model that downloads in the background.</figcaption>
       </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="faq" aria-labelledby="faq-title">
+      <div class="head">
+        <h2 id="faq-title">FAQ</h2>
+      </div>
+      <div class="faq">
+        <details><summary>What is shadowing, and what does Shadowing do?</summary><p>Shadowing means listening to a native speaker and saying the same words almost at the same time, to practice pronunciation, intonation and rhythm. Shadowing splits your audio into sentences so you can loop one and slow it down without changing pitch, then record yourself: your waveform sits under the original's, lined up, showing how many seconds you lagged and whether you were faster or slower, and you can play the two together.</p></details>
+        <details><summary>Which languages can I practice?</summary><p>Japanese, English or any other language you have audio for. The app comes with a Japanese and an English sample. The interface is in English or Simplified Chinese.</p></details>
+        <details><summary>Do I need headphones to record?</summary><p>No. When you speak along, the original leaks from the speakers into the mic; it's removed after recording, leaving only your voice.</p></details>
+        <details><summary>Can I use my own audio?</summary><p>Yes. Open a folder: common audio files (mp3, m4a and more) and mp4 or mov videos play; SRT, VTT or LRC subtitles with the same name are picked up automatically, and audio without subtitles can be transcribed. With plugins you can also paste a YouTube or podcast link to import it.</p></details>
+        <details><summary>Is it free? Do I need an account?</summary><p>It's free and open source (MIT), with no sign-up. Playing, looping and shadow recording need no models or API keys. Transcription and AI explanations are optional and use a service you set up, or your ChatGPT sign-in.</p></details>
       </div>
     </section>
 

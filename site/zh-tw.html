@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Shadowing 跟讀：把你的聲音，放在母語者身旁聽</title>
+<title>Shadowing 跟讀：把你的聲音，放在母語者身旁聽 · Mac / Windows 跟讀軟體</title>
 <meta name="description" content="Shadowing：專為 Mac 和 Windows 設計的跟讀軟體。將音訊轉寫成逐句字幕，循環練習、放慢不變調、即時看解釋，再錄下自己的聲音與原聲對比。免費開源。">
 <link rel="canonical" href="https://shadowing.nihongo.day/zh-tw">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
@@ -26,7 +26,8 @@
 <meta property="og:image:alt" content="Shadowing 應用程式視窗：日語句子下方，原句與我的兩條波形上下對齊。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://shadowing.nihongo.day/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shadowing","alternateName":"Shadowing 跟讀","url":"https://shadowing.nihongo.day/zh-tw","description":"專為 Mac 和 Windows 設計的跟讀應用程式：將音訊轉寫成逐句字幕，循環練習、放慢不變調、即時看解釋，再錄下自己的聲音與原聲對比。","applicationCategory":"EducationalApplication","operatingSystem":"macOS, Windows","inLanguage":"zh-TW","image":"https://shadowing.nihongo.day/og.png","screenshot":"https://shadowing.nihongo.day/shots/hero-light.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg","publisher":{"@type":"Organization","name":"日語Day","url":"https://nihongo.day/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shadowing","alternateName":"Shadowing 跟讀","url":"https://shadowing.nihongo.day/zh-tw","description":"專為 Mac 和 Windows 設計的跟讀應用程式：將音訊轉寫成逐句字幕，循環練習、放慢不變調、即時看解釋，再錄下自己的聲音與原聲對比。","applicationCategory":"EducationalApplication","operatingSystem":"macOS 11+ (Apple Silicon), Windows 10/11 (x64)","inLanguage":"zh-TW","image":"https://shadowing.nihongo.day/og.png","screenshot":"https://shadowing.nihongo.day/shots/hero-light.webp","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg","publisher":{"@type":"Organization","name":"日語Day","url":"https://nihongo.day/"},"isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT","sameAs":["https://github.com/mxggle/shadowing"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"什麼是跟讀？Shadowing 能幫我做什麼？","acceptedAnswer":{"@type":"Answer","text":"跟讀（shadowing）是聽著母語者的錄音，幾乎同時跟著說出來，用來練發音、語調和語速。Shadowing 把音訊分成一句一句，可以循環一句、放慢不變調，再錄下你的跟讀：你的波形和原句上下對齊，看得出你慢了幾秒、說得太快還是太慢，還能兩條一起聽。"}},{"@type":"Question","name":"能練哪些語言？","acceptedAnswer":{"@type":"Answer","text":"日語、英語或任何一種語言，只要你有這種語言的音訊。應用程式內建一段日語和一段英語範例；介面有簡體中文和英文。"}},{"@type":"Question","name":"跟讀錄音要戴耳機嗎？","acceptedAnswer":{"@type":"Answer","text":"不用。邊聽邊說時，喇叭裡的原聲會錄進麥克風，錄完自動去除，只留下你的聲音。"}},{"@type":"Question","name":"我手邊的音訊能用嗎？","acceptedAnswer":{"@type":"Answer","text":"能。打開一個資料夾就行：常見的音訊（mp3、m4a 等）和 mp4、mov 影片都能播放；旁邊同名的 SRT、VTT、LRC 字幕會自動讀入，沒有字幕可以轉寫。裝上外掛還能貼上 YouTube 或 Podcast 的連結匯入。"}},{"@type":"Question","name":"免費嗎？要註冊嗎？","acceptedAnswer":{"@type":"Answer","text":"免費，MIT 授權開源，不用註冊帳號。播放、循環和跟讀錄音不需要模型和 API Key；轉寫和 AI 解釋是選用的，用你自己設定的服務，或用 ChatGPT 帳號登入。"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap">
@@ -503,6 +504,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 @media (max-width: 720px) { .deck { gap: 10px; } .tog { padding: 0 11px; } .tog kbd { display: none; } }
 @media (max-width: 560px) { .deck { gap: 10px 8px; padding-inline: 12px; } .deck .grp { order: 1; } #loop { order: 2; } #rec { order: 3; } .speeds { order: 4; } #exp { order: 5; } .speeds button { min-width: 44px; } }
 .caption { margin-top: 12px; font-size: 13px; color: var(--faint); }
+.faq { margin: 0; display: grid; max-width: 46em; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding-block: 18px; font-weight: 600; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--muted); font-weight: 400; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq p { margin: 0 0 18px; color: var(--muted); }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -848,6 +857,19 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         </picture>
         <figcaption>新手導引：檢測此台 Mac 的晶片、記憶體與可用空間，推薦合適的轉寫模型，點擊即可於背景自動下載。</figcaption>
       </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="faq" aria-labelledby="faq-title">
+      <div class="head">
+        <h2 id="faq-title">常見問題</h2>
+      </div>
+      <div class="faq">
+        <details><summary>什麼是跟讀？Shadowing 能幫我做什麼？</summary><p>跟讀（shadowing）是聽著母語者的錄音，幾乎同時跟著說出來，用來練發音、語調和語速。Shadowing 把音訊分成一句一句，可以循環一句、放慢不變調，再錄下你的跟讀：你的波形和原句上下對齊，看得出你慢了幾秒、說得太快還是太慢，還能兩條一起聽。</p></details>
+        <details><summary>能練哪些語言？</summary><p>日語、英語或任何一種語言，只要你有這種語言的音訊。應用程式內建一段日語和一段英語範例；介面有簡體中文和英文。</p></details>
+        <details><summary>跟讀錄音要戴耳機嗎？</summary><p>不用。邊聽邊說時，喇叭裡的原聲會錄進麥克風，錄完自動去除，只留下你的聲音。</p></details>
+        <details><summary>我手邊的音訊能用嗎？</summary><p>能。打開一個資料夾就行：常見的音訊（mp3、m4a 等）和 mp4、mov 影片都能播放；旁邊同名的 SRT、VTT、LRC 字幕會自動讀入，沒有字幕可以轉寫。裝上外掛還能貼上 YouTube 或 Podcast 的連結匯入。</p></details>
+        <details><summary>免費嗎？要註冊嗎？</summary><p>免費，MIT 授權開源，不用註冊帳號。播放、循環和跟讀錄音不需要模型和 API Key；轉寫和 AI 解釋是選用的，用你自己設定的服務，或用 ChatGPT 帳號登入。</p></details>
       </div>
     </section>
 
