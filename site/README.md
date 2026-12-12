@@ -30,7 +30,7 @@
   限速只记在函数实例的内存里（尽力而为，换了实例就重新算），不存 IP；日志只写结果和 GitHub 的状态码，不写反馈的内容、联系方式和诊断信息。
   本地 `npx serve site` 不运行函数：要试就用 `npx vercel dev`，或者跑测试 `npx vitest run scripts/feedback-api.test.mjs`。
 - SEO / GEO：每页有标题、描述、canonical、四种语言互相的 hreflang、`SoftwareApplication` 和 `FAQPage` 结构化数据；四个语言页末尾的「常见问题」（`#faq`）和 `FAQPage` 必须逐字一致。`llms.txt` 是给 AI 助手读的英文简介（事实要和应用一致：插件没有沙箱，不写路线图上还没做的功能）。`sitemap.xml`、`robots.txt` 也在这里。`scripts/site-seo.test.mjs`（`npm test` 会跑）检查这些对得上，加新页面时记得加进 sitemap。每周有一个定时任务跑这个检查、看线上页面和 AI 搜索里能不能找到 Shadowing，有问题就开 PR。
-- `blog/`（线上 `/blog`）：文章栏目，简体中文。`blog/index.html` 是列表，每篇一个 `blog/<slug>.html`（复制已有的一篇改：标题、描述、canonical、`BlogPosting` 结构化数据、日期），样式在 `blog/blog.css`（颜色和首页一样）。新文章要加进列表和 `sitemap.xml`（带 `lastmod`），测试会查。文章每两周一篇、只写一手经验（开发记录、harry 自己的跟读方法和用户反馈），定时任务起草到项目文件的 `seo/drafts/`，harry 改过、说可以了才发布；同时有 note / Zenn（日文）和知乎的版本，文末链回官网。
+- `blog/`（线上 `/blog`）：文章栏目，简体中文。`blog/index.html` 是列表，每篇一个 `blog/<slug>.html`（复制已有的一篇改：标题、描述、canonical、`BlogPosting` 结构化数据、日期），样式在 `blog/blog.css`（颜色和首页一样）。新文章要加进列表和 `sitemap.xml`（带 `lastmod`），测试会查。文章每两周一篇、只写一手经验（开发记录、harry 自己的跟读方法和用户反馈），定时任务起草（项目文件的 `seo/drafts/`）并直接发布（harry 2026-12-12 授权），不编造 harry 的个人经历；同时准备 note / Zenn（日文）和知乎的版本，文末链回官网。
 - 部署：Vercel 导入本仓库，Root Directory 填 `site`，Framework Preset 选 Other，不需要 Build Command。合并到 `main` 就自动上线。
 - 访问统计：Vercel Web Analytics（项目的 Analytics 页里已开启）。`index.html` 的 `<head>` 末尾加载 `/_vercel/insights/script.js`，这个地址只在 Vercel 部署上有，本地预览时 404 是正常的。
 - 页面上显示的版本号（`data-app-version`）在发版时由 `scripts/bump-version.sh` 一起改，`scripts/check-version.sh` 会检查它和应用版本一致。
