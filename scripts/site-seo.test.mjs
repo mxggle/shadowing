@@ -7,16 +7,17 @@ import { describe, expect, it } from "vitest";
 const SITE = join(import.meta.dirname, "..", "site");
 const ORIGIN = "https://shadowing.nihongo.day";
 const read = (f) => readFileSync(join(SITE, f), "utf8");
-const pages = readdirSync(SITE).filter((f) => f.endsWith(".html"));
+const pages = readdirSync(SITE, { recursive: true }).filter((f) => f.endsWith(".html") && !f.startsWith("api/"));
 const LANG_PAGES = ["index.html", "zh-tw.html", "en.html", "ja.html"];
 
 /** 页面地址（cleanUrls：/en → en.html，/ → index.html）。 */
-const urlOf = (file) => (file === "index.html" ? `${ORIGIN}/` : `${ORIGIN}/${file.replace(/\.html$/, "")}`);
+const urlOf = (file) => (file === "index.html" ? `${ORIGIN}/` : `${ORIGIN}/${file.replace(/(\/?index)?\.html$/, "")}`);
 /** 站内地址对应的文件；不是本站或不是页面时返回 null。 */
 function fileOf(url) {
   if (!url.startsWith(ORIGIN)) return null;
   const path = new URL(url).pathname.replace(/^\//, "");
   if (path === "") return "index.html";
+  if (existsSync(join(SITE, path, "index.html"))) return `${path}/index.html`;
   if (existsSync(join(SITE, path))) return path;
   return `${path}.html`;
 }
@@ -105,5 +106,18 @@ describe("llms.txt", () => {
 
   it("does not claim the plugins are sandboxed", () => {
     expect(llms.replace(/not sandboxed/gi, "")).not.toMatch(/sandbox/i);
+  });
+});
+
+describe("blog", () => {
+  const posts = pages.filter((f) => f.startsWith("blog/") && f !== "blog/index.html");
+  const index = existsSync(join(SITE, "blog/index.html")) ? read("blog/index.html") : "";
+
+  it.each(posts)("%s is listed on /blog and marked up as a BlogPosting", (f) => {
+    const slug = f.replace(/^blog\//, "").replace(/\.html$/, "");
+    expect(index).toContain(`href="/blog/${slug}"`);
+    const post = jsonLd(read(f)).find((b) => b["@type"] === "BlogPosting");
+    expect(post?.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(post?.url).toBe(urlOf(f));
   });
 });

@@ -1,0 +1,57 @@
+/* 文章栏目（/blog）的样式：颜色和字体和首页一样（index.html 的 :root），版式只为长文。 */
+:root {
+  --shelf: oklch(96.7% 0.003 95);
+  --paper: oklch(98.9% 0.002 95);
+  --fg: oklch(21% 0.004 95);
+  --muted: oklch(45% 0.004 95);
+  --faint: oklch(53% 0.004 95);
+  --line: oklch(21% 0.004 95 / 0.09);
+  --fill: oklch(21% 0.004 95 / 0.055);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-head: "Songti SC", "STSong", "Noto Serif SC", ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gutter: clamp(16px, 4vw, 32px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shelf: oklch(16.8% 0.004 95);
+    --paper: oklch(19.5% 0.004 95);
+    --fg: oklch(93.5% 0.003 95);
+    --muted: oklch(73% 0.003 95);
+    --faint: oklch(63% 0.003 95);
+    --line: oklch(100% 0 0 / 0.075);
+    --fill: oklch(100% 0 0 / 0.065);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--shelf); color: var(--fg); font: 400 17px/1.85 var(--font-sans); }
+a { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+.top, .foot, main { max-width: 760px; margin: 0 auto; padding-inline: var(--gutter); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; font-size: 15px; }
+.top .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+.top .brand svg { width: 26px; height: 26px; }
+.top nav { display: flex; gap: 20px; color: var(--muted); }
+.top nav a { text-decoration: none; }
+.top nav a:hover { color: var(--fg); }
+main { padding-block: clamp(24px, 6vw, 64px); }
+.sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: clamp(24px, 6vw, 64px); }
+h1, h2 { font-family: var(--font-head); font-weight: 600; line-height: 1.35; }
+h1 { font-size: clamp(28px, 4.4vw, 40px); margin: 0 0 12px; }
+h2 { font-size: clamp(21px, 2.6vw, 25px); margin: 2.2em 0 0.6em; }
+.meta { color: var(--faint); font-size: 14px; margin: 0 0 2em; }
+article p, article li { color: var(--fg); }
+article ul { padding-left: 1.3em; }
+article li + li { margin-top: 0.4em; }
+article code { font: 400 0.9em var(--font-mono); background: var(--fill); padding: 0.1em 0.35em; border-radius: 4px; }
+.cta { margin-top: 2.6em; padding-top: 1.4em; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.posts { list-style: none; margin: 0; padding: 0; }
+.posts li { padding-block: 22px; border-top: 1px solid var(--line); }
+.posts li:first-child { border-top: 0; padding-top: 0; }
+.posts a { font: 600 21px/1.4 var(--font-head); text-decoration: none; }
+.posts a:hover { text-decoration: underline; }
+.posts p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.posts time { color: var(--faint); font-size: 13px; }
+.foot { padding-block: 8px 48px; color: var(--faint); font-size: 14px; }
