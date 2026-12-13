@@ -12,6 +12,7 @@ import { useApp } from "../store";
 import { IconButton } from "./ui";
 import { DailyBars, Heatmap } from "./PracticeCharts";
 import { GoalRow } from "./PracticeGoal";
+import { SupportCard } from "./SupportEntry";
 
 /** While the sheet is open, the running session keeps growing; refresh this often. */
 const REFRESH_MS = 15_000;
@@ -116,6 +117,7 @@ function Records({ sessions, now }: { sessions: PracticeSession[]; now: number }
           ? t("更久没有动静就当作离开，那段时间不算。每天从凌晨 4 点算起；连续天数只算达到当天目标的日子，改目标只影响今天和以后。记录只存在这台电脑上。")
           : t("更久没有动静就当作离开，那段时间不算。每天从凌晨 4 点算起；连续天数只算达到当天目标的日子，改目标只影响今天和以后。记录只存在这台 Mac 上。")}
       </p>
+      <SupportCard className="mt-5" />
     </>
   );
 }

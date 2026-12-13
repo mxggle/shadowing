@@ -24,11 +24,12 @@ import { createProofreadSlice, type ProofreadState } from "./proofreadSlice";
 import { createReadingSlice, type ReadingState } from "./readingSlice";
 import { createRecordSlice, micOpen, type RecordState } from "./recordSlice";
 import { createReshapeSlice, type ReshapeState } from "./reshapeSlice";
+import { createSupportSlice, type SupportState } from "./supportSlice";
 import { createTranscriptSlice, type LoopFrom, type TranscriptState } from "./transcriptSlice";
 import { createUpdateSlice, type UpdateState } from "./updateSlice";
 import { createVideoSlice, type VideoState } from "./videoSlice";
 
-export interface AppState extends TranscriptState, CorrectState, ReshapeState, ProofreadState, ExplainState, GuideState, PracticeState, UpdateState, RecordState, ReadingState, DrillState, ImportState, VideoState, AnnotateState, PaceState, HideState, BookState, FeedbackState, FolderState {
+export interface AppState extends TranscriptState, CorrectState, ReshapeState, ProofreadState, ExplainState, GuideState, PracticeState, UpdateState, RecordState, ReadingState, DrillState, ImportState, VideoState, AnnotateState, PaceState, HideState, BookState, FeedbackState, SupportState, FolderState {
   ready: boolean;
   folder: FolderListing | null;
   missingFolder: string | null;
@@ -288,6 +289,7 @@ export const useApp = create<AppState>((set, get) => {
     ...createHideSlice(set, get, persistSettings),
     ...createBookSlice(set, get),
     ...createFeedbackSlice(set, get),
+    ...createSupportSlice(set),
     ...createFolderSlice(set, get, enterFolder),
 
     async init() {

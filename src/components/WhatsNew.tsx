@@ -4,6 +4,7 @@ import { dateLabel, type Inline, type NoteItem, type Release } from "../lib/chan
 import { t } from "../lib/i18n";
 import { releases } from "../releases";
 import { useApp } from "../store";
+import { SupportCard } from "./SupportEntry";
 import { IconButton, Kbd } from "./ui";
 
 /** 新功能: what each version brought (the CHANGELOG.md bundled with the app); the newest open, older ones a click away. */
@@ -83,6 +84,7 @@ export function WhatsNewDialog() {
               </ul>
             </div>
           )}
+          <SupportCard className="mt-6" />
         </div>
       </div>
     </div>

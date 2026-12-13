@@ -721,6 +721,10 @@ export const api = {
     send: ({ kind, message, contact, diagnostics }: Feedback) =>
       invoke<void>("feedback_send", { kind, message, contact: contact ?? null, diagnostics }),
   },
+  support: {
+    /** Opens Buy Me a Coffee in the browser; Rust has the link (src-tauri/src/support.rs). */
+    open: () => invoke<void>("support_open"),
+  },
   plugins: {
     list: () => invoke<PluginInfo[]>("plugins_list"),
     /** The native folder picker; what the plugin is, or null when cancelled. Nothing is installed yet. */

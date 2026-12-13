@@ -5,6 +5,7 @@ import type { Feature } from "../../lib/api";
 import { t, tk, type LangSetting } from "../../lib/i18n";
 import { isCmd, isWindows, shortcut } from "../../lib/platform";
 import { useApp } from "../../store";
+import { SupportCard } from "../SupportEntry";
 import { Button, IconButton, TextLink } from "../ui";
 import { PluginsSection } from "./Plugins";
 import { ProviderSetup } from "./ProviderSetup";
@@ -125,6 +126,7 @@ export function SettingsDialog() {
               action={t("写反馈")}
               onClick={() => useApp.getState().setFeedbackOpen(true)}
             />
+            <SupportCard className="mt-2" />
           </div>
         </div>
       </div>

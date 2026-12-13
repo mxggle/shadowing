@@ -1,6 +1,17 @@
 # 进度
 
-_最后更新：2026-11-07_
+_最后更新：2026-12-13_
+
+## 请开发者喝杯咖啡（2026-12-13，已实现）
+- 来由：harry 要求照搬 Katachi 的打赏入口（`~/code/katachi` 的 `supportAuthor.ts`、`SupportAuthorEntry.tsx`、`SupportAuthorSheet.tsx`），只换样式和文案。
+- 入口：顶栏咖啡杯（`SupportButton`，在学习记录左边）；卡片（`SupportCard`：Buy Me a Coffee + 微信扫码）在欢迎页（回来时的那一页，不在第一次的新手引导里）、学习记录、设置 →「版本」、新功能的最下面。
+  Katachi 的“练习结果页”在这里对应学习记录：整段录音读完的那一行（`ReadingResult.tsx`）在句子列表里，放卡片会挡练习，所以不放。
+- 和 Katachi 一样：Buy Me a Coffee 在前、微信码在后，简体中文直接显示微信码，英文折叠；从卡片的「微信扫码」打开时直接显示；面板按需加载（`SupportSheet.tsx` 单独一个 chunk）；只有点击才打开；不出现开发者的名字（码是裁好的同一张图）。
+- 和 Katachi 不同：链接写在 Rust（`support.rs`，`support_open` 经 `oauth::open_browser` 打开，前端不传 URL）；面板是和其他窗口一样的居中窗口（打开时关掉设置 / 学习记录 / 新功能，同意见反馈）；
+  扫码说明改成“手机微信对着屏幕扫”（桌面应用没有长按识别）；**不记 `donate_open`**：应用没有任何统计，加一个会违背“只在你点发送时联网”。
+- 已验证：`npm run build`、全部 vitest（不含未跟踪的 `video/` 里的旧副本）、`cargo fmt/clippy/test`（应用和插件）；`support.test.ts` 查文案两种语言都有、不商业化、只有简体中文默认展开、链接和图片、只靠点击打开、面板懒加载、五个位置。
+- 待验证：真机上的样子（浅色 / 深色、英文），点 Buy Me a Coffee 打开浏览器，手机微信从屏幕扫码。
+- 微软商店：上架时按商店对捐赠链接的规定再决定这一版要不要去掉入口（Katachi 的“原生 App 不放”是因为 App Store 的规定；现在 Mac 和 Windows 都是自己发布，不受商店规定限制）。
 
 ## 快速切换文件夹（2026-11-07，已实现）
 - 来由：用户想要「最近 3 个打开过的文件夹、已固定」，像 Word / Excel 的开始页，不用每次都在系统对话框里找。harry 要求按专业的 UI/UX 设计来做，不是照搬。

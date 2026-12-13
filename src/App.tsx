@@ -13,6 +13,7 @@ import { PracticeButton } from "./components/PracticeGoal";
 import { SettingsButton, SettingsDialog } from "./components/settings/Settings";
 import { ShortcutHelp } from "./components/ShortcutHelp";
 import { Stage } from "./components/Stage";
+import { SupportButton, SupportSheetHost } from "./components/SupportEntry";
 import { UpdateNotice } from "./components/UpdateNotice";
 import { WhatsNewDialog } from "./components/WhatsNew";
 import { fillNodes } from "./components/ui";
@@ -70,6 +71,7 @@ function Shell() {
         <ImportDialog />
         <WhatsNewDialog />
         <FeedbackDialog />
+        <SupportSheetHost />
         <UpdateNotice />
       </>
     );
@@ -104,6 +106,7 @@ function Shell() {
             </>
           )}
           <Breadcrumb />
+          <SupportButton />
           <PracticeButton />
           <ShortcutHelp />
           <SettingsButton />
@@ -118,6 +121,7 @@ function Shell() {
       <ImportDialog />
       <WhatsNewDialog />
       <FeedbackDialog />
+      <SupportSheetHost />
       <UpdateNotice />
       <AskCard />
     </div>
