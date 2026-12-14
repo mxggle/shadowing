@@ -124,3 +124,13 @@ describe("blog", () => {
     expect(post?.url).toBe(urlOf(f));
   });
 });
+
+// 插件页的列表是 JS 从 plugins.json 画的；不跑 JS 的爬虫和 AI 只能看到 <noscript> 里的静态列表。
+describe("plugins.html static list", () => {
+  it("names every plugin in plugins.json", () => {
+    const s = read("plugins.html");
+    const list = s.match(/<ul class="status" id="static-plugins">([\s\S]*?)<\/ul>/)?.[1] ?? "";
+    const { plugins } = JSON.parse(read("plugins.json"));
+    for (const p of plugins) expect(list, `plugins.html 的 <noscript> 列表里缺少「${p.name}」`).toContain(`<b>${p.name}</b>`);
+  });
+});
