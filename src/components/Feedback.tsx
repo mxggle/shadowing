@@ -79,7 +79,8 @@ function Form() {
   const send = useApp((s) => s.feedbackSend);
   const { editFeedback, sendFeedback, setFeedbackOpen } = useApp.getState();
   const sending = send.state === "sending";
-  const ready = canSend(draft.message, draft.contact) && !sending;
+  const pending = useApp((s) => s.feedbackShotsPending);
+  const ready = canSend(draft.message, draft.contact) && !sending && pending === 0;
   const count = counter(draft.message);
 
   return (

@@ -14,6 +14,7 @@ export const feedback: Record<string, Entry> = {
   "最多 {n} 张截图": "Up to {n} screenshots",
   "有的图片打不开，换成 PNG 或 JPEG 再试": "Some images couldn't be opened. Try a PNG or JPEG.",
   松开就附上截图: "Drop to attach",
+  "处理中…": "Preparing…",
   反馈内容: "Your feedback",
   "比如：边听边说时录不到自己的声音；希望能导出到 Anki……":
     "For example: my voice isn't recorded when I speak along; I'd like to export to Anki…",
