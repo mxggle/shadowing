@@ -36,6 +36,7 @@ src/                      前端
   lib/paths.ts            路径里的 / 和 \（面包屑的子文件夹、没有标题时用文件名），有单元测试
   lib/update.ts           更新提示里的更新说明要点、下载百分比，有单元测试
   lib/changelog.ts        新功能：把打包进应用的 CHANGELOG.md（releases.ts）读成各个版本、更新后要不要说“已更新到 …”，有单元测试
+  lib/screenshots.ts      反馈的截图：最多 3 张、缩小到每张 900 KB 以内（先 PNG，不够再 JPEG），有单元测试
   lib/feedback.ts         意见反馈：能不能发（和 Rust、接收端一样按字数算的上限）、快到上限时的字数、发不出去时「复制内容」复制什么，有单元测试
   lib/practice.ts         学习记录：按天（4 点换日）汇总练习时间、每天的目标、连续达标天数，有单元测试
   lib/ask.ts              练满几天后问一次「哪里最不顺手」：算练了几天（一天至少 1 分钟）、满 3 天才问、问过不再问，有单元测试
@@ -55,7 +56,7 @@ src/                      前端
                           Loop.tsx 循环面板 / 播放条上的循环窗、PlaybackMenu.tsx 速度等设置，Pace.tsx 跟读停顿（底部的开关和它的设置）；ui.tsx 共用的按键与表单件；
                           Transcript.tsx 句子列表（点一句就放，再点循环），SentenceActions.tsx 句子右边的按钮（解释、循环、录音、「…」里的修改 / 合并 / 新段 / 句子本），Sections.tsx 段落小标题和顶部的段落菜单，SentenceText.tsx 句子文字（查找高亮、没把握的虚线），
                           Explain.tsx 句子下的解释块、Translation.tsx 句子下的译文（模糊时悬停看、点一下一直显示）和字幕栏的「译文」按钮、SentenceEditor.tsx 改一句（⇧↩ 断开、⌫ / ⌦ 合并）、ReplaceBar.tsx 查找和替换、Proofread.tsx AI 校对；
-                          UpdateNotice.tsx 右上角的更新提示（更新后一次的“已更新到 …”也在这里），WhatsNew.tsx 新功能（菜单、设置里打开）；Feedback.tsx 意见反馈（设置 → 版本、Mac 菜单的「发送反馈…」打开，「附上诊断信息」先列出会附上的每一行）；Recorder.tsx 句子下的跟读录音卡片（和行上的麦克风），TakeWaves.tsx 原句 / 我的两条波形，TakePeek.tsx 播放到录过的句子时展开的精简对比；
+                          UpdateNotice.tsx 右上角的更新提示（更新后一次的“已更新到 …”也在这里），WhatsNew.tsx 新功能（菜单、设置里打开）；Feedback.tsx 意见反馈（设置 → 版本、Mac 菜单的「发送反馈…」打开，「附上诊断信息」先列出会附上的每一行；FeedbackShots.tsx 附截图：粘贴、拖入、选择）；Recorder.tsx 句子下的跟读录音卡片（和行上的麦克风），TakeWaves.tsx 原句 / 我的两条波形，TakePeek.tsx 播放到录过的句子时展开的精简对比；
                           Reading.tsx 整段录音（开始菜单、录音时的标题条），Drill.tsx 逐句跟读（每句几遍、进行中的标题条），ReadingResult.tsx 读完的结果（段落上方一行）；
                           AddMenu.tsx 侧栏顶的 ＋（所有添加音频的方式，插件的导入也在这里；见 docs/plugin-ui.md 的插槽），FolderSwitcher.tsx 侧栏顶上的文件夹名和它打开的切换器（⌘O），
                           ImportLink.tsx 从链接导入的确认框（⌘V 或 ＋ 打开）、列表里下载中 / 排队 / 失败的一行；
@@ -137,7 +138,8 @@ src-tauri/src/
   update.rs               应用内更新（tauri-plugin-updater）：读最新 Release 的 latest.json、下载签名过的 .app.tar.gz、
                           原地替换后重启；菜单里的「检查更新…」「新功能…」和「发送反馈…」（Windows 没有应用菜单，用设置里的）
   feedback.rs             意见反馈：把写的内容（和勾上时的诊断信息：系统版本、芯片、内存、转写和解释用的服务与模型、插件；不含地址和 Key）
-                          发给落地页的 /api/feedback（site/api/feedback.mjs），只在点「发送」时联网；调试构建可以用 SHADOWING_FEEDBACK_URL 换成本机的地址
+                          发给落地页的 /api/feedback（site/api/feedback.mjs），只在点「发送」时联网；feedback_shots.rs 检查截图，
+                          拖进窗口的图片只读 Rust 自己收到的那次拖放里的路径；调试构建可以用 SHADOWING_FEEDBACK_URL 换成本机的地址
   smoke.rs                调试构建专用自测入口（也装一个假的导入插件：shell 脚本，Windows 上是 .cmd + PowerShell）
 plugins/youtube/          「YouTube 导入」插件：单独的小 Rust 程序（不进应用的构建），说插件协议；
                           第一次用时下载 yt-dlp 文件夹版和 QuickJS-ng（校验 SHA-256；platform.rs 选 macOS / Windows 的文件，fetch.rs 用系统的 curl 下载），
@@ -154,7 +156,7 @@ src-tauri/tauri.windows.conf.json   只在 Windows 上叠加到 tauri.conf.json 
 docs/plugin-dev.md        写插件的人看的文档（manifest、协议、运行环境、打包、提交和审核）
 site/                     落地页 index.html 和插件目录 plugins.html（列表是 plugins.json，scripts/check-plugin-list.mjs 检查格式；
                           提交插件用 .github/ISSUE_TEMPLATE/plugin.yml），见 site/README.md
-site/api/feedback.mjs     意见反馈的接收端（Vercel 函数，POST /api/feedback）：检查内容、按 IP 限速（只在内存里），在私有仓库 mxggle/shadowing-feedback 开一条 issue；
+site/api/feedback.mjs     意见反馈的接收端（Vercel 函数，POST /api/feedback）：检查内容、按 IP 限速（只在内存里），截图先存进私有仓库 mxggle/shadowing-feedback 的 screenshots/（token 要有这个仓库的 Contents 写权限，没有时照样开 issue、注明没存下），再开一条 issue；
                           不存 IP，日志不写内容；token 是 Vercel 的环境变量 FEEDBACK_GITHUB_TOKEN，测试在 scripts/feedback-api.test.mjs
 ```
 

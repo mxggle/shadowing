@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "functions": { "api/feedback.mjs": { "maxDuration": 60 } },
   "rewrites": [
     { "source": "/zh-hant", "destination": "/zh-tw" }
   ],

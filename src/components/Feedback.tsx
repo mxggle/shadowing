@@ -7,6 +7,7 @@ import { asText, canSend, counter } from "../lib/feedback";
 import { t } from "../lib/i18n";
 import { isMod, shortcut } from "../lib/platform";
 import { useApp } from "../store";
+import { Shots, useShotInput } from "./FeedbackShots";
 import { Button, fieldClass, IconButton, TextLink } from "./ui";
 
 /** The shared field look, without its single-line height. */
@@ -20,6 +21,7 @@ export function FeedbackDialog() {
   const open = useApp((s) => s.feedbackOpen);
   const send = useApp((s) => s.feedbackSend);
   const setOpen = useApp((s) => s.setFeedbackOpen);
+  const over = useShotInput(open && send.state !== "sent");
 
   useEffect(() => {
     const off = listen("feedback:open", () => setOpen(true));
@@ -51,8 +53,13 @@ export function FeedbackDialog() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-title"
-        className="flex max-h-full w-full max-w-[520px] animate-pop-in flex-col self-start overflow-hidden rounded-[16px] bg-raised shadow-lift"
+        className="relative flex max-h-full w-full max-w-[520px] animate-pop-in flex-col self-start overflow-hidden rounded-[16px] bg-raised shadow-lift"
       >
+        {over && (
+          <div className="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-[12px] border-2 border-dashed border-fg/30 bg-raised/90 text-[13px] font-medium">
+            {t("松开就附上截图")}
+          </div>
+        )}
         <header className="flex h-12 shrink-0 items-center justify-between border-b border-line pr-2.5 pl-6">
           <h2 id="feedback-title" className="text-[14px] font-semibold">
             {t("意见反馈")}
@@ -78,7 +85,7 @@ function Form() {
   return (
     <>
       <p className="text-[13px] leading-relaxed text-muted">
-        {t("遇到的问题、想要的功能、哪里用着不顺手，都可以写在这里。只有开发者会看到，不会公开。")}
+        {t("遇到的问题、想要的功能、哪里用着不顺手，都可以写在这里。去掉个人信息后，问题可能会公开在 GitHub 上跟进；联系方式、诊断信息和截图只有开发者能看到。")}
       </p>
       <textarea
         autoFocus
@@ -90,6 +97,7 @@ function Form() {
         className={`${noHeight} mt-4 h-36 resize-none py-2 leading-relaxed`}
       />
       {count && <p className="mt-1 text-right font-mono text-[11px] text-faint tabular">{count}</p>}
+      <Shots disabled={sending} />
       <label className="mt-4 block text-[12px] font-medium text-muted" htmlFor="feedback-contact">
         {t("联系方式（选填）")}
       </label>
