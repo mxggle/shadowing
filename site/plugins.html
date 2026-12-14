@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>插件 · Shadowing 跟读</title>
-<meta name="description" content="Shadowing 的插件目录：下载审过源代码的插件，比如粘贴链接导入 YouTube 音频；也可以提交你自己写的插件。">
+<meta name="description" content="Shadowing 的插件目录，插件都审过源代码、免费：粘贴 YouTube 或播客链接导入音频，给日语汉字标注读音；在应用里点一下就装好，也可以提交你自己写的插件。">
 <link rel="canonical" href="https://shadowing.nihongo.day/plugins">
 <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1b1a" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://shadowing.nihongo.day/plugins">
 <meta property="og:title" content="Shadowing 插件">
-<meta property="og:description" content="下载审过源代码的插件，比如粘贴链接导入 YouTube 音频；也可以提交你自己写的插件。">
+<meta property="og:description" content="审过源代码的免费插件：粘贴 YouTube 或播客链接导入音频，给日语汉字标注读音；在应用里点一下就装好，也可以提交你自己写的插件。">
 <meta property="og:image" content="https://shadowing.nihongo.day/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -317,7 +317,14 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
     <section class="list" id="list" aria-label="插件列表">
       <div class="cards" id="cards">
         <p class="status" id="status">正在读取插件列表…</p>
-        <noscript><p class="status">插件列表要用 JavaScript 显示，也可以直接看 <a href="plugins.json">plugins.json</a>。</p></noscript>
+        <noscript>
+          <p class="status">完整的插件列表要用 JavaScript 显示，也可以直接看 <a href="plugins.json">plugins.json</a>。现在有这些插件：</p>
+          <ul class="status" id="static-plugins">
+            <li><b>YouTube 导入</b>：粘贴 YouTube 链接，把音频和人工字幕导入到打开的文件夹，也可以连画面一起。</li>
+            <li><b>播客导入</b>：粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频。</li>
+            <li><b>日语注音</b>：在日语句子的汉字上方标出读音（平假名、片假名或罗马音），不联网。</li>
+          </ul>
+        </noscript>
         <article class="card open">
           <h3>你的插件</h3>
           <p>接上你常用的词典、从更多网站导入……应用做不到的，插件可以做。写好以后提交，审过就出现在这里。</p>
