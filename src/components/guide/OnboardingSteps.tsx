@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, LOCAL_PROVIDER, type AiConfig } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import { useApp } from "../../store";
-import { formatBytes, LocalModels } from "../settings/LocalModels";
+import { DeleteModel, formatBytes, LocalModels } from "../settings/LocalModels";
 import { ProviderSetup } from "../settings/ProviderSetup";
 import { Button, TextLink } from "../ui";
 import { TranscribeStep } from "./WizardSteps";
@@ -87,10 +87,13 @@ export function ModelStep() {
               </Button>
             </>
           ) : (
-            <Button primary disabled={busyElsewhere} onClick={() => void start()}>
-              <Download size={14} />
-              {model.partial > 0 ? t("继续下载（{percent}%）", { percent: Math.round((model.partial / model.size) * 100) }) : t("下载并使用")}
-            </Button>
+            <>
+              <Button primary disabled={busyElsewhere} onClick={() => void start()}>
+                <Download size={14} />
+                {model.partial > 0 ? t("继续下载（{percent}%）", { percent: Math.round((model.partial / model.size) * 100) }) : t("下载并使用")}
+              </Button>
+              {model.partial > 0 && <DeleteModel model={model} />}
+            </>
           )}
         </div>
         {download?.state === "failed" && <p className="text-[12px] break-words text-danger">{download.message}</p>}

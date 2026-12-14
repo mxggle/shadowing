@@ -105,6 +105,7 @@ export const settings: Record<string, Entry> = {
   已下载: "Downloaded",
   另一个模型正在下载: "Another model is downloading",
   "继续下载（{percent}%）": "Resume download ({percent}%)",
+  "删除已下载的部分（{size}）": "Delete the part downloaded so far ({size})",
   下载: "Download",
 
   // Recordings

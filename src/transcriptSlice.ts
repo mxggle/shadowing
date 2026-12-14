@@ -181,7 +181,7 @@ export function createTranscriptSlice(
       if (!sentences()[i]) return;
       const { loop } = get();
       if (isLoopActive(loop)) return loopSentenceAt(i);
-      if (loop.a !== null) applyLoop(NO_LOOP); // half-set A–B: drop it
+      // A half-set A–B (only A) stays: clicking a sentence is how you get near where B goes.
       startAt(i);
     },
 
@@ -219,7 +219,6 @@ export function createTranscriptSlice(
       if (first === undefined || !sentences()[first]) return;
       const { loop } = get();
       if (isLoopActive(loop)) return loopSectionAt(k);
-      if (loop.a !== null) applyLoop(NO_LOOP);
       startAt(first);
     },
 

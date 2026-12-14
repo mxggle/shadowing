@@ -98,12 +98,6 @@ function Row({ model, selected, recommended, onSelect }: {
 }
 
 function Action({ model, running, disabled }: { model: LocalModel; running: boolean; disabled: boolean }) {
-  const [confirm, setConfirm] = useState(false);
-  useEffect(() => {
-    if (!confirm) return;
-    const timer = window.setTimeout(() => setConfirm(false), 3000);
-    return () => window.clearTimeout(timer);
-  }, [confirm]);
   const stop = (e: React.MouseEvent) => e.stopPropagation();
 
   if (running) {
@@ -117,35 +111,63 @@ function Action({ model, running, disabled }: { model: LocalModel; running: bool
     return (
       <span className="flex items-center gap-1.5" onClick={stop}>
         <Check size={14} className="text-ok" aria-label={t("已下载")} />
-        <Button
-          className={`h-7 ${confirm ? "text-danger" : ""}`}
-          onClick={async () => {
-            if (!confirm) return setConfirm(true);
-            useApp.getState().setLocal(await api.local.remove(model.id));
-          }}
-        >
-          {confirm ? t("确认删除") : t("删除")}
-        </Button>
+        <DeleteModel model={model} />
       </span>
     );
   }
   return (
+    <span className="flex items-center gap-1.5" onClick={stop}>
+      {model.partial > 0 && <DeleteModel model={model} />}
+      <Button
+        className="h-7"
+        disabled={disabled}
+        title={disabled ? t("另一个模型正在下载") : undefined}
+        onClick={async () => {
+          try {
+            await api.local.download(model.id);
+            useApp.setState({ download: { state: "running", id: model.id, done: model.partial, total: model.size } });
+          } catch (err) {
+            useApp.setState({ download: { state: "failed", id: model.id, message: String(err) } });
+          }
+        }}
+      >
+        <Download size={13} />
+        {model.partial > 0 ? t("继续下载（{percent}%）", { percent: Math.round((model.partial / model.size) * 100) }) : t("下载")}
+      </Button>
+    </span>
+  );
+}
+
+/**
+ * Deletes the model from this Mac, or what has arrived of an unfinished download (a download
+ * cancelled halfway, say a model picked by mistake, would otherwise sit there taking space).
+ * The first click asks, the second deletes.
+ */
+export function DeleteModel({ model }: { model: LocalModel }) {
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    if (!confirm) return;
+    const timer = window.setTimeout(() => setConfirm(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [confirm]);
+  const partial = !model.downloaded;
+  return (
     <Button
-      className="h-7"
-      disabled={disabled}
-      title={disabled ? t("另一个模型正在下载") : undefined}
+      className={`h-7 ${confirm ? "text-danger" : ""}`}
+      title={partial ? t("删除已下载的部分（{size}）", { size: formatBytes(model.partial) }) : undefined}
       onClick={async (e) => {
-        stop(e);
+        e.stopPropagation();
+        if (!confirm) return setConfirm(true);
         try {
-          await api.local.download(model.id);
-          useApp.setState({ download: { state: "running", id: model.id, done: model.partial, total: model.size } });
+          useApp.getState().setLocal(await api.local.remove(model.id));
+          const { download } = useApp.getState();
+          if (download?.id === model.id) useApp.setState({ download: null });
         } catch (err) {
           useApp.setState({ download: { state: "failed", id: model.id, message: String(err) } });
         }
       }}
     >
-      <Download size={13} />
-      {model.partial > 0 ? t("继续下载（{percent}%）", { percent: Math.round((model.partial / model.size) * 100) }) : t("下载")}
+      {confirm ? t("确认删除") : t("删除")}
     </Button>
   );
 }
