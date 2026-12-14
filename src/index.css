@@ -293,3 +293,33 @@ ruby { ruby-align: center; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Cards in the top-right corner (update notice, the 3-day question) step aside while a menu is open
+ * (<html data-menu>, set by useDismiss / useMenuOpen): they sit above everything and would cover the
+ * top of the menu, which then can't be clicked.
+ */
+.corner-card {
+  transition: opacity 150ms;
+}
+:root[data-menu] .corner-card {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * Entrance animations (dialogs, menus, cards fade / pop in from opacity 0) only where the WebView is
+ * recent: WebKit before Safari 26 (all of macOS 13, which can't go past Safari 18) can leave a composited
+ * layer invisible after such an animation ends (webkit.org/b/271457), so a dialog or its backdrop is there
+ * but can't be seen, and blocks every click (feedback #10). anchor-name is in Safari 26+ and in WebView2.
+ * There, they just appear.
+ */
+@supports not (anchor-name: --a) {
+  .animate-fade,
+  .animate-fade-in,
+  .animate-pop,
+  .animate-pop-in,
+  .animate-pop-up {
+    animation: none;
+  }
+}

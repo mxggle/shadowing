@@ -1,5 +1,6 @@
 import { Keyboard } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useMenuOpen } from "../hooks/useDismiss";
 import { isTypingTarget } from "../lib/focus";
 import { t } from "../lib/i18n";
 import { useApp } from "../store";
@@ -100,6 +101,7 @@ function customize() {
 /** Keyboard button in the top bar; `?` toggles it, Esc or a click outside closes it. */
 export function ShortcutHelp() {
   const [open, setOpen] = useState(false);
+  useMenuOpen(open);
   const seekStep = useApp((s) => s.settings.seekStep);
   const mediaKeys = useApp((s) => s.settings.mediaKeys);
   const key = useKeys();

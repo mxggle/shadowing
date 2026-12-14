@@ -128,7 +128,7 @@ export function AskCard() {
   };
 
   return (
-    <div role="dialog" aria-label={t("意见反馈")} className="fixed top-[56px] right-3 z-20 w-[300px] animate-pop-in rounded-[12px] bg-raised p-4 text-[13px] shadow-lift">
+    <div role="dialog" aria-label={t("意见反馈")} className="corner-card fixed top-[56px] right-3 z-20 w-[300px] animate-pop-in rounded-[12px] bg-raised p-4 text-[13px] shadow-lift">
       {sent ? (
         <p className="pr-6">{t("收到了，谢谢！")}</p>
       ) : (
