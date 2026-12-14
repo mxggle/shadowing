@@ -489,6 +489,8 @@ export interface Feedback {
   contact?: string;
   /** Also attach the lines `api.feedback.diagnostics()` lists (version, system and language always go). */
   diagnostics: boolean;
+  /** Screenshots (lib/screenshots.ts): base64 PNG or JPEG, at most 3. */
+  shots?: { type: string; data: string }[];
 }
 
 /** A newer version on GitHub Releases. */
@@ -777,8 +779,10 @@ export const api = {
   /** 意见反馈: sent from Rust only when the learner presses 发送; rejects with a sentence to show. */
   feedback: {
     diagnostics: () => invoke<FeedbackLine[]>("feedback_diagnostics"),
-    send: ({ kind, message, contact, diagnostics }: Feedback) =>
-      invoke<void>("feedback_send", { kind, message, contact: contact ?? null, diagnostics }),
+    send: ({ kind, message, contact, diagnostics, shots }: Feedback) =>
+      invoke<void>("feedback_send", { kind, message, contact: contact ?? null, diagnostics, shots: shots ?? [] }),
+    /** A file just dropped on the window (Rust only reads paths from its own drop event). */
+    dropped: (path: string) => invoke<ArrayBuffer>("feedback_dropped", { path }),
   },
   plugins: {
     list: () => invoke<PluginInfo[]>("plugins_list"),

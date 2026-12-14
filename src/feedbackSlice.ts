@@ -3,6 +3,8 @@
 // Opened from settings (版本) and the app menu's 发送反馈… (`feedback:open`, on Mac).
 import { api } from "./lib/api";
 import { canSend } from "./lib/feedback";
+import { MAX_SHOTS, prepare, room, type Shot } from "./lib/screenshots";
+import { t } from "./lib/i18n";
 import type { AppState } from "./store";
 
 export interface FeedbackDraft {
@@ -10,6 +12,8 @@ export interface FeedbackDraft {
   contact: string;
   /** 附上诊断信息, ticked to start with. */
   diagnostics: boolean;
+  /** Screenshots, ready to send (lib/screenshots.ts). */
+  shots: Shot[];
 }
 
 export type FeedbackSend = { state: "idle" } | { state: "sending" } | { state: "sent" } | { state: "failed"; message: string };
@@ -18,25 +22,31 @@ export interface FeedbackState {
   feedbackOpen: boolean;
   feedbackDraft: FeedbackDraft;
   feedbackSend: FeedbackSend;
+  /** A line under the screenshots: some didn't fit or couldn't be read. Cleared by the next add or remove. */
+  feedbackShotNote: string | null;
   setFeedbackOpen(open: boolean): void;
   editFeedback(patch: Partial<FeedbackDraft>): void;
   sendFeedback(): Promise<void>;
+  /** Pasted, dropped or picked images (only the first few that fit; others are left out with a note). */
+  addFeedbackShots(images: Blob[]): Promise<void>;
+  removeFeedbackShot(id: string): void;
 }
 
 type Get = () => AppState;
 type Set = (patch: Partial<AppState>) => void;
 
-const EMPTY: FeedbackDraft = { message: "", contact: "", diagnostics: true };
+const EMPTY: FeedbackDraft = { message: "", contact: "", diagnostics: true, shots: [] };
 
 export function createFeedbackSlice(set: Set, get: Get): FeedbackState {
   /** One that went out is done with: the window starts empty again. */
   const fresh = (): Partial<AppState> =>
-    get().feedbackSend.state === "sent" ? { feedbackDraft: EMPTY, feedbackSend: { state: "idle" } } : {};
+    get().feedbackSend.state === "sent" ? { feedbackDraft: EMPTY, feedbackSend: { state: "idle" }, feedbackShotNote: null } : {};
 
   return {
     feedbackOpen: false,
     feedbackDraft: EMPTY,
     feedbackSend: { state: "idle" },
+    feedbackShotNote: null,
 
     setFeedbackOpen(feedbackOpen) {
       if (!feedbackOpen) return set({ feedbackOpen, ...fresh() });
@@ -57,11 +67,34 @@ export function createFeedbackSlice(set: Set, get: Get): FeedbackState {
       if (feedbackSend.state === "sending" || feedbackSend.state === "sent" || !canSend(draft.message, draft.contact)) return;
       set({ feedbackSend: { state: "sending" } });
       try {
-        await api.feedback.send({ kind: "feedback", message: draft.message, contact: draft.contact, diagnostics: draft.diagnostics });
+        const shots = draft.shots.map(({ type, data }) => ({ type, data }));
+        await api.feedback.send({ kind: "feedback", message: draft.message, contact: draft.contact, diagnostics: draft.diagnostics, shots });
         set({ feedbackSend: { state: "sent" } });
       } catch (e) {
         set({ feedbackSend: { state: "failed", message: String(e) } });
       }
+    },
+
+    async addFeedbackShots(images) {
+      if (get().feedbackSend.state === "sending" || !images.length) return;
+      const take = images.slice(0, room(get().feedbackDraft.shots.length, images.length));
+      const ready = await Promise.all(take.map(prepare));
+      // Read again: another paste may have landed meanwhile.
+      const have = get().feedbackDraft.shots;
+      const added = ready.filter((s): s is Shot => !!s).slice(0, room(have.length, ready.length));
+      const unreadable = ready.some((s) => !s);
+      const note = unreadable
+        ? t("有的图片打不开，换成 PNG 或 JPEG 再试")
+        : images.length > added.length
+          ? t("最多 {n} 张截图", { n: MAX_SHOTS })
+          : null;
+      get().editFeedback({ shots: [...have, ...added] });
+      set({ feedbackShotNote: note });
+    },
+
+    removeFeedbackShot(id) {
+      get().editFeedback({ shots: get().feedbackDraft.shots.filter((s) => s.id !== id) });
+      set({ feedbackShotNote: null });
     },
   };
 }

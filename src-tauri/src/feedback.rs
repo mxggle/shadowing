@@ -1,9 +1,10 @@
 //! 意见反馈: what the learner writes in the feedback window (src/components/Feedback.tsx) or a
 //! check-in card goes to the landing page's endpoint (site/api/feedback.mjs), which files it as an
-//! issue in a private GitHub repository only the developer reads. Sent from Rust like every other
+//! issue in a private GitHub repository only the developer reads (screenshots too: feedback_shots.rs). Sent from Rust like every other
 //! request; the webview passes the text, never a URL. Nothing leaves before the learner presses 发送,
 //! and the diagnostics only when they leave that box ticked (the window shows each line first).
 
+use crate::feedback_shots::{self, Shot};
 use crate::{ai, i18n, local, plugins, AppState};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -41,6 +42,8 @@ struct Payload<'a> {
     app: App,
     #[serde(skip_serializing_if = "Option::is_none")]
     diagnostics: Option<BTreeMap<&'static str, String>>,
+    #[serde(skip_serializing_if = "<[Shot]>::is_empty")]
+    shots: &'a [Shot],
 }
 
 /// What "附上诊断信息" would attach, for the window to show before sending.
@@ -58,8 +61,11 @@ pub async fn feedback_send(
     message: String,
     contact: Option<String>,
     diagnostics: bool,
+    shots: Option<Vec<Shot>>,
 ) -> Result<(), String> {
     let (message, contact) = clean(&kind, &message, contact.as_deref())?;
+    let shots = shots.unwrap_or_default();
+    feedback_shots::check(&shots)?;
     let attached = diagnostics.then(|| {
         lines(&state)
             .into_iter()
@@ -76,10 +82,13 @@ pub async fn feedback_send(
             lang: i18n::current(),
         },
         diagnostics: attached,
+        shots: &shots,
     };
+    // Screenshots are uploaded one by one before the issue is filed.
+    let wait = if shots.is_empty() { 20 } else { 60 };
     let res = ai::http::client()
         .post(endpoint())
-        .timeout(Duration::from_secs(20))
+        .timeout(Duration::from_secs(wait))
         .json(&payload)
         .send()
         .await
@@ -298,20 +307,27 @@ mod tests {
                 lang: "zh",
             },
             diagnostics: None,
+            shots: &[],
         };
         let json = serde_json::to_value(&payload).unwrap();
         assert_eq!(
             json,
             serde_json::json!({ "kind": "feedback", "message": "hi", "app": { "version": "0.18.0", "os": "macos", "lang": "zh" } })
         );
+        let shots = [Shot {
+            kind: "image/png".into(),
+            data: "iVBORw0KGgo".into(),
+        }];
         let with = Payload {
             contact: Some("me"),
             diagnostics: Some(BTreeMap::from([("chip", "Apple M2".to_string())])),
+            shots: &shots,
             ..payload
         };
         let json = serde_json::to_value(&with).unwrap();
         assert_eq!(json["contact"], "me");
         assert_eq!(json["diagnostics"]["chip"], "Apple M2");
+        assert_eq!(json["shots"][0]["type"], "image/png");
     }
 
     #[test]

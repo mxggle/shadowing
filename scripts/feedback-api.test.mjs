@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import handler, { createLimiter, issueFrom, parse, sanitize } from "../site/api/feedback.mjs";
+import handler, { createLimiter, issueFrom, parse, sanitize, storeShots } from "../site/api/feedback.mjs";
 
 const ZWSP = "​";
 
@@ -10,6 +10,9 @@ const valid = () => ({
   app: { version: "0.18.0", os: "macos", lang: "zh" },
   diagnostics: { os: "macOS 15.1 (aarch64)", chip: "Apple M2", memory: "16 GB", plugins: "youtube 1.2.0" },
 });
+
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]).toString("base64");
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]).toString("base64");
 
 const changed = (patch) => ({ ...valid(), ...patch });
 const app = (patch) => changed({ app: { ...valid().app, ...patch } });
@@ -168,6 +171,64 @@ describe("createLimiter", () => {
   });
 });
 
+describe("screenshots", () => {
+  it("passes PNGs and JPEGs, with their extension", () => {
+    const parsed = parse(changed({ shots: [{ type: "image/png", data: PNG }, { type: "image/jpeg", data: JPEG }] }));
+    expect(parsed.ok).toBe(true);
+    expect(parsed.value.shots).toEqual([{ ext: "png", data: PNG }, { ext: "jpg", data: JPEG }]);
+    expect(parse(changed({ shots: [] })).value.shots).toBeUndefined();
+  });
+
+  it("doesn't count them against the 16 KB of text", () => {
+    const big = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(800_000)]).toString("base64");
+    const body = changed({ shots: [{ type: "image/png", data: big }, { type: "image/png", data: big }, { type: "image/png", data: big }] });
+    expect(parse(body).ok).toBe(true);
+    expect(parse(JSON.stringify(body)).ok).toBe(true);
+  });
+
+  it.each([
+    ["not a list", { type: "image/png", data: PNG }],
+    ["another type", [{ type: "image/gif", data: PNG }]],
+    ["a JPEG called PNG", [{ type: "image/png", data: JPEG }]],
+    ["not base64", [{ type: "image/png", data: `${PNG}<b>` }]],
+    ["no data", [{ type: "image/png" }]],
+  ])("rejects %s", (_, shots) => {
+    expect(parse(changed({ shots }))).toEqual({ ok: false, status: 400, error: "invalid" });
+  });
+
+  it("rejects too many or too big", () => {
+    expect(parse(changed({ shots: Array(4).fill({ type: "image/png", data: PNG }) })).status).toBe(413);
+    const huge = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(950_000)]).toString("base64");
+    expect(parse(changed({ shots: [{ type: "image/jpeg", data: huge }] })).status).toBe(413);
+  });
+
+  it("shows stored ones in the issue and counts the rest", () => {
+    const value = parse(changed({ shots: [{ type: "image/png", data: PNG }, { type: "image/png", data: PNG }] })).value;
+    const url = "https://github.com/mxggle/shadowing-feedback/blob/main/screenshots/2026-12/a-1.png";
+    const { body } = issueFrom(value, [url]);
+    expect(body).toContain(`[![截图 1](${url}?raw=true)](${url})`);
+    expect(body).toContain("另有 1 张截图没能存下");
+    expect(issueFrom(parse(valid()).value).body).not.toContain("截图");
+  });
+
+  it("stores them one by one and skips the ones that fail", async () => {
+    const paths = [];
+    const put = vi.fn(async (path) => {
+      paths.push(path);
+      if (paths.length === 2) return new Response("{}", { status: 403 });
+      return new Response(JSON.stringify({ content: { html_url: `https://github.com/r/x/blob/main/${path}` } }), { status: 201 });
+    });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const shots = [{ ext: "png", data: PNG }, { ext: "jpg", data: JPEG }, { ext: "png", data: PNG }];
+    const stored = await storeShots(shots, put, new Date("2026-12-14T15:20:30Z"));
+    expect(stored).toHaveLength(2);
+    expect(paths[0]).toMatch(/^screenshots\/2026-12\/20261214T152030-[a-z0-9]+-1\.png$/);
+    expect(paths[1]).toMatch(/-2\.jpg$/);
+    expect(put.mock.calls[0][1]).toBe(PNG);
+    vi.restoreAllMocks();
+  });
+});
+
 describe("handler", () => {
   let ip = 0;
   const request = (body = valid(), { method = "POST", from = `203.0.113.${++ip}` } = {}) => ({
@@ -254,6 +315,31 @@ describe("handler", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(JSON.parse(init.body)).toEqual(issueFrom(parse(valid()).value));
     expect(JSON.parse(init.body)).toMatchObject({ title: "[反馈] 录音没声音", labels: ["feedback", "app:macos"] });
+  });
+
+  it("commits screenshots first, then files the issue with them", async () => {
+    const fetch = vi.fn(async (url) =>
+      url.includes("/contents/")
+        ? new Response(JSON.stringify({ content: { html_url: `https://github.com/mxggle/shadowing-feedback/blob/main/${url.split("/contents/")[1]}` } }), { status: 201 })
+        : new Response("{}", { status: 201 }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const res = await send(request(changed({ shots: [{ type: "image/png", data: PNG }] })));
+    expect(res.statusCode).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toMatch(/^https:\/\/api\.github\.com\/repos\/mxggle\/shadowing-feedback\/contents\/screenshots\/.+\.png$/);
+    expect(init.method).toBe("PUT");
+    expect(JSON.parse(init.body)).toEqual({ message: "Feedback screenshot", content: PNG });
+    expect(JSON.parse(fetch.mock.calls[1][1].body).body).toContain("?raw=true");
+  });
+
+  it("files the feedback even when screenshots can't be stored", async () => {
+    const fetch = vi.fn(async (url) => new Response("{}", { status: url.includes("/contents/") ? 403 : 201 }));
+    vi.stubGlobal("fetch", fetch);
+    const res = await send(request(changed({ shots: [{ type: "image/png", data: PNG }] })));
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(fetch.mock.calls[1][1].body).body).toContain("另有 1 张截图没能存下");
   });
 
   it("uses FEEDBACK_REPO when set", async () => {

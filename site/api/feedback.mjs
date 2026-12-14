@@ -4,7 +4,12 @@
 // instance's rate-limit map, and the logs carry outcomes and status codes, never what was written.
 // The pure helpers are exported for scripts/feedback-api.test.mjs.
 
-const MAX_JSON = 16 * 1024; // length of the JSON text (UTF-16 units), so 4000 emoji still fit
+const MAX_JSON = 16 * 1024; // length of the JSON text without screenshots (UTF-16 units), so 4000 emoji still fit
+// Screenshots (src/lib/screenshots.ts makes them): PNG or JPEG, base64. Three fit under Vercel's 4.5 MB.
+const MAX_SHOTS = 3;
+const MAX_SHOT_BYTES = 900_000;
+const MAX_SHOT_TEXT = Math.ceil(MAX_SHOT_BYTES / 3) * 4;
+const MAX_BODY = MAX_JSON + MAX_SHOTS * (MAX_SHOT_TEXT + 64);
 const MAX_MESSAGE = 4000;
 const MAX_CONTACT = 200;
 const MAX_SHORT = 40;
@@ -28,6 +33,12 @@ const LABEL = new Map([
   ["os", "系统"], ["chip", "芯片"], ["memory", "内存"], ["transcribe", "转写"],
   ["chat", "句子解释"], ["plugins", "插件"], ["studyLanguage", "学习的语言"],
 ]);
+
+const SHOT_TYPE = new Map([
+  ["image/png", { ext: "png", magic: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] }],
+  ["image/jpeg", { ext: "jpg", magic: [0xff, 0xd8, 0xff] }],
+]);
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 const INVALID = { ok: false, status: 400, error: "invalid" };
 const TOO_LARGE = { ok: false, status: 413, error: "too-large" };
@@ -57,18 +68,21 @@ export function parse(body) {
   let data = body;
   if (typeof body === "string" || Buffer.isBuffer(body)) {
     const json = body.toString();
-    if (json.length > MAX_JSON) return TOO_LARGE;
+    if (json.length > MAX_BODY) return TOO_LARGE;
     try {
       data = JSON.parse(json);
     } catch {
       return INVALID;
     }
-  } else if (isObject(body)) {
-    if (JSON.stringify(body).length > MAX_JSON) return TOO_LARGE;
-  } else {
+  } else if (!isObject(body)) {
     return INVALID;
   }
   if (!isObject(data)) return INVALID;
+  // The text part on its own: screenshots have their own limits.
+  const { shots: rawShots, ...rest } = data;
+  if (JSON.stringify(rest).length > MAX_JSON) return TOO_LARGE;
+  const shots = screenshots(rawShots);
+  if (shots === TOO_LARGE) return TOO_LARGE;
 
   const kind = slug(data.kind, KIND);
   const message = text(data.message, MAX_MESSAGE);
@@ -77,13 +91,37 @@ export function parse(body) {
     ? { version: text(data.app.version, MAX_SHORT), os: slug(data.app.os, OS), lang: slug(data.app.lang, LANG) }
     : null;
   const diagnostics = entries(data.diagnostics);
-  if (!kind || !message || contact === null || !app?.version || !app.os || !app.lang || !diagnostics) {
+  if (!kind || !message || contact === null || !app?.version || !app.os || !app.lang || !diagnostics || !shots) {
     return INVALID;
   }
   const value = { kind, message, app };
   if (contact) value.contact = contact;
   if (diagnostics.length) value.diagnostics = Object.fromEntries(diagnostics);
+  if (shots.length) value.shots = shots;
   return { ok: true, value };
+}
+
+/**
+ * The screenshots as [{ ext, data }] with data as base64 (none when absent), TOO_LARGE, or null when
+ * malformed: more than three, not PNG or JPEG by their bytes, or not base64.
+ */
+function screenshots(v) {
+  if (v == null) return [];
+  if (!Array.isArray(v)) return null;
+  if (v.length > MAX_SHOTS) return TOO_LARGE;
+  const out = [];
+  for (const shot of v) {
+    const type = isObject(shot) && typeof shot.type === "string" ? SHOT_TYPE.get(shot.type) : undefined;
+    const data = isObject(shot) ? shot.data : undefined;
+    if (!type || typeof data !== "string" || !data) return null;
+    if (data.length > MAX_SHOT_TEXT) return TOO_LARGE;
+    if (!BASE64.test(data)) return null;
+    const bytes = Buffer.from(data, "base64");
+    if (bytes.length > MAX_SHOT_BYTES) return TOO_LARGE;
+    if (!type.magic.every((b, i) => bytes[i] === b)) return null;
+    out.push({ ext: type.ext, data });
+  }
+  return out;
 }
 
 /** The diagnostics as [key, value] pairs (none when absent), or null when malformed. */
@@ -132,8 +170,12 @@ function titleOf(kind, message) {
   return `[${PREFIX.get(kind) ?? kind}] ${short}`;
 }
 
-/** The issue for a parsed submission: { title, body, labels }. */
-export function issueFrom({ kind, message, contact, app, diagnostics }) {
+/**
+ * The issue for a parsed submission: { title, body, labels }. `stored` are the screenshots' file
+ * pages in the repository (shown inline: the repository is private, so the images load for its
+ * readers only); screenshots that were sent but couldn't be stored are counted.
+ */
+export function issueFrom({ kind, message, contact, app, diagnostics, shots = [] }, stored = []) {
   const parts = [
     sanitize(message),
     `**联系方式**：${contact ? inline(contact) : "未填写"}`,
@@ -146,6 +188,12 @@ export function issueFrom({ kind, message, contact, app, diagnostics }) {
   if (diagnostics) {
     const rows = Object.entries(diagnostics).map(([k, v]) => [LABEL.get(k) ?? k, v]);
     parts.push(`<details><summary>诊断信息</summary>\n\n${table(rows)}\n\n</details>`);
+  }
+  if (shots.length) {
+    const images = stored.map((url, i) => `[![截图 ${i + 1}](${url}?raw=true)](${url})`);
+    const lost = shots.length - stored.length;
+    if (lost > 0) images.push(`（另有 ${lost} 张截图没能存下）`);
+    parts.push(`**截图**\n\n${images.join("\n\n")}`);
   }
   return { title: titleOf(kind, message), body: parts.join("\n\n"), labels: [kind, `app:${app.os}`] };
 }
@@ -181,6 +229,29 @@ export function createLimiter({ max = 5, windowMs = 10 * 60 * 1000, now = Date.n
 }
 
 const limiter = createLimiter();
+
+/**
+ * Commits each screenshot to the repository (screenshots/<yyyy-mm>/<time>-<random>-<n>.<ext>), one
+ * after another (parallel commits to one branch conflict), and returns the file pages of those that
+ * were stored. A screenshot that fails is left out: the feedback still goes through without it.
+ */
+export async function storeShots(shots, put, now = new Date()) {
+  const month = now.toISOString().slice(0, 7);
+  const stamp = now.toISOString().replace(/[-:]/g, "").slice(0, 15);
+  const id = Math.random().toString(36).slice(2, 8);
+  const stored = [];
+  for (const [i, shot] of shots.entries()) {
+    try {
+      const answer = await put(`screenshots/${month}/${stamp}-${id}-${i + 1}.${shot.ext}`, shot.data);
+      const url = answer.ok ? (await answer.json())?.content?.html_url : null;
+      if (typeof url === "string" && url.startsWith("https://github.com/")) stored.push(url);
+      else console.error(`feedback: screenshot not stored (${answer.status})`);
+    } catch (e) {
+      console.error(`feedback: screenshot not stored (${e?.name ?? "error"})`);
+    }
+  }
+  return stored;
+}
 
 /** The client's address, used only as the rate-limit key. */
 function clientIp(req) {
@@ -222,10 +293,9 @@ export default async function handler(req, res) {
     return res.status(429).json({ error: "rate" });
   }
 
-  const issue = issueFrom(parsed.value);
-  const file = (body) =>
-    fetch(`https://api.github.com/repos/${repo}/issues`, {
-      method: "POST",
+  const github = (path, method, body, ms = 10_000) =>
+    fetch(`https://api.github.com/repos/${repo}/${path}`, {
+      method,
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
@@ -234,8 +304,13 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(ms),
     });
+  const stored = await storeShots(parsed.value.shots ?? [], (path, content) =>
+    github(`contents/${path}`, "PUT", { message: "Feedback screenshot", content }, 15_000),
+  );
+  const issue = issueFrom(parsed.value, stored);
+  const file = (body) => github("issues", "POST", body);
   let answer;
   try {
     answer = await file(issue);

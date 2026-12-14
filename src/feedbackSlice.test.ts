@@ -41,7 +41,7 @@ describe("feedbackSlice", () => {
     expect(get().feedbackDraft.message).toBe("录音没声音");
     done();
     await sending;
-    expect(sent).toEqual([{ kind: "feedback", message: "录音没声音", contact: "me@example.com", diagnostics: true }]);
+    expect(sent).toEqual([{ kind: "feedback", message: "录音没声音", contact: "me@example.com", diagnostics: true, shots: [] }]);
     expect(get().feedbackSend.state).toBe("sent");
     await get().sendFeedback();
     expect(sent).toHaveLength(1);

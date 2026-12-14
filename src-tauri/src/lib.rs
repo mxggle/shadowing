@@ -7,6 +7,7 @@ mod bilingual;
 mod book;
 mod explain;
 mod feedback;
+mod feedback_shots;
 mod folders;
 mod guide;
 mod library;
@@ -307,6 +308,7 @@ pub fn run() {
         .menu(update::menu)
         .on_menu_event(|app, event| update::on_menu(app, event.id().as_ref()));
     builder
+        .on_window_event(feedback_shots::on_window_event)
         .setup(|app| {
             let smoke_run = smoke::folder().is_some();
             let (state_path, data) = match smoke::folder() {
@@ -445,6 +447,7 @@ pub fn run() {
             update::update_install,
             feedback::feedback_diagnostics,
             feedback::feedback_send,
+            feedback_shots::feedback_dropped,
             plugins::plugins_list,
             plugins::install::plugins_pick,
             plugins::install::plugins_install,
