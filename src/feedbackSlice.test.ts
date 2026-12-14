@@ -5,6 +5,14 @@ let reply: () => Promise<void> = () => Promise.resolve();
 const sent: unknown[] = [];
 vi.mock("./lib/api", () => ({ api: { feedback: { send: (feedback: unknown) => (sent.push(feedback), reply()) } } }));
 
+// Shrinking needs a canvas: here each image is "ready" when the test says so.
+let finish: Array<() => void> = [];
+vi.mock("./lib/screenshots", async (real) => ({
+  ...(await real<typeof import("./lib/screenshots")>()),
+  prepare: (blob: Blob) =>
+    new Promise((r) => finish.push(() => r(blob.size ? { id: String(finish.length), type: "image/png", data: "iVBORw0KGgo" } : null))),
+}));
+
 const { createFeedbackSlice } = await import("./feedbackSlice");
 type Slice = ReturnType<typeof createFeedbackSlice>;
 
@@ -65,5 +73,37 @@ describe("feedbackSlice", () => {
     get().editFeedback({ message: "  \n" });
     await get().sendFeedback();
     expect(sent).toHaveLength(0);
+  });
+
+  it("waits for screenshots being prepared, and keeps at most three", async () => {
+    finish = [];
+    const get = store();
+    get().editFeedback({ message: "菜单是透明的" });
+    const adding = get().addFeedbackShots([new Blob(["a"]), new Blob(["b"])]);
+    expect(get().feedbackShotsPending).toBe(2);
+    await get().sendFeedback();
+    expect(sent).toEqual([]);
+    finish.forEach((f) => f());
+    await adding;
+    expect(get().feedbackShotsPending).toBe(0);
+    expect(get().feedbackDraft.shots).toHaveLength(2);
+    finish = [];
+    const more = get().addFeedbackShots([new Blob(["c"]), new Blob(["d"])]);
+    finish.forEach((f) => f());
+    await more;
+    expect(get().feedbackDraft.shots).toHaveLength(3);
+    expect(get().feedbackShotNote).toBe("最多 3 张截图");
+    await get().sendFeedback();
+    expect(sent).toHaveLength(1);
+  });
+
+  it("says when an image can't be read", async () => {
+    finish = [];
+    const get = store();
+    const adding = get().addFeedbackShots([new Blob([])]);
+    finish.forEach((f) => f());
+    await adding;
+    expect(get().feedbackDraft.shots).toEqual([]);
+    expect(get().feedbackShotNote).toContain("打不开");
   });
 });

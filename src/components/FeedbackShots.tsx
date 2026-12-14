@@ -86,6 +86,7 @@ export function Shots({ disabled }: { disabled: boolean }) {
   const shots = useApp((s) => s.feedbackDraft.shots);
   const note = useApp((s) => s.feedbackShotNote);
   const remove = useApp((s) => s.removeFeedbackShot);
+  const pending = useApp((s) => s.feedbackShotsPending);
   const picker = useRef<HTMLInputElement>(null);
 
   return (
@@ -107,7 +108,12 @@ export function Shots({ disabled }: { disabled: boolean }) {
             )}
           </div>
         ))}
-        {shots.length < MAX_SHOTS && (
+        {Array.from({ length: pending }, (_, i) => (
+          <div key={`pending-${i}`} className="grid h-16 w-24 place-items-center rounded-[8px] border border-line bg-fill text-[11px] text-muted">
+            {t("处理中…")}
+          </div>
+        ))}
+        {shots.length + pending < MAX_SHOTS && (
           <button
             type="button"
             disabled={disabled}

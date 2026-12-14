@@ -32,15 +32,20 @@ export const base64Bytes = (b64: string) => Math.floor((b64.length * 3) / 4) - (
 export const isImage = (name: string, type = "") =>
   type.startsWith("image/") || /\.(png|jpe?g|gif|webp|heic|heif|bmp|tiff?)$/i.test(name);
 
-/** The image's pixels, or null when the WebView can't read it. */
+/** The image's pixels, or null when the WebView can't read it. Through a data: URL, which the app's
+ * CSP allows for images (blob: it doesn't). */
 function load(blob: Blob): Promise<HTMLImageElement | null> {
-  const url = URL.createObjectURL(blob);
-  return new Promise<HTMLImageElement | null>((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = url;
-  }).finally(() => URL.revokeObjectURL(url));
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onerror = () => resolve(null);
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(blob);
+  });
 }
 
 const encode = (canvas: HTMLCanvasElement, type: Shot["type"]) => canvas.toDataURL(type, 0.85).split(",")[1] ?? "";

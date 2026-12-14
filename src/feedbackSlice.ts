@@ -24,6 +24,8 @@ export interface FeedbackState {
   feedbackSend: FeedbackSend;
   /** A line under the screenshots: some didn't fit or couldn't be read. Cleared by the next add or remove. */
   feedbackShotNote: string | null;
+  /** Screenshots still being shrunk: 发送 waits for them. */
+  feedbackShotsPending: number;
   setFeedbackOpen(open: boolean): void;
   editFeedback(patch: Partial<FeedbackDraft>): void;
   sendFeedback(): Promise<void>;
@@ -47,6 +49,7 @@ export function createFeedbackSlice(set: Set, get: Get): FeedbackState {
     feedbackDraft: EMPTY,
     feedbackSend: { state: "idle" },
     feedbackShotNote: null,
+    feedbackShotsPending: 0,
 
     setFeedbackOpen(feedbackOpen) {
       if (!feedbackOpen) return set({ feedbackOpen, ...fresh() });
@@ -65,6 +68,7 @@ export function createFeedbackSlice(set: Set, get: Get): FeedbackState {
       const { feedbackDraft: draft, feedbackSend } = get();
       // Once out, it isn't sent again (⌘↩ on the thank-you page).
       if (feedbackSend.state === "sending" || feedbackSend.state === "sent" || !canSend(draft.message, draft.contact)) return;
+      if (get().feedbackShotsPending > 0) return;
       set({ feedbackSend: { state: "sending" } });
       try {
         const shots = draft.shots.map(({ type, data }) => ({ type, data }));
@@ -77,8 +81,10 @@ export function createFeedbackSlice(set: Set, get: Get): FeedbackState {
 
     async addFeedbackShots(images) {
       if (get().feedbackSend.state === "sending" || !images.length) return;
-      const take = images.slice(0, room(get().feedbackDraft.shots.length, images.length));
-      const ready = await Promise.all(take.map(prepare));
+      const take = images.slice(0, room(get().feedbackDraft.shots.length + get().feedbackShotsPending, images.length));
+      const pending = (n: number) => set({ feedbackShotsPending: get().feedbackShotsPending + n });
+      pending(take.length);
+      const ready = await Promise.all(take.map(prepare)).finally(() => pending(-take.length));
       // Read again: another paste may have landed meanwhile.
       const have = get().feedbackDraft.shots;
       const added = ready.filter((s): s is Shot => !!s).slice(0, room(have.length, ready.length));
