@@ -17,7 +17,7 @@ export function UpdateNotice() {
   return (
     <div
       role="status"
-      className="fixed top-[56px] right-3 z-20 w-[300px] animate-pop-in rounded-[12px] bg-raised p-4 text-[13px] shadow-lift"
+      className="corner-card fixed top-[56px] right-3 z-20 w-[300px] animate-pop-in rounded-[12px] bg-raised p-4 text-[13px] shadow-lift"
     >
       {update.state !== "installing" && (
         <IconButton title={t("关闭")} className="absolute top-2 right-2" onClick={shown ? dismissUpdate : dismissUpdated}>
