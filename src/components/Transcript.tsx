@@ -154,11 +154,13 @@ function Header({ scrolled }: { scrolled: boolean }) {
   const drilling = useApp((s) => !!s.drill);
   if (!transcript) return null;
   if (live || drilling) {
-    return <div className="shrink-0 border-b border-line">{live ? <LiveReadingBar /> : <DrillBar />}</div>;
+    return <div className="relative z-10 shrink-0 border-b border-line">{live ? <LiveReadingBar /> : <DrillBar />}</div>;
   }
   const voices = speakerCount(transcript.sentences);
+  // relative z-10: its menus (译文, 整段录音…) must paint over the list. Older WebKit (macOS 13) makes the
+  // @container row a stacking context, so the masked list below covered them and took their clicks (feedback #11).
   return (
-    <div className={`shrink-0 border-b transition-colors duration-200 ${scrolled ? "border-line" : "border-transparent"}`}>
+    <div className={`relative z-10 shrink-0 border-b transition-colors duration-200 ${scrolled ? "border-line" : "border-transparent"}`}>
       <div className="@container mx-auto flex h-10 w-full max-w-[760px] items-center gap-2 pr-8 pl-10">
         <p className="flex min-w-0 items-center gap-1.5 text-[12px] text-faint" title={t("[ ] 换句，S 循环本句 · {origin}", { origin: transcript.origin })}>
           <span className="shrink-0">
