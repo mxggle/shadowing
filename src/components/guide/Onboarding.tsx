@@ -3,9 +3,13 @@ import { useState } from "react";
 import { featureReady } from "../../lib/aiReady";
 import { t, tk } from "../../lib/i18n";
 import { isWindows, shortcut } from "../../lib/platform";
+import type { PluginInfo } from "../../lib/api";
+import type { StarterInstall } from "../../importSlice";
+import { starterName } from "../../lib/starterPlugins";
 import { useApp } from "../../store";
 import { Button, TextLink } from "../ui";
 import { ModelStep } from "./OnboardingSteps";
+import { PluginStep } from "./PluginStep";
 import { BigButton, Preview } from "./Welcome";
 
 const LANGUAGES: [string, string][] = [
@@ -25,11 +29,12 @@ const FEATURES: [LucideIcon, string, string][] = [
   [Sparkles, tk("看懂每一句"), tk("AI 翻译句子、讲解生词和语法，还能校对听错的字。")],
 ];
 
-const STEPS = [tk("介绍"), isWindows ? tk("转写") : tk("本机转写"), tk("开始")] as const;
+const STEPS = [tk("介绍"), isWindows ? tk("转写") : tk("本机转写"), tk("插件"), tk("开始")] as const;
 
 /**
  * First launch: what the app does and which language, then the optional
- * Whisper model for this Mac (or a cloud service), then the sample practice or
+ * Whisper model for this Mac (or a cloud service), then the official plugins
+ * that suit the language (installed in the background), then the sample practice or
  * the learner's own folder. A model for explanations is asked for the first time
  * 解释 is used, not here. Every choice is saved as it is made, so quitting
  * halfway loses nothing.
@@ -50,7 +55,8 @@ export function Onboarding() {
               <ModelStep />
             </Page>
           )}
-          {step === 2 && <Start onBack={() => setStep(1)} />}
+          {step === 2 && <PluginStep onBack={() => setStep(1)} onNext={next} />}
+          {step === 3 && <Start onBack={() => setStep(2)} />}
         </div>
       </div>
     </div>
@@ -185,6 +191,7 @@ function Start({ onBack }: { onBack: () => void }) {
   const transcribe = useApp((s) => (featureReady("transcribe", s.ai, s.local) ? "ok" : s.download?.state === "running" ? "pending" : "off"));
   // Opening the sample can fail (say, a broken install); nothing else on this screen would show it.
   const error = useApp((s) => s.error);
+  const plugins = pluginStatus(useApp((s) => s.starter), useApp((s) => s.plugins));
   const { startPractice, chooseFolder } = useApp.getState();
 
   return (
@@ -192,6 +199,7 @@ function Start({ onBack }: { onBack: () => void }) {
       <h1 className="font-heading text-[26px] leading-[1.3] font-semibold tracking-[-0.01em]">{t("准备好了")}</h1>
       <ul className="mt-5 flex flex-col gap-2 text-[13px]">
         <Status state={transcribe} label={t("转写")} text={{ ok: t("可以用了"), pending: t("模型正在后台下载，下载完就能用"), off: t("还没有设置") }} />
+        {plugins && <Status state={plugins.state} label={t("插件")} text={{ ok: plugins.text, pending: plugins.text, off: plugins.text }} />}
       </ul>
       {transcribe === "off" && (
         <p className="mt-3 text-[12px] text-faint">{t("没设置也能练：播放、循环和导入字幕都不需要 AI。随时可以在设置（{key}）里补上。", { key: shortcut("⌘,") })}</p>
@@ -207,6 +215,18 @@ function Start({ onBack }: { onBack: () => void }) {
       </div>
     </section>
   );
+}
+
+/** 插件 on 准备好了: the plugins the guide is installing (null when none was picked). */
+function pluginStatus(starter: Record<string, StarterInstall>, installed: PluginInfo[]) {
+  const ids = Object.keys(starter);
+  if (!ids.length) return null;
+  const name = (id: string) => starterName(id, installed.find((p) => p.id === id)?.name ?? id);
+  const left = ids.filter((id) => ["waiting", "installing"].includes(starter[id].state)).length;
+  const failed = ids.filter((id) => starter[id].state === "failed");
+  if (left) return { state: "pending" as const, text: t("正在后台安装（还剩 {n} 个）", { n: left }) };
+  if (failed.length) return { state: "off" as const, text: t("有 {n} 个没装上，可以在设置 → 插件里再装", { n: failed.length }) };
+  return { state: "ok" as const, text: t("已安装：{names}", { names: ids.map(name).join(t("、")) }) };
 }
 
 function Status({ state, label, text }: { state: "ok" | "pending" | "off"; label: string; text: Record<"ok" | "pending" | "off", string> }) {
