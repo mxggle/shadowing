@@ -11,7 +11,7 @@ export function Listed({ plugins, error, onRetry, onChange }: {
   plugins: CatalogPlugin[] | null;
   error: string | null;
   onRetry: () => void;
-  onChange: (list: PluginInfo[]) => void;
+  onChange: (list: PluginInfo[], id: string) => void;
 }) {
   if (error) {
     return (
@@ -35,7 +35,7 @@ export function Listed({ plugins, error, onRetry, onChange }: {
 }
 
 /** A plugin from the list: what it is; 安装 first shows what it will do, then installs. */
-function ListedRow({ plugin, onChange }: { plugin: CatalogPlugin; onChange: (list: PluginInfo[]) => void }) {
+function ListedRow({ plugin, onChange }: { plugin: CatalogPlugin; onChange: (list: PluginInfo[], id: string) => void }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +43,7 @@ function ListedRow({ plugin, onChange }: { plugin: CatalogPlugin; onChange: (lis
   const install = async () => {
     setBusy(true);
     try {
-      onChange(await api.plugins.installListed(plugin.id));
+      onChange(await api.plugins.installListed(plugin.id), plugin.id);
     } catch (e) {
       setError(String(e));
       setBusy(false);

@@ -1,11 +1,12 @@
-import { Captions, Check, Play, Repeat, Sparkles, type LucideIcon } from "lucide-react";
+import { Captions, Check, ChevronRight, Play, Repeat, Sparkles, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { featureReady } from "../../lib/aiReady";
 import { t, tk } from "../../lib/i18n";
 import { isWindows, shortcut } from "../../lib/platform";
 import type { PluginInfo } from "../../lib/api";
 import type { StarterInstall } from "../../importSlice";
-import { starterName } from "../../lib/starterPlugins";
+import { usePluginGuide } from "./PluginGuide";
+import { blurb, starterName } from "../../lib/starterPlugins";
 import { useApp } from "../../store";
 import { Button, TextLink } from "../ui";
 import { ModelStep } from "./OnboardingSteps";
@@ -191,7 +192,11 @@ function Start({ onBack }: { onBack: () => void }) {
   const transcribe = useApp((s) => (featureReady("transcribe", s.ai, s.local) ? "ok" : s.download?.state === "running" ? "pending" : "off"));
   // Opening the sample can fail (say, a broken install); nothing else on this screen would show it.
   const error = useApp((s) => s.error);
-  const plugins = pluginStatus(useApp((s) => s.starter), useApp((s) => s.plugins));
+  const starter = useApp((s) => s.starter);
+  const installed = useApp((s) => s.plugins);
+  const plugins = pluginStatus(starter, installed);
+  const ready = installed.filter((p) => !p.problem && starter[p.id]?.state === "done");
+  const guide = usePluginGuide();
   const { startPractice, chooseFolder } = useApp.getState();
 
   return (
@@ -204,6 +209,25 @@ function Start({ onBack }: { onBack: () => void }) {
       {transcribe === "off" && (
         <p className="mt-3 text-[12px] text-faint">{t("没设置也能练：播放、循环和导入字幕都不需要 AI。随时可以在设置（{key}）里补上。", { key: shortcut("⌘,") })}</p>
       )}
+      {ready.length > 0 && (
+        <ul className="mt-5 w-full divide-y divide-line rounded-xl border border-line">
+          {ready.map((p) => {
+            const { name, text } = blurb(p);
+            return (
+              <li key={p.id}>
+                <button onClick={() => guide.show(p.id)} className="flex w-full items-center gap-4 rounded-xl px-4 py-3 text-left hover:bg-hover">
+                  <span className="flex-1">
+                    <span className="font-medium">{name}</span>
+                    <span className="mt-0.5 block text-[12px] text-muted">{text}</span>
+                  </span>
+                  <span className="flex items-center gap-1 text-[12px] text-muted">{t("使用方法")}<ChevronRight size={13} /></span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {guide.dialog}
       <BigButton onClick={() => void startPractice()}>
         <Play size={15} fill="currentColor" strokeWidth={0} /> {t("用示例练一下")}
       </BigButton>

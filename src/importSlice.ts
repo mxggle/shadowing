@@ -21,6 +21,8 @@ export interface LinkImport {
   suggestion: CatalogPlugin | null;
   /** Installing `suggestion`. */
   installing: boolean;
+  /** Only while continuing the link that triggered a new install. */
+  justInstalled?: string;
 }
 
 export interface ImportState {
@@ -35,7 +37,7 @@ export interface ImportState {
   setPlugins(plugins: PluginInfo[]): void;
   /** Opens the sheet; with a link (or one on the clipboard) it is read at once. */
   openImport(url?: string): Promise<void>;
-  resolveImport(url: string): Promise<void>;
+  resolveImport(url: string, justInstalled?: string): Promise<void>;
   /** Switches the sheet to another of the things the link names (an episode), keeping the list shown. */
   pickChoice(url: string): Promise<void>;
   /** Installs the plugins picked in the first-run guide, one after another, in the background. */
@@ -139,10 +141,10 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
       if (link && get().linkImport) await get().resolveImport(link);
     },
 
-    async resolveImport(url) {
+    async resolveImport(url, justInstalled) {
       url = url.trim();
       if (!url) return;
-      set({ linkImport: { ...blank(url), resolving: true } });
+      set({ linkImport: { ...blank(url), resolving: true, justInstalled } });
       try {
         const resolved = await api.imports.resolve(url);
         // Closed or changed to another link meanwhile: this answer is stale.
@@ -181,7 +183,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
         if (get().linkImport?.url === link.url) patch({ installing: false, error: String(e) });
         return;
       }
-      if (get().linkImport?.url === link.url) await get().resolveImport(link.pasted);
+      if (get().linkImport?.url === link.url) await get().resolveImport(link.pasted, link.suggestion.update ? undefined : link.suggestion.id);
     },
 
     startImport(subtitles, folder, video) {

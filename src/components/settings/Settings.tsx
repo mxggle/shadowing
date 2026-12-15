@@ -57,7 +57,7 @@ export function SettingsDialog() {
     // Capture phase: Esc closes the sheet instead of also clearing the loop.
     const onKey = (e: KeyboardEvent) => {
       // Esc while a key is being picked (快捷键) cancels that instead.
-      if (e.key !== "Escape" || document.querySelector("[data-key-capture]")) return;
+      if (e.key !== "Escape" || document.querySelector("[data-key-capture], dialog[open]")) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       setOpen(false);

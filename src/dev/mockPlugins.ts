@@ -166,7 +166,7 @@ export async function mockPlugins(cmd: string, a: Record<string, never>, folder:
       await wait(400);
       return catalog();
     case "plugins_suggest":
-      return isPodcast(a.url) ? (catalog().find((p) => !p.installed) ?? null) : null;
+      return catalog().find((p) => !p.installed && p.id === (isPodcast(a.url) ? "podcast" : /youtu/.test(a.url) ? "youtube" : "")) ?? null;
     case "plugins_install_listed":
       await wait(1200);
       if (!plugins.some((p) => p.id === a.id))
@@ -199,7 +199,7 @@ export async function mockPlugins(cmd: string, a: Record<string, never>, folder:
         await wait(700);
         return podcast(url);
       }
-      if (!plugins.length) throw "还没有能导入 YouTube 链接的插件。在 设置 → 插件 里安装 YouTube 导入插件。";
+      if (!plugins.some((p) => p.id === "youtube")) throw "还没有能导入 YouTube 链接的插件。在 设置 → 插件 里安装 YouTube 导入插件。";
       if (!/youtu/.test(url)) throw "没有能导入这个链接的插件";
       status({ state: "resolving", message: "读取视频信息", done: 0, total: 0 });
       await wait(900);
