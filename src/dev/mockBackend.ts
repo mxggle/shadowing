@@ -555,6 +555,7 @@ export function installMockBackend() {
           return "0.3.0";
         // A newer version is always out; installing downloads for a few seconds, then can't relaunch a browser tab.
         case "update_check":
+          if (new URLSearchParams(location.search).has("plugins")) return null;
           return { version: "0.4.0", current: "0.3.0", notes: "### 新增\n- 应用内更新：打开时检查，菜单和设置里也能手动检查。\n- 学习记录：今天、最近 7 天练了多久。\n\n### 修复\n- 第三条\n- 第四条\n- 第五条" };
         case "feedback_diagnostics":
           return [

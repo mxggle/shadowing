@@ -2,6 +2,38 @@ import { plural, type Entry } from "../../lib/i18n";
 
 /** The guide: first-launch onboarding, the welcome screen, the sample practice, the AI setup wizard and one-off tips. */
 export const guide: Record<string, Entry> = {
+  // Plugin guides
+  "点侧栏的「＋」，选择「从链接导入」。": "Click + in the sidebar and choose Import from link.",
+  "粘贴 Apple Podcasts 单集、节目或 RSS 链接，点「读取」。": "Paste an Apple Podcasts episode, show or RSS link and click Load.",
+  "粘贴 YouTube 视频链接，点「读取」。": "Paste a YouTube video link and click Load.",
+  "选好单集、字幕和存放位置，点「下载」。": "Choose an episode, subtitles and destination, then click Download.",
+  "选择字幕、声音或画面，确认存放位置后点「下载」。": "Choose subtitles, audio or video, and a destination. Click Download.",
+  "暂停演示": "Pause demo",
+  "播放演示": "Play demo",
+  "也可以复制链接后，直接在 Shadowing 按 {key}。": "You can also copy a link and press {key} in Shadowing.",
+  "跟读素材": "Practice",
+  "第 3 集 · 在咖啡店": "Ep. 3 · At the café",
+  "使用方法": "How to use",
+  "在侧栏点「＋」→「从链接导入」，粘贴链接后点「读取」。支持：{sites}。": "Click + → Import from link in the sidebar. Paste a link from {sites} and click Load.",
+  "导入选项与设置": "Import options and settings",
+  "粘贴节目链接后，在「单集」里选择要练的一集。一次只下载这一集。": "For a show link, pick the episode to practise under Episode. Only that episode downloads.",
+  "有画面可选时，可以只要声音，或选「声音 + 画面」再选清晰度。下次会沿用你的选择。": "When video is available, choose audio only or include video and pick a quality. Shadowing remembers your choice.",
+  "在「字幕」里选语言或不要字幕。「存到」可以改子文件夹名，留空就存到当前文件夹。": "Choose a subtitle language or no subtitles. Under Save to, enter a subfolder name or leave it blank to use the current folder.",
+  "常见问题": "Common questions",
+  "读不到节目时，试试节目的 RSS 地址或单集音频直链。": "If a show won't load, try its RSS feed or a direct link to the episode audio.",
+  "首次读取会从 GitHub 下载 yt-dlp，必要时还会下载 QuickJS。若下载失败，请检查网络连接后重试。": "The first link downloads yt-dlp from GitHub, plus QuickJS if needed. If this fails, check your connection and try again.",
+  "打开带字幕的音频就能看到标注。点播放条上的倍速，在「播放设置」里也能显示或隐藏所有插件的标注。": "Open a track with subtitles to see marks. Click the speed in the player to show or hide all plugin marks in Playback settings.",
+  "导入播客": "Import podcast",
+  "立即导入": "Import now",
+  "注音用": "Readings",
+  "平假名": "Hiragana",
+  "片假名": "Katakana",
+  "罗马音": "Romaji",
+  "首次读取会下载必要的工具，可能需要一点时间。": "The first link may take a moment while the tools download.",
+  "在「单集」里选择一集，再确认字幕和存放位置。": "Pick an episode, then check the subtitles and destination.",
+  "插件已安装。确认字幕和存放位置后，点「下载」。": "Plugin installed. Check the subtitles and destination, then click Download.",
+  "请选择一个文件夹来保存下载的内容。": "Choose a folder for your download.",
+
   // Welcome and onboarding (Welcome.tsx, Onboarding.tsx)
   "反复听、放慢，": "Listen again, slow down,",
   "一句一句跟读。": "shadow sentence by sentence.",

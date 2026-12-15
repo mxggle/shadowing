@@ -40,7 +40,7 @@ export function starterName(id: string, fallback: string): string {
   return BLURBS[id] ? t(BLURBS[id][0]) : fallback;
 }
 
-export function blurb(p: CatalogPlugin): { name: string; text: string } {
+export function blurb(p: Pick<CatalogPlugin, "id" | "name" | "description">): { name: string; text: string } {
   const own = BLURBS[p.id];
   return own ? { name: t(own[0]), text: t(own[1]) } : { name: p.name, text: p.description };
 }

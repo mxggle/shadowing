@@ -104,7 +104,7 @@ function actions(s: State, e: KeyboardEvent): Record<Action, [() => void, FlashI
 export function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return;
+      if (isTypingTarget(e.target) || (e.target instanceof Element && e.target.closest("dialog[open]"))) return;
       const s = useApp.getState();
       if (s.settingsOpen || s.wizardOpen || s.statsOpen || s.newsOpen || s.feedbackOpen || s.linkImport || s.ankiWaiting) return;
       // Ctrl, Alt or ⌘ held: a combination. The app's own ⌘ shortcuts come first, then the learner's keys.

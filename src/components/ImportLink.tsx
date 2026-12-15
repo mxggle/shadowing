@@ -105,6 +105,8 @@ export function ImportDialog() {
   }, [link, close]);
 
   if (!link) return null;
+  const preparingTools = link.resolving && !link.resolved &&
+    (link.justInstalled === "youtube" || /yt-dlp|QuickJS/.test(link.progress?.message ?? ""));
   return (
     <div
       className="fixed inset-0 z-30 flex animate-fade justify-center bg-black/25 px-6 pt-[7vh] pb-6 dark:bg-black/50"
@@ -126,6 +128,15 @@ export function ImportDialog() {
         </header>
         <div className="scrollbar-none overflow-y-auto px-6 pt-5 pb-6">
           <UrlField key={link.pasted} url={link.pasted} busy={link.resolving || link.installing} />
+          {(preparingTools || (link.justInstalled && link.resolved)) && !link.error && (
+            <p className="mt-3 text-[12px] leading-relaxed text-muted" role="status">
+              {preparingTools
+                ? t("首次读取会下载必要的工具，可能需要一点时间。")
+                : link.resolved?.choices?.length
+                  ? t("在「单集」里选择一集，再确认字幕和存放位置。")
+                  : t("插件已安装。确认字幕和存放位置后，点「下载」。")}
+            </p>
+          )}
           {link.resolving && !link.resolved && (
             <div className="mt-4 flex flex-col gap-1.5">
               <Bar done={link.progress?.done ?? 0} total={link.progress?.total ?? 0} />
@@ -347,6 +358,7 @@ function Confirm({ resolved }: { resolved: Resolved }) {
             : t("下载原始的音频，不转码。字幕断句不好时，可以移除后改用转写。只下载你有权使用的内容。")}
       </p>
       <div className="mt-4 flex justify-end gap-2">
+        {!folder && <p className="mr-auto self-center text-[12px] text-muted">{t("请选择一个文件夹来保存下载的内容。")}</p>}
         <Button onClick={() => useApp.getState().closeImport()}>{t("取消")}</Button>
         {folder ? (
           <Button primary disabled={reading} onClick={() => start(subtitles || null, sub, video || null)}>
