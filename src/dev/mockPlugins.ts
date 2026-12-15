@@ -1,9 +1,10 @@
 // Plugins and 从链接导入 in the browser mock: the YouTube plugin is installed,
 // a link resolves after a moment, and a download adds a track to the folder.
 import { emit } from "@tauri-apps/api/event";
+import { fresh } from "./mockSamples";
 import type { Annotation, CatalogPlugin, FolderListing, ImportStatus, PluginInfo, Resolved } from "../lib/api";
 
-let plugins: PluginInfo[] = [
+const INSTALLED: PluginInfo[] = [
   {
     id: "youtube",
     name: "YouTube 导入",
@@ -43,6 +44,8 @@ let plugins: PluginInfo[] = [
     problem: null,
   },
 ];
+// `?fresh`: a first launch, nothing installed yet (the guide offers them).
+let plugins: PluginInfo[] = fresh ? [] : INSTALLED;
 
 // The kanji of the mock sentences: reading, romaji.
 const WORDS: Record<string, [string, string]> = {
@@ -105,8 +108,16 @@ const PODCAST: CatalogPlugin = {
   installed: null,
   update: false,
 };
-const catalog = (): CatalogPlugin[] =>
-  [PODCAST].map((p) => ({ ...p, installed: plugins.some((i) => i.id === p.id) ? p.version : null }));
+const listed = (p: PluginInfo): CatalogPlugin => ({
+  ...p,
+  official: true,
+  imports: p.importers,
+  size: p.id === "furigana" ? 11_216_007 : 286_366,
+  installed: null,
+  update: false,
+});
+const LIST = [...INSTALLED.map(listed), PODCAST];
+const catalog = (): CatalogPlugin[] => LIST.map((p) => ({ ...p, installed: plugins.find((i) => i.id === p.id)?.version ?? null }));
 const isPodcast = (url: string) => /podcasts\.apple\.com|rss|feed|\.mp3/.test(url);
 const episodes = [
   { title: "#42 カフェで注文", duration: 1834, date: "2026-12-09" },
@@ -159,7 +170,10 @@ export async function mockPlugins(cmd: string, a: Record<string, never>, folder:
     case "plugins_install_listed":
       await wait(1200);
       if (!plugins.some((p) => p.id === a.id))
-        plugins = [...plugins, { ...PODCAST, importers: ["播客"], annotators: [], settings: [], bytes: 1_400_000, problem: null }];
+        plugins = [
+          ...plugins,
+          INSTALLED.find((p) => p.id === a.id) ?? { ...PODCAST, importers: ["播客"], annotators: [], settings: [], bytes: 1_400_000, problem: null },
+        ];
       return plugins;
     case "plugins_annotate":
       await wait(300);

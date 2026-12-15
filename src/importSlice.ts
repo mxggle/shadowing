@@ -29,6 +29,8 @@ export interface ImportState {
   linkImport: LinkImport | null;
   /** Downloads waiting, running (one) or failed, in the order they were asked for. */
   downloads: Download[];
+  /** Plugins the first-run guide is installing, one at a time, by id (in the order picked). */
+  starter: Record<string, StarterInstall>;
   loadPlugins(): Promise<void>;
   setPlugins(plugins: PluginInfo[]): void;
   /** Opens the sheet; with a link (or one on the clipboard) it is read at once. */
@@ -36,6 +38,8 @@ export interface ImportState {
   resolveImport(url: string): Promise<void>;
   /** Switches the sheet to another of the things the link names (an episode), keeping the list shown. */
   pickChoice(url: string): Promise<void>;
+  /** Installs the plugins picked in the first-run guide, one after another, in the background. */
+  installStarter(ids: string[]): Promise<void>;
   /** Installs the suggested plugin, then reads the link with it. */
   installSuggested(): Promise<void>;
   /**
@@ -53,6 +57,8 @@ export interface ImportState {
   showPlugins(): void;
   watchImports(): void;
 }
+
+export type StarterInstall = { state: "waiting" | "installing" | "done" } | { state: "failed"; message: string };
 
 type Get = () => AppState;
 type Set = (patch: Partial<AppState>) => void;
@@ -95,6 +101,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     plugins: [],
     linkImport: null,
     downloads: [],
+    starter: {},
 
     async loadPlugins() {
       try {
@@ -106,6 +113,24 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
 
     setPlugins(plugins) {
       set({ plugins });
+    },
+
+    async installStarter(ids) {
+      const mark = (id: string, state: StarterInstall) => set({ starter: { ...get().starter, [id]: state } });
+      const waiting = () => Object.keys(get().starter).find((id) => get().starter[id].state === "waiting");
+      const busy = Object.values(get().starter).some((s) => s.state === "installing");
+      // Picked again (going back a step): only what isn't installed or on its way; a failed one is tried again.
+      for (const id of ids) if (!["done", "installing"].includes(get().starter[id]?.state ?? "")) mark(id, { state: "waiting" });
+      if (busy) return; // the loop running now picks them up
+      for (let next = waiting(); next; next = waiting()) {
+        mark(next, { state: "installing" });
+        try {
+          set({ plugins: await api.plugins.installListed(next) });
+          mark(next, { state: "done" });
+        } catch (e) {
+          mark(next, { state: "failed", message: String(e) });
+        }
+      }
     },
 
     async openImport(url) {
