@@ -28,6 +28,8 @@ pub struct Settings {
     pub record_mode: crate::record::Mode,
     /// Play a take back against the original as soon as it's recorded.
     pub record_replay: bool,
+    /// A take played back to its end goes on to the next recorded sentence (off: it stops there).
+    pub take_chain: bool,
     /// A whole paragraph: read it on your own, or along with the original.
     pub paragraph_mode: crate::record::Mode,
     /// 整段录音 picked 逐句跟读 instead (sentence by sentence). A field of its own,
@@ -118,6 +120,7 @@ impl Default for Settings {
             daily_goals: Vec::new(),
             record_mode: crate::record::Mode::Listen,
             record_replay: true,
+            take_chain: true,
             paragraph_mode: crate::record::Mode::Read,
             paragraph_drill: false,
             drill_rounds: 3,

@@ -88,6 +88,8 @@ export interface RecordState extends TakePlayback {
   /** 配音 (on a video) instead of the other two ways. */
   setRecordDub(on: boolean): void;
   setRecordReplay(on: boolean): void;
+  /** 连着听: a take played back to its end goes on to the next recorded sentence. */
+  setTakeChain(on: boolean): void;
   /** The track paused (a range played to its end, or anything else). */
   playbackStopped(): void;
 }
@@ -372,6 +374,10 @@ export function createRecordSlice(set: Set, get: Get, engine: AudioEngine, persi
 
     setRecordReplay(recordReplay) {
       persistSettings({ recordReplay });
+    },
+
+    setTakeChain(takeChain) {
+      persistSettings({ takeChain });
     },
 
   };

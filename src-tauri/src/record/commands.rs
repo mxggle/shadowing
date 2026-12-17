@@ -177,9 +177,18 @@ pub fn record_play(
     audio: String,
     id: String,
     what: What,
+    start: Option<playback::Start>,
 ) -> Result<Playing, String> {
     allowed(&state, &audio)?;
-    playback::play(app.clone(), &player, &state.data_dir(), &audio, &id, what)
+    playback::play(
+        app.clone(),
+        &player,
+        &state.data_dir(),
+        &audio,
+        &id,
+        what,
+        start,
+    )
 }
 
 #[tauri::command]

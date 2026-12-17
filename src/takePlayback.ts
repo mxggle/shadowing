@@ -5,7 +5,7 @@
 import { listen } from "@tauri-apps/api/event";
 import type { AudioEngine } from "./audio/engine";
 import { isLoopActive } from "./audio/logic";
-import { api, type ClipPart, type TakePart } from "./lib/api";
+import { api, type ClipPart, type TakePart, type TakeStart } from "./lib/api";
 import { t } from "./lib/i18n";
 import { comparePart, nextTake, sentenceOf } from "./lib/takes";
 import type { Get, Set } from "./recordSlice";
@@ -27,8 +27,11 @@ export interface PlayingTake {
 
 export interface TakePlayback {
   playingTake: PlayingTake | null;
-  /** Plays a take, then (`chain`, the default) each recorded sentence after it the same way. */
-  playTake(id: string, what: TakePart, chain?: boolean): Promise<void>;
+  /**
+   * Plays a take (from `start`, a place clicked on its waveform), then (`chain`, the
+   * default, while the 连着听 setting is on) each recorded sentence after it the same way.
+   */
+  playTake(id: string, what: TakePart, chain?: boolean, start?: TakeStart): Promise<void>;
   stopTake(): void;
   /** Pauses the take playing back where it is, or goes on with it. */
   pausePlayingTake(paused: boolean): void;
@@ -42,7 +45,8 @@ export function createTakePlayback(set: Set, get: Get, engine: AudioEngine): Tak
     if (!p || p.clip !== payload.clip) return;
     set({ playingTake: payload.playing ? { ...p, secs: payload.secs, secsAt: performance.now() } : null });
     // Only a take that played to its end goes on; playing the track stops it short.
-    if (payload.ended && p.chain) playOn(p);
+    // 连着听 off: every take stops at its end, the same as a fresh recording's replay.
+    if (payload.ended && p.chain && get().settings.takeChain) playOn(p);
   });
 
   /** Bumped by every play and stop; `stoppedAt` is the bump of the last stop. A play
@@ -74,7 +78,7 @@ export function createTakePlayback(set: Set, get: Get, engine: AudioEngine): Tak
   return {
     playingTake: null,
 
-    async playTake(id, what, chain = true) {
+    async playTake(id, what, chain = true, start) {
       const path = get().current?.path;
       // Not while recording: the clip would pause the original being shadowed.
       if (!path || get().rec || get().live) return;
@@ -83,7 +87,7 @@ export function createTakePlayback(set: Set, get: Get, engine: AudioEngine): Tak
       // without a gap, and the end of the clip it replaces isn't one to go on from.
       set({ playingTake: { id, what, chain, clip: -1, parts: [], duration: 0, secs: 0, secsAt: performance.now(), paused: false }, shownTake: id, recError: null });
       try {
-        const p = await api.record.play(path, id, what);
+        const p = await api.record.play(path, id, what, start);
         if (mine !== playing) {
           if (stoppedAt === playing) void (resume ? engine.play() : api.record.stop());
           return;

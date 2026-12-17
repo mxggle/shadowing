@@ -51,6 +51,7 @@ function PeekTake({ take }: { take: Take }) {
   const key = useKeys();
   const head = useApp(useShallow((s) => headOf(s, take)));
   const playing = useApp((s) => s.playingTake?.id === take.id);
+  const chain = useApp((s) => s.settings.takeChain);
   const { playTake, stopTake } = useApp.getState();
   const both = comparePart(take);
   const note = inTurns(take) ? paceNote(take) : lagNote(take.lagMs, take.bluetooth);
@@ -61,8 +62,19 @@ function PeekTake({ take }: { take: Take }) {
         compact
         take={take}
         head={head}
-        titles={playing ? t("停 (空格)") : inTurns(take) ? t("从这句听下去：每句先原句，再你的 ({key})", { key: key("replay") }) : t("从这句听下去：原句和你的一起放 ({key})", { key: key("replay") })}
+        titles={
+          playing
+            ? t("从这里听（空格停）")
+            : !chain
+              ? inTurns(take)
+                ? t("听这一句：先原句，再你的 ({key})", { key: key("replay") })
+                : t("听这一句：原句和你的一起放 ({key})", { key: key("replay") })
+              : inTurns(take)
+                ? t("从这句听下去：每句先原句，再你的 ({key})", { key: key("replay") })
+                : t("从这句听下去：原句和你的一起放 ({key})", { key: key("replay") })
+        }
         onPlay={() => (playing ? stopTake() : void playTake(take.id, both))}
+        onSeek={(lane, at) => void playTake(take.id, both, true, { lane, at })}
       />
       {note && <p title={lagged ? t(LAG_GUIDE) : undefined} className="mt-0.5 pl-[2.75rem] text-[12px] leading-4 text-faint">{note}</p>}
     </div>

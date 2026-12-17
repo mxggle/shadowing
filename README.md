@@ -17,7 +17,7 @@ The interface is in English or Simplified Chinese: it follows your Mac's languag
 - **Two ways to shadow**: *listen, then speak* (the sentence plays, then it's your turn), or *speak along* (talk over
   the original as it plays). Recording stops by itself when you finish.
 - **See where you differ**: your waveform sits under the original's, lined up, with how much faster or slower you were,
-  or how many seconds you lagged behind. Play the two together to hear whether you're in sync.
+  or how many seconds you lagged behind. Play the two together to hear whether you're in sync, or click a waveform to play from there.
 - **Keep going**: *continuous* recording starts the next take as soon as one ends; press Space to keep the take you like.
 - **Read a whole section** (`⇧M`): read a full dialog or the whole text in one go, on your own or along with the
   original. It's split back into sentences afterwards, each one comparable with the original. Or drill sentence by
