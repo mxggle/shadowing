@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Ear, LoaderCircle, Mic, Pause, Play, Repeat2, Square, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Ear, ListEnd, LoaderCircle, Mic, Pause, Play, Repeat2, Square, Trash2, X } from "lucide-react";
 import { useMemo } from "react";
 import { isLoopActive } from "../audio/logic";
 import type { RecordMode, Take, TakePart } from "../lib/api";
@@ -233,6 +233,7 @@ function Problem({ message, at, looping }: { message: string; at: RecordAt; loop
 function Result({ take, at, looping }: { take: Take; at: RecordAt; looping: boolean }) {
   const key = useKeys();
   const playing = useApp((s) => (s.playingTake?.id === take.id ? s.playingTake : null));
+  const chain = useApp((s) => s.settings.takeChain);
   const { playTake, stopTake, pausePlayingTake, deleteTake } = useApp.getState();
   const turns = inTurns(take);
   const both: TakePart = comparePart(take);
@@ -242,11 +243,25 @@ function Result({ take, at, looping }: { take: Take; at: RecordAt; looping: bool
   return (
     <div className="flex flex-col gap-2.5">
       <div>
-        <TakeWaves take={take} head={playing ? playheadAt(playing.parts, playing.secs) : NOWHERE} onPlay={(lane) => toggle(lane)} playing={playing?.what} />
+        <TakeWaves
+          take={take}
+          head={playing ? playheadAt(playing.parts, playing.secs) : NOWHERE}
+          onPlay={(lane) => toggle(lane)}
+          onSeek={(lane, at) => void playTake(take.id, lane, true, { lane, at })}
+          playing={playing?.what}
+        />
         {note && <p title={lagged ? t(LAG_GUIDE) : undefined} className="mt-0.5 pl-[3.75rem] text-[12px] text-faint">{note}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
-        <PlayButton active={playing?.what === both} paused={playing?.paused} onClick={() => toggle(both)} title={turns ? t("从这句听下去：每句先放原句，再放你的 ({key})", { key: key("replay") }) : t("从这句听下去：原句和你的一起放，听合不合拍 ({key})", { key: key("replay") })}>
+        <PlayButton active={playing?.what === both} paused={playing?.paused} onClick={() => toggle(both)} title={
+            !chain
+              ? turns
+                ? t("听这一句：先放原句，再放你的 ({key})", { key: key("replay") })
+                : t("听这一句：原句和你的一起放，听合不合拍 ({key})", { key: key("replay") })
+              : turns
+                ? t("从这句听下去：每句先放原句，再放你的 ({key})", { key: key("replay") })
+                : t("从这句听下去：原句和你的一起放，听合不合拍 ({key})", { key: key("replay") })
+          }>
           {turns ? t("对比") : t("一起听")}
         </PlayButton>
         {take.dub && (
@@ -254,6 +269,7 @@ function Result({ take, at, looping }: { take: Take; at: RecordAt; looping: bool
             {t("看配音")}
           </PlayButton>
         )}
+        <ChainToggle />
         {playing?.paused && <span className="text-[12px] text-faint">{t("已暂停")}</span>}
         <span className="ml-auto flex items-center gap-1">
           <IconButton title={t("删除这次录音")} onClick={() => void deleteTake(take.id)}>
@@ -267,6 +283,24 @@ function Result({ take, at, looping }: { take: Take; at: RecordAt; looping: bool
 }
 
 const NOWHERE = { original: null, mine: null };
+
+/** 连着听: whether a take played to its end goes on to the next recorded sentence (a setting, kept). */
+function ChainToggle() {
+  const on = useApp((s) => s.settings.takeChain);
+  return (
+    <button
+      aria-pressed={on}
+      title={on ? t("连着听：这句放完，接着放下一句录过的（点一下改成放完就停）") : t("放完就停（点一下改成连着听：接着放下一句录过的）")}
+      onClick={() => useApp.getState().setTakeChain(!on)}
+      className={`flex h-7 items-center gap-1 rounded-[7px] px-2 text-[12px] transition-[background-color,color,scale] duration-150 active:scale-95 ${
+        on ? "bg-press text-fg" : "text-muted hover:bg-hover hover:text-fg"
+      }`}
+    >
+      <ListEnd size={13} strokeWidth={1.9} />
+      {t("连着听")}
+    </button>
+  );
+}
 
 /** Pressed while it plays (■ stops it); paused, ▶ goes on. */
 function PlayButton({ active, paused = false, onClick, title, children }: { active: boolean; paused?: boolean; onClick: () => void; title: string; children: string }) {

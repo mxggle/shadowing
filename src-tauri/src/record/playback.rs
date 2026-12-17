@@ -31,7 +31,7 @@ pub enum What {
     Together,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Lane {
     Original,
@@ -80,6 +80,36 @@ pub fn parts(take: &Take, what: What) -> Vec<Part> {
         ],
         What::Together => vec![part(Lane::Both, (o.0.min(m.0), o.1.max(m.1)), 0.0)],
     }
+}
+
+/// Where on a waveform playback starts: `at` seconds into the take's file, on `lane`.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Start {
+    pub lane: Lane,
+    pub at: f64,
+}
+
+/// `parts` from `start` on: the first part heard on that lane from there (or from
+/// its beginning, clicked before it) starts the clip; the parts before it are
+/// dropped. A place after every part on the lane leaves them as they are.
+pub fn from_start(parts: Vec<Part>, start: Start) -> Vec<Part> {
+    let on = |p: &Part| p.lane == start.lane || p.lane == Lane::Both || start.lane == Lane::Both;
+    let Some(i) = parts.iter().position(|p| on(p) && start.at < p.to) else {
+        return parts;
+    };
+    let from = start.at.max(parts[i].from);
+    let skip = parts[i].clip_at + (from - parts[i].from);
+    parts
+        .into_iter()
+        .skip(i)
+        .enumerate()
+        .map(|(k, p)| Part {
+            from: if k == 0 { from } else { p.from },
+            clip_at: if k == 0 { 0.0 } else { p.clip_at - skip },
+            ..p
+        })
+        .collect()
 }
 
 /// Mono samples at `RATE` for `parts`, from the take's left / right channels.
@@ -152,13 +182,17 @@ pub fn play(
     audio: &str,
     id: &str,
     what: What,
+    start: Option<Start>,
 ) -> Result<Playing, String> {
     let take = saved::list(root, audio)
         .into_iter()
         .find(|t| t.id == id)
         .ok_or(saved::take_gone())?;
     let (left, right) = sound(root, audio, &take)?;
-    let parts = parts(&take, what);
+    let parts = match start {
+        Some(start) => from_start(parts(&take, what), start),
+        None => parts(&take, what),
+    };
     let samples = render(&left, &right, &parts);
     let duration = samples.len() as f64 / RATE as f64;
     let rate = player.device_rate();
@@ -270,6 +304,43 @@ mod tests {
             ..take()
         };
         assert_eq!(parts(&shadow, What::Together)[0].lane, Lane::Both);
+    }
+
+    #[test]
+    fn playing_from_a_place_on_a_lane_starts_the_clip_there() {
+        let t = take();
+        let lane = |lane, at| Start { lane, at };
+        // Compare: clicked on you, the original is skipped and you start there.
+        let p = from_start(parts(&t, What::Compare), lane(Lane::Mine, t.mine.0 + 0.5));
+        assert_eq!(p.len(), 1);
+        assert_eq!(p[0].lane, Lane::Mine);
+        assert_eq!((p[0].from, p[0].clip_at), (t.mine.0 + 0.5, 0.0));
+        // Clicked on the original: it starts there, you follow after the same gap.
+        let p = from_start(
+            parts(&t, What::Compare),
+            lane(Lane::Original, t.original.0 + 0.25),
+        );
+        assert_eq!(p.len(), 2);
+        assert_eq!(p[0].from, t.original.0 + 0.25);
+        let whole = parts(&t, What::Compare);
+        assert!((p[1].clip_at - (whole[1].clip_at - 0.25)).abs() < 1e-9);
+        // Before a lane's sound: from its beginning; after it: the whole clip.
+        let p = from_start(parts(&t, What::Mine), lane(Lane::Mine, 0.0));
+        assert_eq!(p, parts(&t, What::Mine));
+        let p = from_start(parts(&t, What::Mine), lane(Lane::Mine, t.mine.1 + 1.0));
+        assert_eq!(p, parts(&t, What::Mine));
+        // Together (said along): either lane starts both there.
+        let t = Take {
+            mode: Mode::Shadow,
+            ..take()
+        };
+        let p = from_start(
+            parts(&t, What::Together),
+            lane(Lane::Original, t.original.0 + 0.3),
+        );
+        assert_eq!(p.len(), 1);
+        assert_eq!(p[0].lane, Lane::Both);
+        assert_eq!(p[0].from, t.original.0 + 0.3);
     }
 
     #[test]

@@ -70,6 +70,8 @@ export interface Settings {
   recordMode: RecordMode;
   /** Play the take back (against the original) as soon as it's recorded. */
   recordReplay: boolean;
+  /** A take played back to its end goes on to the next recorded sentence. */
+  takeChain: boolean;
   /** A whole paragraph: read it on your own, or along with the original… */
   paragraphMode: ParagraphMode;
   /** …or 逐句跟读 instead (see readingHow; a field of its own so older versions can still read the settings). */
@@ -215,6 +217,11 @@ export interface ReadingPlaying {
 
 /** What to play of a take: each voice alone, one after the other, or both at once. */
 export type TakePart = "original" | "mine" | "compare" | "together";
+/** Where on a take's waveform to start: `at` seconds into its file, on that lane. */
+export interface TakeStart {
+  lane: "original" | "mine";
+  at: number;
+}
 
 /** `clipAt` seconds into a playing clip, the take from `from` to `to` is heard on `lane`. */
 export interface ClipPart {
@@ -753,7 +760,7 @@ export const api = {
     takes: (audio: string) => invoke<Take[]>("record_takes", { audio }),
     remove: (audio: string, id: string) => invoke<void>("record_delete", { audio, id }),
     /** Plays over the paused track; position arrives as `recorder:clip`. */
-    play: (audio: string, id: string, what: TakePart) => invoke<Playing>("record_play", { audio, id, what }),
+    play: (audio: string, id: string, what: TakePart, start?: TakeStart) => invoke<Playing>("record_play", { audio, id, what, start: start ?? null }),
     stop: () => invoke<void>("record_stop"),
     /** Pauses a take or reading playing back where it is, or lets it go on. */
     pauseClip: (paused: boolean) => invoke<void>("record_pause_clip", { paused }),
