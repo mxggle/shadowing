@@ -85,7 +85,7 @@ export function TranslationButton() {
         ) : (
           <Languages size={14} strokeWidth={2} aria-hidden className={on ? "" : "opacity-80"} />
         )}
-        {mode === "blur" ? t("模糊译文") : t("译文")}
+        <span className="hidden @[460px]:inline">{mode === "blur" ? t("模糊译文") : t("译文")}</span>
         {trouble && <span aria-hidden className="absolute top-1 left-[22px] size-1.5 rounded-full bg-warn" />}
       </button>
       <button

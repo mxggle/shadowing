@@ -193,7 +193,9 @@ export const settings: Record<string, Entry> = {
   关闭: "Close",
 
   // AI proofreading. {count} is drawn by the component; the entry gets the same number as n.
-  "AI 校对：找出可能听错的字": "AI proofreading: find words that may be misheard",
+  "AI 校对": "AI proofreading",
+  "关闭 AI 校对": "Close AI proofreading",
+  找出可能听错的字: "Find words that may be misheard",
   "AI 校对用「句子解释」的服务，还没有设置好。": "AI proofreading uses the Explanations service, which isn't set up yet.",
   去设置: "Open Settings",
   "把这 {count} 句文字交给本机的 {label}，找出可能听错的字。只给建议，改不改由你决定。": ({ n }) =>

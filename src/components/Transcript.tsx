@@ -1,11 +1,10 @@
-import { FileUp, Play, Replace, Trash2 } from "lucide-react";
+import { Play } from "lucide-react";
 import { Fragment, memo, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Sentence, Suggestion } from "../lib/api";
 import { explainKey, type Explain } from "../explainSlice";
 import { sentenceFor } from "../lib/book";
 import { hideModeOf, textShown } from "../lib/hide";
 import { t } from "../lib/i18n";
-import { shortcut } from "../lib/platform";
 import { sectionIndexOf, sectionsOf } from "../lib/sections";
 import { sentenceIndexAt, speakerCount, speakerName, startsTurn } from "../lib/sentences";
 import { partAt } from "../lib/readings";
@@ -13,12 +12,13 @@ import { sentenceOf, takeCounts } from "../lib/takes";
 import { formatTime } from "../lib/time";
 import { useApp } from "../store";
 import { ExplainNote } from "./Explain";
-import { ProofreadBar, ProofreadButton, SuggestionNote } from "./Proofread";
+import { ProofreadBar, SuggestionNote } from "./Proofread";
 import { DrillBar } from "./Drill";
 import { FlowLine } from "./guide/Flow";
 import { LiveReadingBar, ReadingButton, ReadingProblem } from "./Reading";
 import { ReadingBar } from "./ReadingResult";
 import { RecorderCard } from "./Recorder";
+import { ListMenu } from "./ListMenu";
 import { ReplaceBar } from "./ReplaceBar";
 import { SentenceEditor } from "./SentenceEditor";
 import { SectionHeading, SectionMenu } from "./Sections";
@@ -27,7 +27,6 @@ import { hasRuby, SaidText, SentenceText, UnsureCount, useAnnotation } from "./S
 import { SentenceActions } from "./SentenceActions";
 import { TakePeek } from "./TakePeek";
 import { TranslationButton, TranslationLine } from "./Translation";
-import { IconButton } from "./ui";
 
 /**
  * The script: one row per sentence. A click on its text plays it, and on the one
@@ -148,8 +147,7 @@ export function SentenceList() {
 /** Count, voices and where the text came from; a hairline appears once the list scrolls under it. */
 function Header({ scrolled }: { scrolled: boolean }) {
   const transcript = useApp((s) => s.transcript);
-  const replacing = useApp((s) => !!s.replace);
-  const { importTranscript, removeTranscript, openReplace, closeReplace } = useApp.getState();
+  const headed = useApp((s) => sectionsOf(s.transcript).length > 1);
   const live = useApp((s) => !!s.live);
   const drilling = useApp((s) => !!s.drill);
   if (!transcript) return null;
@@ -162,36 +160,30 @@ function Header({ scrolled }: { scrolled: boolean }) {
   return (
     <div className={`relative z-10 shrink-0 border-b transition-colors duration-200 ${scrolled ? "border-line" : "border-transparent"}`}>
       <div className="@container mx-auto flex h-10 w-full max-w-[760px] items-center gap-2 pr-8 pl-10">
+        {/* Left: where you are. What the subtitles are (count, origin) is at the top of ⋯. */}
         <p className="flex min-w-0 items-center gap-1.5 text-[12px] text-faint" title={t("[ ] 换句，S 循环本句 · {origin}", { origin: transcript.origin })}>
-          <span className="shrink-0">
-            <span className="tabular font-mono text-muted">{transcript.sentences.length}</span> {t("句", { n: transcript.sentences.length })}
-          </span>
-          {voices > 1 && (
+          {headed ? (
+            <SectionMenu />
+          ) : (
             <span className="shrink-0">
-              · <span className="tabular font-mono text-muted">{voices}</span> {t("人", { n: voices })}
+              <span className="tabular font-mono text-muted">{transcript.sentences.length}</span> {t("句", { n: transcript.sentences.length })}
+              {voices > 1 && (
+                <>
+                  {" "}
+                  · <span className="tabular font-mono text-muted">{voices}</span> {t("人", { n: voices })}
+                </>
+              )}
             </span>
           )}
-          <span className="truncate">· {transcript.origin}</span>
-          {transcript.edited && <span className="shrink-0">· {t("已修改")}</span>}
           <UnsureCount />
         </p>
-        <SectionMenu />
+        {/* Right: how the list looks (H, T) | the one practice action | everything else. */}
         <span className="ml-auto flex shrink-0 items-center gap-0.5">
           <HideTextButton />
           <TranslationButton />
-          <IconButton title={t("查找和替换 ({key})", { key: shortcut("⌘F") })} active={replacing} onClick={() => (replacing ? closeReplace() : openReplace())}>
-            <Replace />
-          </IconButton>
+          <span aria-hidden className="mx-1.5 h-4 w-px bg-line-strong" />
           <ReadingButton />
-          <ProofreadButton />
-          <IconButton title={t("导入其他字幕文件")} onClick={() => void importTranscript()}>
-            <FileUp />
-          </IconButton>
-          {transcript.source !== "sidecar" && (
-            <IconButton title={t("移除字幕")} onClick={() => void removeTranscript()}>
-              <Trash2 />
-            </IconButton>
-          )}
+          <ListMenu />
         </span>
       </div>
       <FlowLine />
