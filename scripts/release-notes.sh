@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Release notes for one version: its CHANGELOG.md section, then the install steps. With the Windows installer's
-# SHA-256 the steps cover Windows too; without it they're the Mac-only ones, as before Windows was released.
+# Release notes for one version, in English (the GitHub Release page): its CHANGELOG.en.md section, then the install
+# steps. With the Windows installer's SHA-256 the steps cover Windows too; without it they're the Mac-only ones.
 # Usage: scripts/release-notes.sh <X.Y.Z> [sha256 of the dmg] [sha256 of the Windows setup .exe]
-#        scripts/release-notes.sh --changes <X.Y.Z>   — only the CHANGELOG section (shown by the in-app updater)
+#        scripts/release-notes.sh --changes <X.Y.Z>     — only the CHANGELOG.md section (Chinese; latest.json's notes)
+#        scripts/release-notes.sh --changes-en <X.Y.Z>  — only the CHANGELOG.en.md section (latest.json's notes_en)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 changes_only=0
-if [ "${1:-}" = --changes ]; then
-  changes_only=1
-  shift
-fi
-version="${1:?usage: scripts/release-notes.sh [--changes] <X.Y.Z> [dmg sha256] [Windows setup sha256]}"
+changelog=CHANGELOG.en.md
+case "${1:-}" in
+  --changes) changes_only=1; changelog=CHANGELOG.md; shift ;;
+  --changes-en) changes_only=1; shift ;;
+esac
+version="${1:?usage: scripts/release-notes.sh [--changes|--changes-en] <X.Y.Z> [dmg sha256] [Windows setup sha256]}"
 sha="${2:-}"
 win_sha="${3:-}"
 repo="${GITHUB_REPOSITORY:-mxggle/shadowing}"
@@ -23,10 +25,10 @@ section=$(awk -v v="$version" '
   index($0, "## [" v "]") == 1 { on = 1; next }
   on && (/^## \[/ || /^\[[^]]+\]: /) { exit }
   on { print }
-' CHANGELOG.md | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+' "$changelog" | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
 
 if [ -z "$(printf '%s' "$section" | tr -d '[:space:]')" ]; then
-  echo "CHANGELOG.md has no section for $version" >&2
+  echo "$changelog has no section for $version" >&2
   exit 1
 fi
 if [ $changes_only = 1 ]; then
@@ -34,64 +36,62 @@ if [ $changes_only = 1 ]; then
   exit 0
 fi
 
+plugins=$(cat <<EOF
+## Plugins
+Plugins are installed in the app: Settings → Plugins → Available, then Install. When you paste a link that no installed plugin can import (a YouTube video, a podcast), the import dialog also suggests a plugin that can: click "Install and load this link".
+
+- Podcast import $podcast_version: paste an Apple Podcasts, RSS or audio file link to import an episode's original audio, with the show's own subtitles when it has them.
+- YouTube import $plugin_version: imports a video's audio (m4a, not re-encoded) and human-made subtitles, optionally with the picture. The first use downloads yt-dlp from GitHub (about 51 MB on a Mac, 18 MB on Windows).
+- Japanese furigana $furigana_version: shows readings above the kanji in Japanese subtitles.
+
+The plugin zips are also attached to this release (\`Shadowing-<name>-plugin-<version>-<platform>.zip\`): unzip one and install it from Settings → Plugins → Install from folder…. Plugins are programs that run on your computer, so only install plugins you trust, and only download content you have the right to use.
+EOF
+)
+
 cat <<EOF
 $section
 
-完整记录见 [CHANGELOG.md](https://github.com/$repo/blob/v$version/CHANGELOG.md)。
+Full history: [CHANGELOG.en.md](https://github.com/$repo/blob/v$version/CHANGELOG.en.md) (中文：[CHANGELOG.md](https://github.com/$repo/blob/v$version/CHANGELOG.md)).
 
-## 安装
+## Install
 EOF
-if [ -n "$win_sha" ]; then printf '\n### macOS（Apple Silicon）\n'; fi
+if [ -n "$win_sha" ]; then printf '\n### macOS (Apple Silicon)\n'; fi
 cat <<EOF
-1. 下载 \`Shadowing-$version-macos-arm64.dmg\`，双击打开，把 Shadowing 拖到旁边的“应用程序”文件夹。
-2. 这个版本**没有 Apple 公证**，浏览器下载的会被系统拦下，有时提示“已损坏”。在终端运行这一行，它会重新下载、装进“应用程序”并打开：
+1. Download \`Shadowing-$version-macos-arm64.dmg\`, open it and drag Shadowing into the Applications folder next to it.
+2. This version is **not notarized by Apple**, so macOS blocks it when downloaded with a browser, sometimes saying it "is damaged". Run this line in Terminal: it downloads the app again, puts it in Applications and opens it:
 
    \`\`\`
    curl -fsSL https://shadowing.nihongo.day/install.sh | bash
    \`\`\`
 
-   已经拖进去的也可以只运行 \`xattr -dr com.apple.quarantine /Applications/Shadowing.app\`。
+   If you've already dragged it in, \`xattr -dr com.apple.quarantine /Applications/Shadowing.app\` is enough.
 
-装好以后有新版本时，应用打开时会提示，点“更新并重新打开”即可（也可以在菜单 Shadowing → 检查更新…），不用重新下载。
-已经装了 0.4.0 或更新版本的，直接在应用里更新。也有 zip 版：\`Shadowing-$version-macos-arm64.zip\`。
+Once installed, the app tells you about new versions when it opens: click "Update and reopen" (or Shadowing → Check for Updates… in the menu), no new download needed.
+If you have 0.4.0 or later, just update in the app. There's also a zip: \`Shadowing-$version-macos-arm64.zip\`.
 
 EOF
 if [ -n "$win_sha" ]; then
   cat <<EOF
-只有 Apple Silicon 版，Intel Mac 没有构建。
+Apple Silicon only; there's no build for Intel Macs.
 
-### Windows（x64）
-1. 下载 \`Shadowing-$version-windows-x64-setup.exe\`，双击运行。装在当前用户下，不需要管理员权限。
-2. 安装包**没有代码签名**，Windows 会提示“Windows 已保护你的电脑”：点“更多信息”，再点“仍要运行”。
+### Windows (x64)
+1. Download \`Shadowing-$version-windows-x64-setup.exe\` and run it. It installs for the current user, no admin rights needed.
+2. The installer is **not code-signed**, so Windows says "Windows protected your PC": click "More info", then "Run anyway".
 
-装好以后有新版本时，应用打开时会提示，点“更新并重新打开”即可（也可以在 设置 里点“检查更新”）。
-要 64 位的 Windows 10 或 11；转写只能用云端服务（本机转写只在 Mac 上）。
+Once installed, the app tells you about new versions when it opens: click "Update and reopen" (or Check for updates in Settings).
+Needs 64-bit Windows 10 or 11. Transcription uses cloud services only (local transcription is Mac only).
 
-## 插件
-插件在应用里安装：设置 → 插件 →「可以安装」，点「安装」。粘贴一个还没有插件能导入的链接（YouTube 视频、播客）时，导入框里也会直接推荐能导入它的插件，点「安装并读取这个链接」。
-
-- 播客导入 $podcast_version：粘贴 Apple Podcasts、RSS 或音频文件的链接，导入一集的原始音频，节目自带字幕时一起导入。
-- YouTube 导入 $plugin_version：导入视频的音频（m4a，不转码）和人工字幕，也可以连画面一起。第一次用时会从 GitHub 下载 yt-dlp（Mac 上约 51 MB，Windows 上约 18 MB）。
-- 日语注音 $furigana_version：在日语字幕的汉字上方标出读音。
-
-这些插件的 zip 也在本页的附件里（\`Shadowing-<名字>-plugin-<版本>-<平台>.zip\`），解压后可以在 设置 → 插件 → 从文件夹安装… 安装。插件是运行在你电脑上的程序，只安装你信任的插件；只下载你有权使用的内容。
+$plugins
 EOF
 else
   cat <<EOF
-只有 Apple Silicon 版；Intel Mac 和 Windows 没有构建。
+Apple Silicon only; there are no builds for Intel Macs or Windows.
 
-## 插件
-插件在应用里安装：设置 → 插件 →「可以安装」，点「安装」。粘贴一个还没有插件能导入的链接（YouTube 视频、播客）时，导入框里也会直接推荐能导入它的插件，点「安装并读取这个链接」。
-
-- 播客导入 $podcast_version：粘贴 Apple Podcasts、RSS 或音频文件的链接，导入一集的原始音频，节目自带字幕时一起导入。
-- YouTube 导入 $plugin_version：导入视频的音频（m4a，不转码）和人工字幕，也可以连画面一起。第一次用时会从 GitHub 下载 yt-dlp（Mac 上约 51 MB，Windows 上约 18 MB）。
-- 日语注音 $furigana_version：在日语字幕的汉字上方标出读音。
-
-这些插件的 zip 也在本页的附件里（\`Shadowing-<名字>-plugin-<版本>-<平台>.zip\`），解压后可以在 设置 → 插件 → 从文件夹安装… 安装。插件是运行在你电脑上的程序，只安装你信任的插件；只下载你有权使用的内容。
+$plugins
 EOF
 fi
 if [ -n "$win_sha" ]; then
-  printf '\nSHA-256（dmg）：`%s`\nSHA-256（Windows 安装包）：`%s`\n' "$sha" "$win_sha"
+  printf '\nSHA-256 (dmg): `%s`\nSHA-256 (Windows installer): `%s`\n' "$sha" "$win_sha"
 elif [ -n "$sha" ]; then
-  printf '\nSHA-256：`%s`\n' "$sha"
+  printf '\nSHA-256: `%s`\n' "$sha"
 fi

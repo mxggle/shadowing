@@ -1,6 +1,6 @@
 // In-app updates part of the single store. Rust checks GitHub Releases, downloads, swaps the
 // app and relaunches; this keeps what to show (the notice in UpdateNotice.tsx, the row in settings).
-// After an update it says “已更新到 …” once; 新功能 (WhatsNew.tsx) shows the bundled CHANGELOG.md.
+// After an update it says “已更新到 …” once; 新功能 (WhatsNew.tsx) shows the bundled CHANGELOG (.md or .en.md).
 import { getVersion } from "@tauri-apps/api/app";
 import { listen } from "@tauri-apps/api/event";
 import { api, type AvailableUpdate, type UpdateProgress } from "./lib/api";
@@ -67,12 +67,12 @@ export function createUpdateSlice(set: Set, get: Get): UpdateState {
       const { update } = get();
       const found = update.state === "available" ? update : update.state === "failed" ? update.update : null;
       if (!found) return;
-      const { version, current, notes } = found;
-      set({ update: { state: "installing", version, current, notes, done: 0, total: null }, updateNotice: true });
+      const { version, current, notes, notesEn } = found;
+      set({ update: { state: "installing", version, current, notes, notesEn, done: 0, total: null }, updateNotice: true });
       try {
         await api.update.install(); // the app relaunches on success
       } catch (e) {
-        set({ update: { state: "failed", message: String(e), update: { version, current, notes } }, updateNotice: true });
+        set({ update: { state: "failed", message: String(e), update: { version, current, notes, notesEn } }, updateNotice: true });
       }
     },
 
@@ -103,7 +103,7 @@ export function createUpdateSlice(set: Set, get: Get): UpdateState {
         // A first run has nothing to compare with: this version's notes count as seen.
         if (!guide.welcomed) {
           if (guide.seenVersion !== current) get().saveGuide({ seenVersion: current });
-        } else if (announces(current, guide.seenVersion, true, releases)) set({ updatedTo: current });
+        } else if (announces(current, guide.seenVersion, true, releases())) set({ updatedTo: current });
       });
       void listen<UpdateProgress>("update:progress", ({ payload }) => {
         const { update } = get();

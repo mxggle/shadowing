@@ -504,8 +504,10 @@ export interface Feedback {
 export interface AvailableUpdate {
   version: string;
   current: string;
-  /** The release's CHANGELOG section (Markdown). */
+  /** The release's CHANGELOG.md section (Markdown, Chinese). */
   notes: string | null;
+  /** Its CHANGELOG.en.md section; null for releases from before there was one. */
+  notesEn: string | null;
 }
 
 /** `update:progress` events while an update downloads; bytes, total null when unknown. */

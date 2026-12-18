@@ -23,8 +23,10 @@ pub struct Pending(Mutex<Option<Update>>);
 pub struct Available {
     version: String,
     current: String,
-    /// The release's notes (its CHANGELOG section), Markdown.
+    /// The release's notes (its CHANGELOG.md section), Markdown.
     notes: Option<String>,
+    /// The same from CHANGELOG.en.md (latest.json's `notes_en`); None for older releases.
+    notes_en: Option<String>,
 }
 
 /// `update:progress` events while downloading; bytes, `total` None when the server doesn't say.
@@ -68,9 +70,16 @@ pub async fn update_check(
         version: u.version.clone(),
         current: u.current_version.clone(),
         notes: u.body.clone(),
+        notes_en: english_notes(&u.raw_json),
     });
     *pending.0.lock().unwrap() = update;
     Ok(available)
+}
+
+/// latest.json's `notes_en`, written by scripts/update-manifest.sh; the updater only reads `notes`.
+fn english_notes(manifest: &serde_json::Value) -> Option<String> {
+    let notes = manifest.get("notes_en")?.as_str()?.trim();
+    (!notes.is_empty()).then(|| notes.to_string())
 }
 
 /// Downloads and installs the update found by `update_check`, then relaunches (state is saved
@@ -232,5 +241,15 @@ mod tests {
         );
         assert!(message("signature verification failed").starts_with("下载的更新没有通过签名校验"));
         assert!(message("boom").starts_with("更新失败："));
+    }
+
+    #[test]
+    fn reads_english_notes_when_the_manifest_has_them() {
+        use serde_json::json;
+        let notes = english_notes(&json!({ "notes": "### 新增", "notes_en": "### Added\n- A" }));
+        assert_eq!(notes.as_deref(), Some("### Added\n- A"));
+        assert_eq!(english_notes(&json!({ "notes": "### 新增" })), None);
+        assert_eq!(english_notes(&json!({ "notes_en": "  " })), None);
+        assert_eq!(english_notes(&json!({ "notes_en": 3 })), None);
     }
 }
