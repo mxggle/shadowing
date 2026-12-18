@@ -286,7 +286,7 @@ SHADOWING_DATA_DIR=$(mktemp -d) npm run app   # 开发模式，用一个空的�
    它会停掉这个标签在 Actions 上的 Mac 构建（`release.yml`），在本机用 `~/.tauri` 里的证书和更新私钥打包、签名，检查过就直接发布（加 `--draft` 只建草稿）：
    `Shadowing-X.Y.Z-macos-arm64.dmg`（给人下载的安装包）和 `.zip`，固定名字的 `Shadowing-macos-arm64.dmg` / `.zip`
    （网站的下载按钮链接 `releases/latest/download/Shadowing-macos-arm64.dmg`），应用内更新用的 `Shadowing-X.Y.Z-macos-arm64.app.tar.gz`、`.sig` 和 `latest.json`，
-   Release 页的说明**是英文的**，由 `scripts/release-notes.sh` 从 CHANGELOG.en.md 生成（含安装步骤和 SHA-256）；`latest.json` 的 `notes` 是 CHANGELOG.md 这一版的中文，`notes_en` 是英文，应用按界面语言显示（旧版本的应用只读 `notes`）。
+   Release 页的说明**英文在前**、中文放在下面的「中文」折叠块里，由 `scripts/release-notes.sh` 从 CHANGELOG.en.md 生成（含安装步骤和 SHA-256；中文那一半是 `scripts/release-notes-zh.sh` 从 CHANGELOG.md 生成）；`latest.json` 的 `notes` 是 CHANGELOG.md 这一版的中文，`notes_en` 是英文，应用按界面语言显示（旧版本的应用只读 `notes`）。
    **发布以后它自己更新落地页**（`scripts/site-after-release.sh`）：下载大小和 `site/plugins.json` 里这个版本带的插件（新插件按 manifest 加一条，
    版本变了的换成这个 Release 的 zip 和 SHA-256），提交到 `main` 并推送，Vercel 自动上线。不用再手动改落地页。
    插件随每个版本打包（Mac 和 Windows 的 zip），列表在 `scripts/release-plugins.sh`。
