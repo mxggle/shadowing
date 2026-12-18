@@ -32,8 +32,7 @@ export function UpdateNotice() {
 /** Once, after an update: what it (and any version skipped on the way) brought, and 新功能 for the whole story. */
 function UpdatedBody({ version }: { version: string }) {
   const { dismissUpdated, setNewsOpen } = useApp.getState();
-  // The changelog is written in Chinese only, so the English card leaves the points out.
-  const points = isEnglish() ? [] : highlightsSince(releases, useApp.getState().guide.seenVersion, version);
+  const points = highlightsSince(releases(), useApp.getState().guide.seenVersion, version);
   return (
     <>
       <h3 className="pr-6 font-semibold">
@@ -67,8 +66,8 @@ function UpdateBody({ update }: { update: UpdateStatus }) {
     case "latest":
       return <p className="pr-6">{t("已是最新版本。")}</p>;
     case "available": {
-      // Release notes are Chinese only (from CHANGELOG.md), so English shows none.
-      const { lines, more } = isEnglish() ? { lines: [], more: false } : noteLines(update.notes);
+      // English notes come from releases since CHANGELOG.en.md (latest.json's notes_en); older ones have none.
+      const { lines, more } = noteLines(isEnglish() ? update.notesEn : update.notes);
       return (
         <>
           <h3 className="pr-6 font-semibold">

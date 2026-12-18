@@ -1,4 +1,4 @@
-// 新功能: the CHANGELOG.md bundled with the app, read into releases to show, and
+// 新功能: the CHANGELOG.md (or CHANGELOG.en.md) bundled with the app, read into releases to show, and
 // whether to say “已更新到 …” after an update.
 import { isEnglish } from "./i18n";
 
@@ -89,9 +89,12 @@ export function headline(item: NoteItem): string {
   return item.text.map((t) => t.text).join("");
 }
 
+/** The heading of a release's known limits, in CHANGELOG.md and CHANGELOG.en.md. */
+const KNOWN_LIMITS = ["已知限制", "Known limitations"]; // i18n: keep (the CHANGELOGs' own titles)
+
 /** What a release brought, by name, for the card after an update (its known limits aren't news). */
 export function highlights(release: Release): string[] {
-  return release.groups.filter((g) => g.title !== "已知限制").flatMap((g) => g.items.map(headline)); // i18n: keep (CHANGELOG.md's own title)
+  return release.groups.filter((g) => !KNOWN_LIMITS.includes(g.title)).flatMap((g) => g.items.map(headline));
 }
 
 /**

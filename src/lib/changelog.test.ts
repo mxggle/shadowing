@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import changelog from "../../CHANGELOG.md?raw";
+import changelogEn from "../../CHANGELOG.en.md?raw";
 import pkg from "../../package.json";
 import { announces, compareVersions, dateLabel, headline, highlights, highlightsSince, inline, parseChangelog } from "./changelog";
 import { setLang } from "./i18n";
@@ -166,5 +167,19 @@ describe("announces", () => {
     expect(announces("0.8.0", "0.8.0", true, releases)).toBe(false);
     expect(announces("0.7.0", "0.8.0", true, releases)).toBe(false);
     expect(announces("0.8.1", "0.8.0", true, releases)).toBe(false);
+  });
+});
+
+describe("CHANGELOG.en.md", () => {
+  it("has every version of CHANGELOG.md, with the same dates and the same number of points", () => {
+    const zh = parseChangelog(changelog);
+    const en = parseChangelog(changelogEn);
+    const shape = (rs: typeof zh) => rs.map((r) => [r.version, r.date, r.groups.map((g) => g.items.length)]);
+    expect(shape(en)).toEqual(shape(zh));
+  });
+
+  it("leaves its known limitations out of the highlights", () => {
+    const [release] = parseChangelog("## [1.0.0] - 2026-01-01\n\n### Added\n- **A**: x\n\n### Known limitations\n- B\n");
+    expect(highlights(release)).toEqual(["A"]);
   });
 });

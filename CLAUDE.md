@@ -35,7 +35,7 @@ src/                      前端
   lib/folders.ts          切换文件夹：切换器的分组（已固定 / 最近打开）、打开时焦点落在上一个文件夹（⌘O ↩ 来回切）、句子本的音频在哪个已知文件夹里，有单元测试
   lib/paths.ts            路径里的 / 和 \（面包屑的子文件夹、没有标题时用文件名），有单元测试
   lib/update.ts           更新提示里的更新说明要点、下载百分比，有单元测试
-  lib/changelog.ts        新功能：把打包进应用的 CHANGELOG.md（releases.ts）读成各个版本、更新后要不要说“已更新到 …”，有单元测试
+  lib/changelog.ts        新功能：把打包进应用的 CHANGELOG.md / CHANGELOG.en.md（releases.ts，按界面语言选）读成各个版本、更新后要不要说“已更新到 …”，有单元测试（也检查两份的版本、日期、条数一致）
   lib/screenshots.ts      反馈的截图：最多 3 张、缩小到每张 900 KB 以内（先 PNG，不够再 JPEG），有单元测试
   lib/feedback.ts         意见反馈：能不能发（和 Rust、接收端一样按字数算的上限）、快到上限时的字数、发不出去时「复制内容」复制什么，有单元测试
   lib/practice.ts         学习记录：按天（4 点换日）汇总练习时间、每天的目标、连续达标天数，有单元测试
@@ -274,11 +274,11 @@ SHADOWING_DATA_DIR=$(mktemp -d) npm run app   # 开发模式，用一个空的�
 
 - 直接在 `main` 上小步提交，Conventional Commits（`feat:` `fix:` `docs:` `chore:` `test:`）。
 - 每个可体验的交付一个提交，提交前跑 `npm run check`。
-- 用户可见的变化同时写进 [CHANGELOG.md](CHANGELOG.md) 的「未发布」。
+- 用户可见的变化同时写进 [CHANGELOG.md](CHANGELOG.md) 的「未发布」和 [CHANGELOG.en.md](CHANGELOG.en.md) 的「Unreleased」（英文版，一条对一条；`changelog.test.ts` 检查两边的版本、日期和条数一样）。
 
 ## 发布
 
-1. 从 `main` 开 `release/vX.Y.Z` 分支：把 CHANGELOG 的「未发布」改成版本号和日期，用 `scripts/bump-version.sh X.Y.Z` 改版本号
+1. 从 `main` 开 `release/vX.Y.Z` 分支：把 CHANGELOG.md 的「未发布」和 CHANGELOG.en.md 的「Unreleased」都改成版本号和日期，用 `scripts/bump-version.sh X.Y.Z` 改版本号
    （`package.json`、`package-lock.json`、`src-tauri/Cargo.toml`、`src-tauri/Cargo.lock`、`src-tauri/tauri.conf.json`，
    还有落地页 `site/index.html` 上显示的版本和「更新」列表：`scripts/site-sync.mjs changelog` 从 CHANGELOG 加一行、重新数天数和版本数；
    `scripts/check-version.sh` 检查它们一致，CI 也会查）。CHANGELOG 每个版本的第一条写成 `- **标题**：一句话。…`，落地页用的就是它，提交 `chore(release): vX.Y.Z`，开 PR，本地检查过就合并，不等 GitHub 的检查（rebase，保留每个小提交）。
@@ -286,7 +286,7 @@ SHADOWING_DATA_DIR=$(mktemp -d) npm run app   # 开发模式，用一个空的�
    它会停掉这个标签在 Actions 上的 Mac 构建（`release.yml`），在本机用 `~/.tauri` 里的证书和更新私钥打包、签名，检查过就直接发布（加 `--draft` 只建草稿）：
    `Shadowing-X.Y.Z-macos-arm64.dmg`（给人下载的安装包）和 `.zip`，固定名字的 `Shadowing-macos-arm64.dmg` / `.zip`
    （网站的下载按钮链接 `releases/latest/download/Shadowing-macos-arm64.dmg`），应用内更新用的 `Shadowing-X.Y.Z-macos-arm64.app.tar.gz`、`.sig` 和 `latest.json`，
-   说明由 `scripts/release-notes.sh` 从 CHANGELOG 生成（含安装步骤和 SHA-256）。
+   Release 页的说明**是英文的**，由 `scripts/release-notes.sh` 从 CHANGELOG.en.md 生成（含安装步骤和 SHA-256）；`latest.json` 的 `notes` 是 CHANGELOG.md 这一版的中文，`notes_en` 是英文，应用按界面语言显示（旧版本的应用只读 `notes`）。
    **发布以后它自己更新落地页**（`scripts/site-after-release.sh`）：下载大小和 `site/plugins.json` 里这个版本带的插件（新插件按 manifest 加一条，
    版本变了的换成这个 Release 的 zip 和 SHA-256），提交到 `main` 并推送，Vercel 自动上线。不用再手动改落地页。
    插件随每个版本打包（Mac 和 Windows 的 zip），列表在 `scripts/release-plugins.sh`。

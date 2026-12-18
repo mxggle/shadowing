@@ -556,7 +556,7 @@ export function installMockBackend() {
         // A newer version is always out; installing downloads for a few seconds, then can't relaunch a browser tab.
         case "update_check":
           if (new URLSearchParams(location.search).has("plugins")) return null;
-          return { version: "0.4.0", current: "0.3.0", notes: "### 新增\n- 应用内更新：打开时检查，菜单和设置里也能手动检查。\n- 学习记录：今天、最近 7 天练了多久。\n\n### 修复\n- 第三条\n- 第四条\n- 第五条" };
+          return { version: "0.4.0", current: "0.3.0", notes: "### 新增\n- 应用内更新：打开时检查，菜单和设置里也能手动检查。\n- 学习记录：今天、最近 7 天练了多久。\n\n### 修复\n- 第三条\n- 第四条\n- 第五条", notesEn: "### Added\n- In-app updates: checked at launch, or by hand from the menu and settings.\n- Practice log: how long you practised today and in the last 7 days.\n\n### Fixed\n- Third\n- Fourth\n- Fifth" };
         case "feedback_diagnostics":
           return [
             { key: "os", label: "系统", value: "macOS 15.1 (aarch64)" },
