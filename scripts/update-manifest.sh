@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# latest.json for the in-app updater: version, notes (the CHANGELOG section), and per platform the signed update
+# latest.json for the in-app updater: version, notes (the CHANGELOG.md section; notes_en the CHANGELOG.en.md one, read
+# by the app since it had English notes, ignored by older ones), and per platform the signed update
 # and its signature: darwin-aarch64 (the .app.tar.gz) and, when the release has Windows, windows-x86_64 (the
 # setup .exe). The app reads it from the newest published release
 # (https://github.com/<repo>/releases/latest/download/latest.json), so a draft changes nothing. Every app parses
@@ -16,8 +17,8 @@ while [ $# -gt 0 ]; do
   shift 3
 done
 
-NOTES="$(scripts/release-notes.sh --changes "$version")" VERSION="$version" node -e '
-  const { VERSION, NOTES } = process.env;
+NOTES="$(scripts/release-notes.sh --changes "$version")" NOTES_EN="$(scripts/release-notes.sh --changes-en "$version")" VERSION="$version" node -e '
+  const { VERSION, NOTES, NOTES_EN } = process.env;
   const known = ["darwin-aarch64", "windows-x86_64"];
   const platforms = {};
   const args = process.argv.slice(1);
@@ -33,6 +34,7 @@ NOTES="$(scripts/release-notes.sh --changes "$version")" VERSION="$version" node
   const manifest = {
     version: VERSION,
     notes: NOTES,
+    notes_en: NOTES_EN,
     pub_date: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
     platforms,
   };

@@ -26,7 +26,7 @@ export function WhatsNewDialog() {
   }, [open, setOpen]);
 
   if (!open) return null;
-  const [latest, ...older] = releases;
+  const [latest, ...older] = releases();
   return (
     <div
       className="fixed inset-0 z-30 flex animate-fade justify-center bg-black/25 px-6 pt-[7vh] pb-6 dark:bg-black/50"
