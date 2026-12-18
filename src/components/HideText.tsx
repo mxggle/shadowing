@@ -59,7 +59,7 @@ export function HideTextButton() {
         className={`flex h-7 items-center gap-1.5 rounded-l-[8px] pr-1.5 pl-2 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 ${look}`}
       >
         <EyeOff size={14} strokeWidth={2} aria-hidden className={hidden ? "" : "opacity-80"} />
-        {mode === "after" ? t("听完再看") : t("藏字幕")}
+        <span className="hidden @[460px]:inline">{mode === "after" ? t("听完再看") : t("藏字幕")}</span>
       </button>
       <button
         aria-expanded={open}

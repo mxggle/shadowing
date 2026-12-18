@@ -1,21 +1,10 @@
-import { ArrowRight, LoaderCircle, Sparkles, SpellCheck, X } from "lucide-react";
+import { ArrowRight, LoaderCircle, Sparkles, X } from "lucide-react";
 import type { Suggestion } from "../lib/api";
 import { featureReady } from "../lib/aiReady";
 import { t } from "../lib/i18n";
 import { device } from "../lib/wording";
 import { useApp } from "../store";
 import { Button, IconButton, TextLink } from "./ui";
-
-/** Header button: opens the proofread bar, which asks before sending anything. */
-export function ProofreadButton() {
-  const open = useApp((s) => !!s.proofread);
-  const { openProofread, closeProofread } = useApp.getState();
-  return (
-    <IconButton title={t("AI 校对：找出可能听错的字")} active={open} onClick={() => (open ? closeProofread() : openProofread())}>
-      <SpellCheck />
-    </IconButton>
-  );
-}
 
 const bar = "mx-auto flex w-full max-w-[760px] animate-fade items-center gap-2 pr-8 pb-2.5 pl-10 text-[12px] text-muted";
 const small = "h-7 px-2.5 text-[12px]";

@@ -8,6 +8,7 @@ This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every versio
 
 ### Improved
 - **Release notes in English**: with the English interface, the new-version notice, "Updated to …" and What's New now list what each version changed in English (before, they were Chinese only and the English interface listed no highlights). The notes on each GitHub release are in English too.
+- **A clearer row above the sentence list**: it now has three parts. On the left, which section you're in; in the middle, the Hide text and Translation switches; on the right, Read a section and a ⋯. Find and replace, AI proofreading, importing other subtitles and removing them all moved into ⋯, which also says how many sentences and speakers the subtitles have and where they came from. In a narrow window, Read a section keeps its label and the two switches shrink to icons first.
 
 ## [0.27.1] - 2026-12-17
 
