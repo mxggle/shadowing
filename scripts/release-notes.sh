@@ -37,7 +37,9 @@ if [ $changes_only = 1 ]; then
   exit 0
 fi
 
-plugins=$(cat <<EOF
+# A function, not $(cat <<EOF …): macOS's bash 3.2 can't parse an apostrophe in a here-document inside $( ).
+plugins_section() {
+  cat <<EOF
 ## Plugins
 Plugins are installed in the app: Settings → Plugins → Available, then Install. When you paste a link that no installed plugin can import (a YouTube video, a podcast), the import dialog also suggests a plugin that can: click "Install and load this link".
 
@@ -47,7 +49,8 @@ Plugins are installed in the app: Settings → Plugins → Available, then Insta
 
 The plugin zips are also attached to this release (\`Shadowing-<name>-plugin-<version>-<platform>.zip\`): unzip one and install it from Settings → Plugins → Install from folder…. Plugins are programs that run on your computer, so only install plugins you trust, and only download content you have the right to use.
 EOF
-)
+}
+plugins=$(plugins_section)
 
 cat <<EOF
 $section
