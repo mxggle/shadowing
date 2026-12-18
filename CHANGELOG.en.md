@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.27.2] - 2026-12-19
 
 ### Improved
 - **Release notes in English**: with the English interface, the new-version notice, "Updated to …" and What's New now list what each version changed in English (before, they were Chinese only and the English interface listed no highlights). The notes on each GitHub release are in English too, with the Chinese in a fold below.
