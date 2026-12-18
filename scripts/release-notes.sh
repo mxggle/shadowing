@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Release notes for one version, in English (the GitHub Release page): its CHANGELOG.en.md section, then the install
-# steps. With the Windows installer's SHA-256 the steps cover Windows too; without it they're the Mac-only ones.
+# Release notes for one version (the GitHub Release page): in English (its CHANGELOG.en.md section, then the install
+# steps), and the same in Chinese below in a 「中文」 fold (scripts/release-notes-zh.sh). With the Windows installer's
+# SHA-256 the steps cover Windows too; without it they're the Mac-only ones.
 # Usage: scripts/release-notes.sh <X.Y.Z> [sha256 of the dmg] [sha256 of the Windows setup .exe]
 #        scripts/release-notes.sh --changes <X.Y.Z>     — only the CHANGELOG.md section (Chinese; latest.json's notes)
 #        scripts/release-notes.sh --changes-en <X.Y.Z>  — only the CHANGELOG.en.md section (latest.json's notes_en)
@@ -95,3 +96,6 @@ if [ -n "$win_sha" ]; then
 elif [ -n "$sha" ]; then
   printf '\nSHA-256: `%s`\n' "$sha"
 fi
+printf '\n<details>\n<summary>中文</summary>\n\n'
+scripts/release-notes-zh.sh "$version" "$sha" "$win_sha"
+printf '\n</details>\n'
