@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.28.0] - 2026-12-19
 
 ### Added
 - **Traditional Chinese, Japanese and Korean interface**: the app uses them when your system is set to one of them, and you can switch in Settings → General → Language. Every button, hint and error message is translated, and AI explanations, translations and proofreading notes are written in the language you pick. Systems set to Taiwan or Hong Kong get Traditional Chinese. The language choice is now a drop-down instead of segmented buttons.
