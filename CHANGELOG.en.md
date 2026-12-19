@@ -4,6 +4,15 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Improved
+- **Clicking a sentence no longer wipes out an A–B loop you set**: with your own A–B loop on, clicking a sentence just plays from it, and a second click doesn't turn it into a sentence loop, so your loop stays. To loop that sentence instead, use the loop button on its row or the shortcut. While a sentence or section loops, clicking another sentence still moves the loop there. Thanks to the learner who sent this in.
+
+### Fixed
+- **The sentence list follows a long jump on the progress bar**: jumping from the start to late in the track used to leave the list scrolled only partway, with the playing sentence out of sight. Thanks to the learner who sent this in.
+- **A sentence's "…" menu isn't cut off at the bottom of the list**: longer labels (English and others) make the menu taller, so near the bottom part of it was hidden; it now opens up or down by its real height. Thanks to the learner who sent this in.
+
 ## [0.28.0] - 2026-12-19
 
 ### Added

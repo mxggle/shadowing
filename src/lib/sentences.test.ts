@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Sentence } from "./api";
 import { textPieces } from "./edits";
-import { clickMeans, saidPieces, saidUpTo, sentenceIndexAt, sentenceLoop, speakerCount, speakerName, startsTurn, stepTarget } from "./sentences";
+import { clickMeans, isOwnLoop, saidPieces, saidUpTo, sentenceIndexAt, sentenceLoop, speakerCount, speakerName, startsTurn, stepTarget } from "./sentences";
 
 const s = (start: number, end: number): Sentence => ({ start, end, text: "" });
 const list = [s(1, 3), s(4, 6), s(10, 12)];
@@ -34,7 +34,22 @@ describe("sentenceLoop", () => {
   });
 });
 
+describe("isOwnLoop", () => {
+  it("is an A–B loop set by hand, not a sentence or section loop", () => {
+    expect(isOwnLoop({ a: 1, b: 4 }, null, null)).toBe(true);
+    expect(isOwnLoop({ a: 1, b: 4 }, 2, null)).toBe(false);
+    expect(isOwnLoop({ a: 1, b: 4 }, null, 0)).toBe(false);
+    expect(isOwnLoop({ a: 1, b: null }, null, null)).toBe(false);
+    expect(isOwnLoop({ a: null, b: null }, null, null)).toBe(false);
+  });
+});
+
 describe("clickMeans", () => {
+  it("never loops the sentence while your own A–B loop is set", () => {
+    expect(clickMeans(2, { loopSentence: null, playing: true, at: 2, ownLoop: true })).toBe("play");
+    expect(clickMeans(3, { loopSentence: null, playing: true, at: 2, ownLoop: true })).toBe("play");
+  });
+
   it("plays a sentence, and loops it once it's the one playing", () => {
     expect(clickMeans(2, { loopSentence: null, playing: false, at: 0 })).toBe("play");
     expect(clickMeans(2, { loopSentence: null, playing: true, at: 0 })).toBe("play");

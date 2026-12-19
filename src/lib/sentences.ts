@@ -79,11 +79,23 @@ export function sentenceLoop(s: Sentence, duration: number): Loop {
 
 /**
  * What clicking sentence `i` does: play from it, or loop it when it's the one
- * playing (`at`). A sentence already looping plays from its start again.
+ * playing (`at`). A sentence already looping plays from its start again, and so
+ * does any sentence while an A–B loop of your own (`ownLoop`) is set: a second
+ * click shouldn't throw away a loop you set by hand (the row's loop button still does).
  */
-export function clickMeans(i: number, { loopSentence, playing, at }: { loopSentence: number | null; playing: boolean; at: number }): "play" | "loop" {
-  return playing && at === i && loopSentence !== i ? "loop" : "play";
+export function clickMeans(
+  i: number,
+  { loopSentence, playing, at, ownLoop = false }: { loopSentence: number | null; playing: boolean; at: number; ownLoop?: boolean },
+): "play" | "loop" {
+  return playing && at === i && loopSentence !== i && !ownLoop ? "loop" : "play";
 }
+
+/**
+ * An A–B loop set by hand: on, and not one that 循环这一句 / 循环这一段 made. Clicking
+ * sentences moves a sentence or section loop along, but leaves this one where it is.
+ */
+export const isOwnLoop = (loop: { a: number | null; b: number | null }, loopSentence: number | null, loopSection: number | null) =>
+  loop.a !== null && loop.b !== null && loopSentence === null && loopSection === null;
 
 /** Where `[` (−1) and `]` (+1) go from time `t`; −1 when there are no sentences. */
 export function stepTarget(sentences: Sentence[], t: number, direction: 1 | -1): number {

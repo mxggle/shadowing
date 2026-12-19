@@ -386,25 +386,32 @@ function useFollow(list: RefObject<HTMLDivElement | null>, active: number, pause
     const el = list.current;
     if (!el || active < 0 || hold.current) return;
     if (Date.now() - userScrolledAt.current < PAUSE_AFTER_USER_SCROLL_MS) return;
-    /** Scrolls the row into the comfortable band; false when it's already there. */
-    const place = (behavior: ScrollBehavior) => {
+    const instant = first.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    first.current = false;
+    /**
+     * Scrolls the row into the comfortable band: "none" when it's already there, "jump"
+     * when it went there at once, "glide" when it scrolls there smoothly. Far away (a
+     * seek on the progress bar, a click in the loop panel) it jumps: gliding past rows
+     * that haven't been laid out yet ends somewhere else once they take their real height.
+     */
+    const place = (smooth: boolean): "none" | "jump" | "glide" => {
       const row = el.querySelector<HTMLElement>(`[data-index="${active}"]`);
-      if (!row) return false;
+      if (!row) return "none";
       const box = el.getBoundingClientRect();
       const r = row.getBoundingClientRect();
       // Upper part of the list, with room to see what's coming.
-      if (r.top >= box.top + box.height * 0.1 && r.bottom <= box.bottom - box.height * 0.4) return false;
-      el.scrollTo({ top: el.scrollTop + (r.top - box.top) - box.height * 0.3, behavior });
-      return true;
+      if (r.top >= box.top + box.height * 0.1 && r.bottom <= box.bottom - box.height * 0.4) return "none";
+      const by = r.top - box.top - box.height * 0.3;
+      const glide = smooth && Math.abs(by) < box.height;
+      el.scrollTo({ top: el.scrollTop + by, behavior: glide ? "smooth" : "auto" });
+      return glide ? "glide" : "jump";
     };
-    const jump = first.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    first.current = false;
-    if (!place(jump ? "auto" : "smooth") || !jump) return;
+    if (place(!instant) !== "jump") return;
     // Rows off screen are laid out at an estimated height (content-visibility)
-    // and the first layout may still be settling: hold the row in place while
+    // and the layout may still be settling: hold the row in place while
     // sizes change, until the learner scrolls or it's had a moment to settle.
     const settle = new ResizeObserver(() => {
-      if (Date.now() - userScrolledAt.current > PAUSE_AFTER_USER_SCROLL_MS) place("auto");
+      if (Date.now() - userScrolledAt.current > PAUSE_AFTER_USER_SCROLL_MS) place(false);
     });
     settle.observe(el);
     if (el.firstElementChild) settle.observe(el.firstElementChild);
