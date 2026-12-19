@@ -10,6 +10,7 @@ import { mockFolders } from "./mockFolders";
 import { mockReshape } from "./mockReshape";
 import { addDays, type BookEntry } from "../lib/book";
 import { isWindows } from "../lib/platform";
+import type { Lang } from "../lib/i18n";
 import { dayKey } from "../lib/practice";
 // A 60-second test pattern with a running clock (checks the picture follows the mock player).
 import mockVideo from "./mockVideo.mp4?url";
@@ -331,7 +332,8 @@ export function installMockBackend() {
     },
     guide: { welcomed: !fresh, language: fresh ? "" : "ja", practiced: !fresh, tips: [], seenVersion: "" },
     // ?en shows the interface in English.
-    uiLang: new URLSearchParams(location.search).has("en") ? "en" : "zh",
+    // ?en, or ?lang=ja (zh-Hant, en, ja, ko) to preview another interface language.
+    uiLang: (new URLSearchParams(location.search).get("lang") as Lang | null) ?? (new URLSearchParams(location.search).has("en") ? "en" : "zh"),
     // Every video is the test pattern here: the path after "#" is a fragment, which loading ignores.
     mediaBase: `${mockVideo}#`,
   };

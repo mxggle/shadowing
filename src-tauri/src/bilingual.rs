@@ -111,12 +111,13 @@ pub fn split(lines: &[String], translation: Script) -> (Vec<String>, Vec<String>
     }
 }
 
-/// The script of the language the learner reads ("zh" or "en").
+/// The script of the language the learner reads (the interface's: "zh", "zh-Hant", "en", "ja", "ko").
 pub fn reader_script(lang: &str) -> Script {
-    if lang == "zh" {
-        Script::Han
-    } else {
-        Script::Latin
+    match lang {
+        "zh" | "zh-Hant" => Script::Han,
+        "ja" => Script::Japanese,
+        "ko" => Script::Korean,
+        _ => Script::Latin,
     }
 }
 

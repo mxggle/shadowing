@@ -38,6 +38,16 @@ const SAMPLE_SYSTEM_EN: &str = "You are a patient language teacher. Explain the 
      first a natural English translation, then one or two sentences on the grammar point or usage most worth noticing. \
      Under 80 words in all, no Markdown headings.";
 
+/// `SAMPLE_SYSTEM` in the interface language (the other languages from the English).
+fn sample_system() -> String {
+    use crate::i18n::Lang;
+    match crate::i18n::lang() {
+        Lang::Zh => SAMPLE_SYSTEM.to_string(),
+        Lang::ZhHant => SAMPLE_SYSTEM.replace("简体中文", "繁體中文"),
+        lang => SAMPLE_SYSTEM_EN.replace("English", lang.english_name()),
+    }
+}
+
 /// Checks the chosen service for a feature: key, address, model, and (for
 /// explanations) a real answer.
 #[tauri::command]
@@ -86,7 +96,7 @@ pub async fn ai_test(
     }
     let sample = sample_sentence(&state.read(|d| d.settings.transcribe_language.clone()));
     let prompt = Prompt {
-        system: crate::i18n::pick(SAMPLE_SYSTEM, SAMPLE_SYSTEM_EN),
+        system: &sample_system(),
         user: sample,
         max_tokens: 1024,
     };

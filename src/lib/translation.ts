@@ -32,7 +32,7 @@ export const TRANSLATE_LANGUAGES: { code: string; name: string }[] = [
 /** The language to translate into: the one picked, or the interface's ("" in the setting). */
 export function targetLanguage(setting: string, ui: Lang): string {
   if (TRANSLATE_LANGUAGES.some((l) => l.code === setting)) return setting;
-  return ui === "en" ? "en" : "zh-Hans";
+  return ui === "zh" ? "zh-Hans" : ui;
 }
 
 /** The translation shown under a sentence: the subtitles' own first, then the model's; "" for none. */

@@ -1,6 +1,6 @@
 // 新功能: the CHANGELOG.md (or CHANGELOG.en.md) bundled with the app, read into releases to show, and
 // whether to say “已更新到 …” after an update.
-import { isEnglish } from "./i18n";
+import { getLang, locale } from "./i18n";
 
 /** A run of a point's text: plain, **bold**, or a `key` (shown as a Kbd). */
 export type Inline = { kind: "text" | "bold" | "key"; text: string };
@@ -107,11 +107,11 @@ export function highlightsSince(releases: Release[], seen: string, current: stri
     .flatMap(highlights);
 }
 
-/** "2026-10-17" → "10 月 17 日" / "Oct 17" (with the year when it isn't `thisYear`). */
+/** "2026-10-17" → "10 月 17 日" / "Oct 17" / Intl's in the other languages (with the year when it isn't `thisYear`). */
 export function dateLabel(date: string | null, thisYear = new Date().getFullYear()): string {
   if (!date) return "";
   const [y, m, d] = date.split("-").map(Number);
-  if (isEnglish()) return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: y === thisYear ? undefined : "numeric" });
+  if (getLang() !== "zh") return new Date(y, m - 1, d).toLocaleDateString(locale(), { month: "short", day: "numeric", year: y === thisYear ? undefined : "numeric" });
   const day = `${m} 月 ${d} 日`; // i18n: keep (English above)
   return y === thisYear ? day : `${y} 年 ${day}`; // i18n: keep
 }

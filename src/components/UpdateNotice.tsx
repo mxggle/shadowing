@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { highlightsSince } from "../lib/changelog";
-import { isEnglish, t } from "../lib/i18n";
+import { readsChinese, t } from "../lib/i18n";
 import { noteLines, percent } from "../lib/update";
 import { releases } from "../releases";
 import { useApp } from "../store";
@@ -67,7 +67,7 @@ function UpdateBody({ update }: { update: UpdateStatus }) {
       return <p className="pr-6">{t("已是最新版本。")}</p>;
     case "available": {
       // English notes come from releases since CHANGELOG.en.md (latest.json's notes_en); older ones have none.
-      const { lines, more } = noteLines(isEnglish() ? update.notesEn : update.notes);
+      const { lines, more } = noteLines(readsChinese() ? update.notes : update.notesEn);
       return (
         <>
           <h3 className="pr-6 font-semibold">

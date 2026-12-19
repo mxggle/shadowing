@@ -128,7 +128,7 @@ fn hash_file(path: &Path, hasher: &mut Sha256) -> Result<(), String> {
     }
 }
 
-/// `CANCELLED` in the interface language (`transcribe::is_cancelled` knows both).
+/// `CANCELLED` in the interface language (`transcribe::is_cancelled` knows them all).
 fn cancelled_error() -> String {
     crate::i18n::pick(CANCELLED, "Cancelled").into()
 }

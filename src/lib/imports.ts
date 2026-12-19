@@ -1,7 +1,7 @@
 // 从链接导入: which subtitles to bring along, how progress reads, and the
 // downloads waiting or running in the track list (one runs at a time).
 import type { ImportChoice, PluginInfo, Resolved, Track } from "./api";
-import { isEnglish, t } from "./i18n";
+import { locale, t } from "./i18n";
 import { formatTime } from "./time";
 
 /** A link being downloaded, waiting its turn, or failed (shown in its folder's group). */
@@ -40,7 +40,7 @@ const names = new Map<string, Intl.DisplayNames>();
 
 /** "ja" → "日语", "zh-Hant" → "繁体中文" (in the interface language); the site's own name when the code isn't known. */
 export function languageName(lang: string, fallback: string): string {
-  const ui = isEnglish() ? "en" : "zh-Hans";
+  const ui = locale();
   try {
     let of = names.get(ui);
     if (!of) names.set(ui, (of = new Intl.DisplayNames([ui], { type: "language", fallback: "none" })));

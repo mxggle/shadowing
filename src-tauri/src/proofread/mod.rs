@@ -12,6 +12,7 @@ mod tests;
 use crate::ai::chat::{self, Prompt};
 use crate::ai::secrets::Secrets;
 use crate::ai::{self, Target};
+use crate::i18n::Lang;
 use crate::transcript::{self, Sentence};
 use crate::AppState;
 pub use reply::Suggestion;
@@ -43,19 +44,24 @@ If nothing needs fixing, reply {"fixes": []}"#;
 
 /// The `reason` line of `SYSTEM` for a learner who reads English.
 const REASON_EN: &str = "- reason: written in English whatever the transcript's language (the learner reads English), at most 15 words";
+const REASON_ZH: &str = "- reason: written in Simplified Chinese whatever the transcript's language (the learner reads Chinese), under 30 characters";
 
-/// `SYSTEM` with the reasons in English or Chinese (the interface language).
-fn system(en: bool) -> String {
-    if en {
-        SYSTEM
-            .replace("前后说的是去听讲座，应为「講演」", "the lines around it are about going to a lecture, so 講演")
-            .replace(
-                "- reason: written in Simplified Chinese whatever the transcript's language (the learner reads Chinese), under 30 characters",
-                REASON_EN,
-            )
+/// `SYSTEM` with the reasons in the interface language.
+fn system(lang: Lang) -> String {
+    let reason = match lang {
+        Lang::Zh => return SYSTEM.to_string(),
+        Lang::ZhHant => REASON_ZH.replace("Simplified", "Traditional"),
+        Lang::En => REASON_EN.to_string(),
+        other => REASON_EN.replace("English", other.english_name()),
+    };
+    let example = if lang == Lang::ZhHant {
+        "前後說的是去聽講座，應為「講演」"
     } else {
-        SYSTEM.to_string()
-    }
+        "the lines around it are about going to a lecture, so 講演"
+    };
+    SYSTEM
+        .replace("前后说的是去听讲座，应为「講演」", example)
+        .replace(REASON_ZH, &reason)
 }
 
 /// Characters of the learner's text per request; most lessons fit in one.
@@ -134,15 +140,15 @@ fn user_message(sentences: &[Sentence], own: &Range<usize>) -> String {
 }
 
 /// Asks about one chunk (`own`) of the sentences: the model's reply as it came,
-/// and the suggestions that survive `reply::check`. `en`: reasons in English.
+/// and the suggestions that survive `reply::check`. `lang`: the language of the reasons.
 pub async fn ask(
     target: &Target,
     model: &str,
     sentences: &[Sentence],
     own: Range<usize>,
-    en: bool,
+    lang: Lang,
 ) -> Result<(String, Vec<Suggestion>), String> {
-    let system = system(en);
+    let system = system(lang);
     let prompt = Prompt {
         system: &system,
         user: &user_message(sentences, &own),
@@ -180,7 +186,7 @@ pub async fn transcript_proofread(
         earlier.store(true, Ordering::Relaxed);
     }
     // One language for the whole job, even if the interface switches halfway.
-    let en = crate::i18n::is_en();
+    let lang = crate::i18n::lang();
     let sentences = &transcript.sentences;
     let parts = chunks(sentences);
     let mut found = Vec::new();
@@ -192,7 +198,7 @@ pub async fn transcript_proofread(
         };
         let _ = app.emit("proofread:progress", progress);
         let (_, part) = tokio::select! {
-            r = ask(&target, &model, sentences, own.clone(), en) => r?,
+            r = ask(&target, &model, sentences, own.clone(), lang) => r?,
             _ = cancelled(&cancel) => return Err(crate::transcribe::cancelled_error()),
         };
         found.extend(part);
