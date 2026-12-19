@@ -26,14 +26,14 @@ use std::sync::Arc;
 pub const CANCELLED: &str = "已取消";
 const CANCELLED_EN: &str = "Cancelled";
 
-/// The error a stopped job returns, in the interface language (the UI knows both).
+/// The error a stopped job returns, in the interface language (the UI knows them all).
 pub fn cancelled_error() -> String {
     crate::i18n::pick(CANCELLED, CANCELLED_EN).into()
 }
 
-/// Whether an error is `cancelled_error`, in either language.
+/// Whether an error is `cancelled_error`, in any language.
 pub fn is_cancelled(error: &str) -> bool {
-    error == CANCELLED || error == CANCELLED_EN
+    error == CANCELLED || error == CANCELLED_EN || crate::i18n::any_of(CANCELLED, error)
 }
 
 #[derive(Debug, Clone, Copy, Serialize)]

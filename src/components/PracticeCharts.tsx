@@ -3,26 +3,28 @@
 // darker = more; hover any day for its numbers.
 import { useRef, useState, type ReactNode } from "react";
 import type { GoalChange } from "../lib/api";
-import { isEnglish, t } from "../lib/i18n";
+import { getLang, locale, t } from "../lib/i18n";
 import { dayKey, formatDuration, goalOn, level, metGoal, shiftDay, type DayTotal } from "../lib/practice";
 
 const MIN = 60_000;
-const WEEKDAYS = "日一二三四五六"; // i18n: keep (Chinese weekday names; English ones come from Intl)
+const WEEKDAYS = "日一二三四五六"; // i18n: keep (Chinese weekday names; the other languages' come from Intl)
+/** Simplified Chinese writes its dates by hand; the other languages ask Intl. */
+const ownDates = () => getLang() !== "zh";
 
 /** "10月18日 周六" / "Sat, Oct 18". */
 const dateLabel = (ms: number) => {
   const d = new Date(ms);
-  if (isEnglish()) return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  if (ownDates()) return d.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" });
   return `${d.getMonth() + 1}月${d.getDate()}日 周${WEEKDAYS[d.getDay()]}`; // i18n: keep (English above)
 };
 
 /** Heatmap rows, Monday first: "一" … "日" / "Mon" … "Sun" (2024-01-01 was a Monday). */
 const weekdayNames = () =>
-  isEnglish() ? Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString("en-US", { weekday: "short" })) : [..."一二三四五六日"]; // i18n: keep
+  ownDates() ? Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale(), { weekday: "short" })) : [..."一二三四五六日"]; // i18n: keep
 
 /** "10月" / "Oct". */
 const monthName = (month: number) =>
-  isEnglish() ? new Date(2024, month, 1).toLocaleDateString("en-US", { month: "short" }) : `${month + 1}月`; // i18n: keep
+  ownDates() ? new Date(2024, month, 1).toLocaleDateString(locale(), { month: "short" }) : `${month + 1}月`; // i18n: keep
 
 function dayTip(ms: number, day: DayTotal | undefined, goals: GoalChange[]): ReactNode {
   const goal = goalOn(goals, dayKey(ms));

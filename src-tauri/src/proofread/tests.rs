@@ -101,10 +101,17 @@ fn only_small_exact_fixes_in_the_chunk_survive() {
 }
 
 #[test]
-fn reasons_come_in_english_when_the_interface_is() {
-    let en = super::system(true);
+fn reasons_come_in_the_interface_language() {
+    use crate::i18n::Lang;
+    let en = super::system(Lang::En);
     assert!(en.contains(super::REASON_EN));
     assert!(!en.contains("Simplified Chinese"));
     assert!(!en.contains("应为"));
-    assert_eq!(super::system(false), super::SYSTEM);
+    assert_eq!(super::system(Lang::Zh), super::SYSTEM);
+    let ja = super::system(Lang::Ja);
+    assert!(ja.contains(
+        "written in Japanese whatever the transcript's language (the learner reads Japanese)"
+    ));
+    let hant = super::system(Lang::ZhHant);
+    assert!(hant.contains("written in Traditional Chinese") && hant.contains("應為"));
 }

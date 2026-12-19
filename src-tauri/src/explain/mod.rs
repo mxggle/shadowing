@@ -1,6 +1,6 @@
 //! "解释这一句": asks the explanation model (see `ai::chat`) for a translation of
 //! one sentence and what each piece of it means and does, for a learner who
-//! reads Chinese. It only explains; nothing in the transcript changes.
+//! reads the interface language. It only explains; nothing in the transcript changes.
 
 // Manual, macOS only (the app data folder and the Keychain).
 #[cfg(all(test, target_os = "macos"))]
@@ -46,6 +46,35 @@ Reply with JSON only, no other text. For example, for 今日はちょっと散�
 - tone: how the speaker says it, for the learner to carry over when repeating it aloud (a bit reproachful, teasing, surprised, the even tone of a newsreader), in English, at most 6 words; "" if nothing stands out.
 If the sentence is in English, the translation and meanings are plain English paraphrases.
 The transcript was made by speech recognition, so if a word looks misheard, say in its note what it most likely is."#;
+
+/// The instructions in the interface language: Chinese and English as written, Traditional
+/// Chinese from the Chinese, Japanese and Korean from the English (the example stays in English,
+/// so the reply's language is spelled out).
+fn system() -> String {
+    use crate::i18n::Lang;
+    match crate::i18n::lang() {
+        Lang::Zh => SYSTEM.to_string(),
+        Lang::En => SYSTEM_EN.to_string(),
+        Lang::ZhHant => SYSTEM.replace(
+            "Simplified Chinese",
+            "Traditional Chinese (as written in Taiwan)",
+        ),
+        other => {
+            let name = other.english_name();
+            let reader = format!("a {name}-speaking language learner");
+            SYSTEM_EN
+                .replace(
+                    "If the sentence is in English, the translation and meanings are plain English paraphrases.",
+                    &format!(
+                        "Write the translation, meanings, notes and tone in {name}, not English (the example only shows the form).\nIf the sentence is in {name}, the translation and meanings are plain {name} paraphrases."
+                    ),
+                )
+                .replace("an English-speaking language learner", &reader)
+                .replace("a natural English translation", &format!("a natural {name} translation"))
+                .replace("in English", &format!("in {name}"))
+        }
+    }
+}
 
 /// Lines of the transcript sent either side of the sentence, for context only.
 const BEFORE: usize = 3;
@@ -161,8 +190,9 @@ pub async fn ask(
     sentences: &[Sentence],
     index: usize,
 ) -> Result<Explanation, String> {
+    let system = system();
     let prompt = Prompt {
-        system: crate::i18n::pick(SYSTEM, SYSTEM_EN),
+        system: &system,
         user: &user_message(sentences, index),
         max_tokens: 3072,
     };

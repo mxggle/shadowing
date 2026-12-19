@@ -146,7 +146,7 @@ struct Snapshot {
     settings: Settings,
     progress: HashMap<String, Progress>,
     guide: guide::Guide,
-    /// The interface language in use ("zh" or "en"), resolved from `settings.ui_language`.
+    /// The interface language in use ("zh", "zh-Hant", "en", "ja" or "ko"), resolved from `settings.ui_language`.
     ui_lang: &'static str,
     /// Where videos' pictures are served from (src/media.rs).
     media_base: String,
@@ -253,7 +253,7 @@ fn set_bilingual_split(state: State<AppState>, split: bool) -> Result<(), String
     state.update(|d| d.settings.bilingual_split = split)
 }
 
-/// Saves the interface language ("", "zh" or "en") and returns the language now in use.
+/// Saves the interface language ("" for the system's, or "zh", "zh-Hant", "en", "ja", "ko") and returns the language now in use.
 #[tauri::command]
 fn set_ui_language(
     app: tauri::AppHandle,

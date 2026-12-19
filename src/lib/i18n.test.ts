@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { en } from "../i18n/en";
-import { fill, plural, setLang, t } from "./i18n";
+import { DICTS, fill, plural, setLang, t } from "./i18n";
 
 afterEach(() => setLang("zh"));
 
@@ -10,6 +9,29 @@ describe("t", () => {
     setLang("en");
     expect(t("设置")).toBe("Settings");
     expect(t("还没有这条")).toBe("还没有这条");
+    setLang("ja");
+    expect(t("设置")).toBe("設定");
+    setLang("ko");
+    expect(t("设置")).toBe("설정");
+    setLang("zh-Hant");
+    expect(t("设置")).toBe("設定");
+  });
+
+  it("falls back to English, or to the Simplified for Traditional Chinese", () => {
+    const zhHant = DICTS["zh-Hant"];
+    const ja = DICTS.ja;
+    const [kept, keptJa] = [zhHant["设置"], ja["设置"]];
+    delete zhHant["设置"];
+    delete ja["设置"];
+    try {
+      setLang("ja");
+      expect(t("设置")).toBe("Settings");
+      setLang("zh-Hant");
+      expect(t("设置")).toBe("设置");
+    } finally {
+      zhHant["设置"] = kept;
+      ja["设置"] = keptJa;
+    }
   });
 
   it("fills slots in either language", () => {
@@ -21,7 +43,7 @@ describe("t", () => {
 });
 
 // Every Chinese string the interface shows goes through t() (or tk() for a key that t() looks up
-// later), and every one of those has English. Text in a line marked `i18n: keep` stays as it is
+// later), and every one of those has English, Traditional Chinese, Japanese and Korean. Text in a line marked `i18n: keep` stays as it is
 // (a language's own name, sample text in the language being learned).
 const SOURCES = import.meta.glob<string>(["../**/*.{ts,tsx}", "!../**/*.test.{ts,tsx}", "!../dev/**", "!../i18n/**"], {
   query: "?raw",
@@ -68,7 +90,7 @@ const files = Object.entries(SOURCES).map(([path, raw]) => ({ path: path.slice(3
 const keys = new Map<string, string>();
 for (const { path, code } of files) for (const m of code.matchAll(KEY)) keys.set(literal(m[1]), path);
 
-describe("English for the whole interface", () => {
+describe("every language for the whole interface", () => {
   it("leaves no Chinese outside t()", () => {
     const left: string[] = [];
     for (const { path, raw, code } of files) {
@@ -81,19 +103,23 @@ describe("English for the whole interface", () => {
     expect(left).toEqual([]);
   });
 
-  it("has English for every key", () => {
-    const missing = [...keys].filter(([key]) => !(key in en)).map(([key, path]) => `${path}: ${key}`);
-    expect(missing).toEqual([]);
+  it("has every key in every language", () => {
+    for (const [lang, dict] of Object.entries(DICTS)) {
+      const missing = [...keys].filter(([key]) => !(key in dict)).map(([key, path]) => `${lang} ${path}: ${key}`);
+      expect(missing).toEqual([]);
+    }
   });
 
   it("keeps the same slots as the Chinese", () => {
-    const wrong = Object.entries(en)
-      .filter(([key, entry]) => typeof entry === "string" && slots(key).join() !== slots(entry).join())
-      .map(([key]) => key);
-    expect(wrong).toEqual([]);
+    for (const [lang, dict] of Object.entries(DICTS)) {
+      const wrong = Object.entries(dict)
+        .filter(([key, entry]) => typeof entry === "string" && slots(key).join() !== slots(entry).join())
+        .map(([key]) => `${lang}: ${key}`);
+      expect(wrong).toEqual([]);
+    }
   });
 
-  it("has no English left for text the app no longer shows", () => {
-    expect(Object.keys(en).filter((key) => !keys.has(key))).toEqual([]);
+  it("has nothing left for text the app no longer shows", () => {
+    for (const [lang, dict] of Object.entries(DICTS)) expect(Object.keys(dict).filter((key) => !keys.has(key)).map((key) => `${lang}: ${key}`)).toEqual([]);
   });
 });

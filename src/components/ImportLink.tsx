@@ -192,7 +192,7 @@ function UrlField({ url, busy }: { url: string; busy: boolean }) {
 function Problem({ message }: { message: string }) {
   const openSettings = () => useApp.getState().showPlugins();
   // Rust's message when no plugin takes the link says where to install one.
-  const toPlugins = /设置 → 插件|Settings → Plugins/.test(message); // i18n: keep (Rust's text in either language)
+  const toPlugins = /设置 → 插件|設定 → 外掛|Settings → Plugins|設定 → プラグイン|설정 → 플러그인/.test(message); // i18n: keep (Rust's text in any language)
   return (
     <div className="mt-4 flex flex-col items-start gap-1.5">
       <p className="text-[13px] leading-relaxed text-danger">{message}</p>
