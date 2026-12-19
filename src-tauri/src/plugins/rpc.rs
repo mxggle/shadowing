@@ -24,10 +24,10 @@ fn cancel_error() -> String {
     crate::i18n::pick(CANCELLED, CANCELLED_EN).into()
 }
 
-/// Whether an error says the call was cancelled (in either language: the
+/// Whether an error says the call was cancelled (in any language: the
 /// setting may change while a plugin runs).
 pub fn is_cancelled(e: &str) -> bool {
-    e == CANCELLED || e == CANCELLED_EN
+    e == CANCELLED || e == CANCELLED_EN || crate::i18n::any_of(CANCELLED, e)
 }
 
 pub struct Process {

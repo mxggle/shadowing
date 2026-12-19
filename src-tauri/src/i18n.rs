@@ -222,4 +222,22 @@ mod tests {
             "test 1"
         );
     }
+
+    #[test]
+    fn knows_cancelled_in_every_language() {
+        // Jobs tell a stop from a failure by this text (plugins::rpc, transcribe).
+        assert!(any_of("已取消", "キャンセルしました"));
+        assert!(any_of("已取消", "취소했습니다"));
+        assert!(!any_of("已取消", "ダウンロードが止まりました"));
+        assert!(crate::plugins::rpc::is_cancelled(pick_in(
+            Lang::Ko,
+            "已取消",
+            "Cancelled"
+        )));
+        assert!(crate::transcribe::is_cancelled(pick_in(
+            Lang::Ja,
+            "已取消",
+            "Cancelled"
+        )));
+    }
 }
