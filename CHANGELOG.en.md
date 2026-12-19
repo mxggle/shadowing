@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.28.1] - 2026-12-19
 
 ### Improved
 - **Clicking a sentence no longer wipes out an A–B loop you set**: with your own A–B loop on, clicking a sentence just plays from it, and a second click doesn't turn it into a sentence loop, so your loop stays. To loop that sentence instead, use the loop button on its row or the shortcut. While a sentence or section loops, clicking another sentence still moves the loop there. Thanks to the learner who sent this in.
