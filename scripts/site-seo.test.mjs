@@ -11,7 +11,7 @@ const read = (f) => readFileSync(join(SITE, f), "utf8");
 const pages = readdirSync(SITE, { recursive: true })
   .map((f) => f.replaceAll("\\", "/"))
   .filter((f) => f.endsWith(".html") && !f.startsWith("api/"));
-const LANG_PAGES = ["index.html", "zh-tw.html", "en.html", "ja.html"];
+const LANG_PAGES = ["index.html", "zh-tw.html", "en.html", "ja.html", "ko.html"];
 
 /** 页面地址（cleanUrls：/en → en.html，/ → index.html）。 */
 const urlOf = (file) => (file === "index.html" ? `${ORIGIN}/` : `${ORIGIN}/${file.replace(/(\/?index)?\.html$/, "")}`);

@@ -2,13 +2,13 @@
 
 > Shadowing is a free, open-source (MIT) desktop app for macOS and Windows for practicing shadowing — listening to native speech and repeating it almost at the same time — with your own audio. Its core is shadow recording: record yourself saying a sentence and see your waveform lined up under the original, with how many seconds you lagged and whether you were faster or slower. It works for Japanese, English or any other language.
 
-Site in Simplified Chinese (default), Traditional Chinese, English and Japanese. Made by an independent developer; the app is under active development with frequent releases and in-app updates.
+Site in Simplified Chinese (default), Traditional Chinese, English, Japanese and Korean. Made by an independent developer; the app is under active development with frequent releases and in-app updates.
 
 ## Key facts
 
 - Platforms: macOS 11 or later on Apple Silicon; 64-bit Windows 10 or 11. No Linux version yet.
 - Price: free, no account needed. Source code: https://github.com/mxggle/shadowing
-- Interface languages: English and Simplified Chinese. Practice language: any language you have audio for.
+- Interface languages: English, Simplified Chinese, Traditional Chinese, Japanese and Korean (follows the system language). Practice language: any language you have audio for.
 - Shadow recording: "listen, then speak" or "speak along" modes; no headphones needed (the original that leaks into the mic is removed after recording); read a whole section in one go and have it split back into sentences; continuous takes and sentence-by-sentence drills.
 - Player: open a folder of audio (mp3, m4a and more) or video (mp4, mov); loop a sentence or an A–B range; change speed 0.5–2.0× without changing pitch.
 - Subtitles: SRT, VTT and LRC files with the same name are picked up; audio without subtitles can be transcribed (on the Mac with Whisper, or with a cloud service). Edit, split and merge sentences.
@@ -23,6 +23,7 @@ Site in Simplified Chinese (default), Traditional Chinese, English and Japanese.
 - [English](https://shadowing.nihongo.day/en): the same page in English
 - [日本語](https://shadowing.nihongo.day/ja): the same page in Japanese
 - [繁體中文](https://shadowing.nihongo.day/zh-tw): the same page in Traditional Chinese
+- [한국어](https://shadowing.nihongo.day/ko): the same page in Korean
 - [Plugin directory](https://shadowing.nihongo.day/plugins): available plugins and how to write one
 - [Articles (Chinese)](https://shadowing.nihongo.day/blog): development notes, e.g. how shadow recording works without headphones
 

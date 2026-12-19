@@ -6,6 +6,7 @@
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://shadowing.nihongo.day/en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://shadowing.nihongo.day/ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://shadowing.nihongo.day/ko"/>
   </url>
   <url>
     <loc>https://shadowing.nihongo.day/zh-tw</loc>
@@ -13,6 +14,7 @@
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://shadowing.nihongo.day/en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://shadowing.nihongo.day/ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://shadowing.nihongo.day/ko"/>
   </url>
   <url>
     <loc>https://shadowing.nihongo.day/en</loc>
@@ -20,6 +22,7 @@
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://shadowing.nihongo.day/en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://shadowing.nihongo.day/ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://shadowing.nihongo.day/ko"/>
   </url>
   <url>
     <loc>https://shadowing.nihongo.day/ja</loc>
@@ -27,6 +30,15 @@
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://shadowing.nihongo.day/en"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://shadowing.nihongo.day/ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://shadowing.nihongo.day/ko"/>
+  </url>
+  <url>
+    <loc>https://shadowing.nihongo.day/ko</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shadowing.nihongo.day/en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://shadowing.nihongo.day/ja"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://shadowing.nihongo.day/ko"/>
   </url>
   <url><loc>https://shadowing.nihongo.day/plugins</loc></url>
   <url><loc>https://shadowing.nihongo.day/blog</loc></url>
