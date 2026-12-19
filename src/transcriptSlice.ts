@@ -7,7 +7,7 @@ import { isLoopActive, NO_LOOP, type Loop } from "./audio/logic";
 import type { AudioEngine } from "./audio/engine";
 import { api, type Section, type TranscribeStatus, type Transcript } from "./lib/api";
 import { mergeUp, rename, sectionIndexOf, sectionLoop, sectionsOf, sectionStep, splitAt } from "./lib/sections";
-import { clickMeans, sentenceIndexAt, sentenceLoop, sentenceStart, stepTarget } from "./lib/sentences";
+import { clickMeans, isOwnLoop, sentenceIndexAt, sentenceLoop, sentenceStart, stepTarget } from "./lib/sentences";
 import type { AppState } from "./store";
 import { micOpen } from "./recordSlice";
 
@@ -179,9 +179,10 @@ export function createTranscriptSlice(
     playSentence(i) {
       if (micOpen(get())) return;
       if (!sentences()[i]) return;
-      const { loop } = get();
-      if (isLoopActive(loop)) return loopSentenceAt(i);
-      // A half-set A–B (only A) stays: clicking a sentence is how you get near where B goes.
+      const { loop, loopSentence, loopSection } = get();
+      // A sentence or section loop moves to the sentence; an A–B loop you set by hand stays,
+      // and so does a half-set one (only A): clicking a sentence is how you get near where B goes.
+      if (isLoopActive(loop) && !isOwnLoop(loop, loopSentence, loopSection)) return loopSentenceAt(i);
       startAt(i);
     },
 
@@ -195,8 +196,9 @@ export function createTranscriptSlice(
     },
 
     clickSentence(i) {
-      const { loopSentence, playing } = get();
-      if (clickMeans(i, { loopSentence, playing, at: sentenceIndexAt(sentences(), engine.time) }) === "play") return get().playSentence(i);
+      const { loopSentence, loopSection, loop, playing } = get();
+      const ownLoop = isOwnLoop(loop, loopSentence, loopSection);
+      if (clickMeans(i, { loopSentence, playing, at: sentenceIndexAt(sentences(), engine.time), ownLoop }) === "play") return get().playSentence(i);
       get().toggleSentenceLoop(i);
       get().tip("sentenceLoop");
     },
@@ -217,8 +219,8 @@ export function createTranscriptSlice(
       if (micOpen(get())) return;
       const first = sections()[k]?.start;
       if (first === undefined || !sentences()[first]) return;
-      const { loop } = get();
-      if (isLoopActive(loop)) return loopSectionAt(k);
+      const { loop, loopSentence, loopSection } = get();
+      if (isLoopActive(loop) && !isOwnLoop(loop, loopSentence, loopSection)) return loopSectionAt(k);
       startAt(first);
     },
 

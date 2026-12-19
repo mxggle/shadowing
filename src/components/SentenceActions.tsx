@@ -1,5 +1,5 @@
 import { BetweenHorizontalStart, Ellipsis, FoldVertical, Languages, Layers, PenLine, Repeat, Star } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { useKeys } from "../hooks/useKeys";
 import { t } from "../lib/i18n";
@@ -8,8 +8,8 @@ import { BookStar } from "./Book";
 import { MicButton } from "./Recorder";
 import { MenuItem, MenuSeparator } from "./ui";
 
-/** Room the 「…」 menu needs below its button before it opens upwards instead. */
-const MENU_HEIGHT = 196;
+/** Opens upwards when the menu doesn't fit below its button and there's more room above. */
+const opensUp = (below: number, above: number, height: number) => below < height && above > below;
 
 const hoverOnly = "text-muted opacity-0 group-hover:opacity-100 hover:bg-hover hover:text-fg focus-visible:opacity-100";
 const square = "grid size-[28px] place-items-center rounded-[8px] transition-[opacity,background-color,color,scale] duration-150 active:scale-90";
@@ -68,6 +68,7 @@ export function SentenceActions({ index, looping, explaining, editing, canSplit,
 function More({ index, canSplit, last, inBook, open, setOpen }: { index: number; canSplit: boolean; last: boolean; inBook: boolean; open: boolean; setOpen: (open: boolean) => void }) {
   const key = useKeys();
   const root = useRef<HTMLSpanElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const [up, setUp] = useState(false);
   const close = useCallback(() => setOpen(false), [setOpen]);
   useDismiss(open, close, root);
@@ -76,15 +77,16 @@ function More({ index, canSplit, last, inBook, open, setOpen }: { index: number;
     setOpen(false);
     action();
   };
-  const toggle = () => {
-    if (!open) {
-      // Near the bottom of the list, open upwards so the menu isn't cut off.
-      const r = root.current?.getBoundingClientRect();
-      const box = root.current?.closest(".overflow-y-auto")?.getBoundingClientRect();
-      setUp(!!r && !!box && r.bottom + MENU_HEIGHT > box.bottom);
-    }
-    setOpen(!open);
-  };
+  const toggle = () => setOpen(!open);
+  // Near the bottom of the list, open upwards so the menu isn't cut off. Measured, not
+  // guessed: longer labels (English, Japanese…) wrap and make the menu taller.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const r = root.current?.getBoundingClientRect();
+    const box = root.current?.closest(".overflow-y-auto")?.getBoundingClientRect();
+    const height = (menu.current?.offsetHeight ?? 0) + 6;
+    if (r && box) setUp(opensUp(box.bottom - r.bottom, r.top - box.top, height));
+  }, [open]);
 
   return (
     <span ref={root} className="relative">
@@ -93,6 +95,7 @@ function More({ index, canSplit, last, inBook, open, setOpen }: { index: number;
       </button>
       {open && (
         <div
+          ref={menu}
           role="menu"
           aria-label={t("更多")}
           className={`absolute right-0 z-20 w-[208px] animate-pop-in rounded-[12px] bg-raised p-1 shadow-lift ${
