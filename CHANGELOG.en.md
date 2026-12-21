@@ -4,6 +4,11 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Improved
+- **The recording card follows you to the next sentence**: with the shadow-recording card open, pressing ] / [, clicking another sentence or moving to another section takes the card to that sentence, so the record key now records the sentence you're on, with no need to click that row's mic. While a take is recording it stays put. To record one sentence after another hands-free, use Sentence drill. Thanks to the learner who sent this in.
+
 ## [0.28.1] - 2026-12-19
 
 ### Improved
