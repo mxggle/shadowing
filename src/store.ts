@@ -9,6 +9,7 @@ import { justAfterSentence, migratePace, paceActive, withPause } from "./lib/pac
 import { playKey } from "./lib/playKey";
 import { takeTrackTime } from "./lib/takes";
 import { createAnnotateSlice, type AnnotateState } from "./annotateSlice";
+import { createSummarySlice, type SummaryState } from "./summarySlice";
 import { createAnkiSlice, type AnkiState } from "./ankiSlice";
 import { createBookSlice, type BookState } from "./bookSlice";
 import { createCorrectSlice, type CorrectState } from "./correctSlice";
@@ -34,7 +35,7 @@ import { createVideoSlice, type VideoState } from "./videoSlice";
 /** The pages of settings (components/settings/Settings.tsx). */
 export type SettingsTab = "general" | "ai" | "shortcuts" | "plugins" | "about";
 
-export interface AppState extends TranscriptState, CorrectState, ReshapeState, ProofreadState, ExplainState, GuideState, PracticeState, UpdateState, RecordState, ReadingState, DrillState, ImportState, VideoState, AnnotateState, PaceState, HideState, TranslateState, BookState, AnkiState, FeedbackState, FolderState {
+export interface AppState extends TranscriptState, CorrectState, ReshapeState, ProofreadState, ExplainState, GuideState, PracticeState, UpdateState, RecordState, ReadingState, DrillState, ImportState, VideoState, AnnotateState, SummaryState, PaceState, HideState, TranslateState, BookState, AnkiState, FeedbackState, FolderState {
   ready: boolean;
   folder: FolderListing | null;
   missingFolder: string | null;
@@ -294,6 +295,7 @@ export const useApp = create<AppState>((set, get) => {
     ...createImportSlice(set, get, persistSettings),
     ...createVideoSlice(set, get, persistSettings),
     ...createAnnotateSlice(set, get),
+    ...createSummarySlice(set, get),
     ...createPaceSlice(set, get, engine, persistSettings),
     ...createHideSlice(set, get, persistSettings),
     ...createTranslateSlice(set, get, persistSettings),
@@ -386,6 +388,8 @@ export const useApp = create<AppState>((set, get) => {
       get().stopTake();
       get().cancelReading();
       get().stopReadingPlayback();
+      // Another track opens on its sentences.
+      if (track.path !== get().current?.path) set({ summaryOpen: false });
       // Picking one of your own tracks ends the practice on the sample.
       if (get().practicing && track.path !== get().sample?.path) set({ practicing: false });
       if (!playable(track)) {

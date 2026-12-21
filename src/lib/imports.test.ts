@@ -135,6 +135,7 @@ describe("downloads", () => {
       description: "",
       importers,
       annotators: [],
+      summarizers: [],
       settings: [],
       permissions: { network: [], runs: "" },
       bytes: 0,

@@ -222,6 +222,7 @@ function Suggestion({ plugin, installing, error }: { plugin: CatalogPlugin; inst
       <div className="mt-1.5 flex flex-col gap-1 text-[12px] leading-relaxed text-muted">
         <p>{plugin.description}</p>
         {runs && <p>{t("它会：{runs}", { runs })}</p>}
+        {plugin.permissions.ai && <p>{t("用 AI：字幕由应用交给你为「句子解释」选的服务。")}</p>}
         {network.length > 0 && <p>{t("联网：{hosts}", { hosts: network.join(t("、")) })}</p>}
         <p>
           {[plugin.official ? t("Shadowing 官方插件") : t("作者：{author}", { author: plugin.author }), plugin.version, aboutSize(plugin.size)]

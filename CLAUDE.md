@@ -19,7 +19,7 @@ src/                      前端
   store.ts                唯一的 Zustand store（字幕部分在 transcriptSlice.ts，改字幕在 correctSlice.ts，拆句 / 合并句在 reshapeSlice.ts，
                           AI 校对在 proofreadSlice.ts，解释句子在 explainSlice.ts，引导部分在 guideSlice.ts，
                           学习记录与每日目标在 practiceSlice.ts，跟读停顿在 paceSlice.ts，应用内更新在 updateSlice.ts，跟读录音在 recordSlice.ts（回放录音在 takePlayback.ts），整段录音在 readingSlice.ts，逐句跟读在 drillSlice.ts，
-                          插件和从链接导入在 importSlice.ts，插件在句子上的标注在 annotateSlice.ts，视频画面的设置在 videoSlice.ts，意见反馈在 feedbackSlice.ts，切换文件夹在 folderSlice.ts，加入 Anki 在 ankiSlice.ts，每句的译文在 translateSlice.ts）
+                          插件和从链接导入在 importSlice.ts，插件在句子上的标注在 annotateSlice.ts，视频画面的设置在 videoSlice.ts，意见反馈在 feedbackSlice.ts，切换文件夹在 folderSlice.ts，加入 Anki 在 ankiSlice.ts，每句的译文在 translateSlice.ts，插件做的总结和思维导图在 summarySlice.ts）
   lib/pace.ts             跟读停顿：一次放哪一段（这一句，循环里到循环的终点）、每句后停多久（不停 / 秒数 / 按句长 / 等你）、放几遍之后去哪，有单元测试
   lib/keymap.ts           快捷键：每个动作的默认键（单键）、你自己换的键（单键或组合键 `ctrl+alt+t`；交换、恢复默认、和新默认键冲突时、应用和系统已占用的组合）、按键的名字，有单元测试
   lib/sentences.ts        句子规则（当前句、句子循环、[ ] 换句、正在放的句子逐字亮到哪），有单元测试
@@ -50,6 +50,7 @@ src/                      前端
   lib/videoSync.ts        视频画面跟着声音走：每 50 毫秒比一比引擎的位置和 <video> 的；差得多就往前多跳一点（跳转要的时间，按每次落下的位置校准）再稳住；只靠跳来纠正，不改速度（WebKit 改速度会卡住半秒），速度只在你改的时候跟着一次跳转改，
                           声音比画面长时停在最后一帧，有单元测试
   lib/annotations.ts      插件标注：标注随哪些插件和选项变、插件切的段和应用自己的分段（查找、没把握、逐字高亮）怎么合在一起，有单元测试
+  lib/mindmap.ts          总结（插件做的）：要点和思维导图的每一项在音频里从哪开始、正在放的是哪一项（导图里连同上面的分支一起亮）、大的导图先收起第二层以下、复制成 Markdown，有单元测试
   lib/playKey.ts          播放条的播放 / 暂停键现在管谁（录音、整段录音、回放录音、整段回放，都没有时是主播放器）、暂停后继续时还要做什么，有单元测试
   lib/mediaKeys.ts        媒体键和耳机按键：⏯ ⏮ ⏭ 各做什么（⏯ 是播放键，⏮ ⏭ 同 [ ]）、什么时候再告诉系统在放什么，有单元测试；hooks/useMediaKeys.ts 接上 Rust
   components/             UI：Stage.tsx 主区（有字幕 = 句子列表，没有 = 循环面板；视频时多一块画面，Picture.tsx：静音的 <video>（拿掉时去掉 src，不再读文件）、拖动条、悬停时的布局按钮，PictureMask.tsx 遮字幕的模糊带，
@@ -59,6 +60,7 @@ src/                      前端
                           Explain.tsx 句子下的解释块、Translation.tsx 句子下的译文（模糊时悬停看、点一下一直显示）和字幕栏的「译文」按钮、SentenceEditor.tsx 改一句（⇧↩ 断开、⌫ / ⌦ 合并）、ReplaceBar.tsx 查找和替换、Proofread.tsx AI 校对；
                           UpdateNotice.tsx 右上角的更新提示（更新后一次的“已更新到 …”也在这里），WhatsNew.tsx 新功能（菜单、设置里打开）；Feedback.tsx 意见反馈（设置 → 版本、Mac 菜单的「发送反馈…」打开，「附上诊断信息」先列出会附上的每一行；FeedbackShots.tsx 附截图：粘贴、拖入、选择）；Recorder.tsx 句子下的跟读录音卡片（和行上的麦克风），TakeWaves.tsx 原句 / 我的两条波形，TakePeek.tsx 播放到录过的句子时展开的精简对比；
                           Reading.tsx 整段录音（开始菜单、录音时的标题条），Drill.tsx 逐句跟读（每句几遍、进行中的标题条），ReadingResult.tsx 读完的结果（段落上方一行）；
+                          Summary.tsx 总结页（字幕 ⋯ 里的「总结和思维导图」打开，代替句子列表：要点 | 思维导图、复制为 Markdown、重新生成），MindMap.tsx 思维导图（从左往右，连线是 index.css 的 .mindmap，点分支从那句放、拖背景移动）；
                           AddMenu.tsx 侧栏顶的 ＋（所有添加音频的方式，插件的导入也在这里；见 docs/plugin-ui.md 的插槽），FolderSwitcher.tsx 侧栏顶上的文件夹名和它打开的切换器（⌘O），
                           ImportLink.tsx 从链接导入的确认框（⌘V 或 ＋ 打开）、列表里下载中 / 排队 / 失败的一行；
                           Practice.tsx 学习记录面板（PracticeCharts.tsx 柱状图和日历，PracticeGoal.tsx 顶栏目标圆环和目标一行）；
@@ -136,7 +138,8 @@ src-tauri/src/
                           链接规则的主机可以是 `*`（任何网站），这种规则排在写了网站的规则后面（manifest.rs）；
                           accept.rs 插件只写暂存文件夹，应用检查文件（不收链接出去的、不是音频或视频的；有视频时用视频）后自己移进打开的文件夹，
                           字幕存成可移除的导入字幕（不放在音频旁边）；annotate.rs 标注（插件说要在句子上画什么：字上方的小字、悬停说明、下划线 / 加粗、句子下面一行；
-                          不认识的都跳过）；options.rs 插件自己的选项（select / toggle / text，存在 state.json 的 plugins）；names.rs 用标题起文件名（Windows 不允许的字符和 CON、NUL 这类名字也处理，和 src/lib/imports.ts 一样）
+                          不认识的都跳过）；summarize.rs 总结（summarize/run；插件经 ai/chat 请应用用「句子解释」的服务代问，插件拿不到 Key，一次最多 40 次，rpc.rs 的 call_serving 回答插件的请求），
+                          summary.rs 检查插件的回答（截长、去掉不存在的句号）并存在 app data 的 summaries/（字幕改过后标成 stale）；options.rs 插件自己的选项（select / toggle / text，存在 state.json 的 plugins）；names.rs 用标题起文件名（Windows 不允许的字符和 CON、NUL 这类名字也处理，和 src/lib/imports.ts 一样）
   update.rs               应用内更新（tauri-plugin-updater）：读最新 Release 的 latest.json、下载签名过的 .app.tar.gz、
                           原地替换后重启；菜单里的「检查更新…」「新功能…」和「发送反馈…」（Windows 没有应用菜单，用设置里的）
   feedback.rs             意见反馈：把写的内容（和勾上时的诊断信息：系统版本、芯片、内存、转写和解释用的服务与模型、插件；不含地址和 Key）
@@ -152,6 +155,8 @@ plugins/podcast/          「播客导入」插件：链接是 Apple Podcasts（
                           transcript.rs 选带时间的 podcast:transcript、JSON 转 WebVTT、episode.rs 找到这一集和可选的其他集），main.rs + net.rs 用系统的 curl 联网
 plugins/furigana/         「日语注音」插件：标注插件，lindera + 内嵌的 IPADIC（构建时从 Lindera.dev 下载词典），ruby.rs 把整词读音拆到各个汉字上、罗马音；
                           只标有假名的字幕。随每个版本发布的插件列在 scripts/release-plugins.sh
+plugins/summary/          「总结和思维导图」插件：总结插件，不联网（经 ai/chat 请应用问 AI）；lib.rs 把字幕编号、长的切成几部分（每部分约 1.2 万字），
+                          prompt.rs 问什么，reply.rs 宽松地读 AI 的 JSON，多部分时最后一次把各部分的话题（T1…）分成章节、要点（P1…）挑出来；words.rs 进度和出错的五种语言
 src-tauri/tauri.windows.conf.json   只在 Windows 上叠加到 tauri.conf.json 的配置（JSON Merge Patch，数组整个替换）：
                           没有 Mac 的标题栏设置的窗口、NSIS 安装包（当前用户、简体中文和英文）、WebView2 下载式引导、含 icon.ico 的图标列表、
                           更新包（createUpdaterArtifacts：安装包本身就是更新，tauri build 用更新私钥签出 .sig）

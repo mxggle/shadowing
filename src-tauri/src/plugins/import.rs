@@ -172,6 +172,8 @@ pub(super) fn open(
         "protocol": super::manifest::PROTOCOL,
         "appVersion": app.package_info().version.to_string(),
         "dataDir": data,
+        // The interface language ("zh", "zh-Hant", "en", "ja", "ko"), for what the plugin says.
+        "language": crate::i18n::current(),
         // What this app can do with a plugin's answers; plugins check before using newer things.
         "capabilities": { "annotate": super::annotate::MARKS },
     });

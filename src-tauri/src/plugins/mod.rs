@@ -1,6 +1,7 @@
 //! Plugins (docs/plugin-plan.md): folders in app data, each with a
 //! `manifest.json` and a program the app runs as a child process (rpc.rs).
-//! Extension points: 从链接导入 (import.rs, accept.rs) and 标注 (annotate.rs);
+//! Extension points: 从链接导入 (import.rs, accept.rs), 标注 (annotate.rs) and
+//! 总结 (summarize.rs, summary.rs: the plugin asks the app's AI service through the app);
 //! a plugin's own options are in options.rs.
 //! A plugin's own lasting files go in its `data/` folder, kept across updates.
 //! Installing: from the plugin list on the website (catalog.rs, get.rs), or the
@@ -19,6 +20,8 @@ mod names;
 pub mod options;
 mod os;
 pub mod rpc;
+pub mod summarize;
+pub mod summary;
 
 use crate::AppState;
 use manifest::{Importer, Manifest, Permissions};
@@ -120,6 +123,8 @@ pub struct PluginInfo {
     importers: Vec<String>,
     /// How it marks up sentences (标注: “日语注音”).
     annotators: Vec<String>,
+    /// What it summarizes into (总结: “总结和思维导图”).
+    summarizers: Vec<String>,
     /// Its own settings, with the value in use.
     settings: Vec<options::SettingInfo>,
     permissions: Permissions,
@@ -169,6 +174,12 @@ pub(super) fn list(state: &AppState) -> Vec<PluginInfo> {
                         .iter()
                         .map(|a| a.title.clone())
                         .collect(),
+                    summarizers: m
+                        .contributes
+                        .summarizers
+                        .iter()
+                        .map(|a| a.title.clone())
+                        .collect(),
                     settings: settings(state, &m),
                     name: m.name,
                     version: m.version,
@@ -185,6 +196,7 @@ pub(super) fn list(state: &AppState) -> Vec<PluginInfo> {
                     description: String::new(),
                     importers: Vec::new(),
                     annotators: Vec::new(),
+                    summarizers: Vec::new(),
                     settings: Vec::new(),
                     permissions: Permissions::default(),
                     bytes,

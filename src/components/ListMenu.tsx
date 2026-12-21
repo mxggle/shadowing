@@ -1,10 +1,11 @@
-import { Ellipsis, FileUp, Replace, SpellCheck, Trash2 } from "lucide-react";
+import { Ellipsis, FileUp, Network, Replace, SpellCheck, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { t } from "../lib/i18n";
 import { shortcut } from "../lib/platform";
 import { speakerCount } from "../lib/sentences";
 import { useApp } from "../store";
+import { canSummarize } from "../summarySlice";
 import { IconButton, MenuItem, MenuSeparator } from "./ui";
 
 /**
@@ -15,6 +16,8 @@ export function ListMenu() {
   const transcript = useApp((s) => s.transcript);
   const replacing = useApp((s) => !!s.replace);
   const proofreading = useApp((s) => !!s.proofread);
+  // 总结 comes from a plugin: no plugin, no item (docs/plugin-ui.md).
+  const summarizer = useApp(canSummarize);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -58,6 +61,12 @@ export function ListMenu() {
             hint={t("找出可能听错的字")}
             onClick={run(() => (proofreading ? s().closeProofread() : s().openProofread()))}
           />
+          {summarizer && (
+            <>
+              <MenuSeparator />
+              <MenuItem icon={icon(Network)} label={t("总结和思维导图")} hint={t("用 AI 整理整集字幕")} onClick={run(() => s().openSummary())} />
+            </>
+          )}
           <MenuSeparator />
           <MenuItem icon={icon(FileUp)} label={t("导入其他字幕文件")} onClick={run(() => void s().importTranscript())} />
           {/* Subtitles beside the audio aren't ours to remove. */}

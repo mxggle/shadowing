@@ -223,6 +223,59 @@
   }
 }
 
+/* The summary's mind map (MindMap.tsx): each list of branches hangs off its parent by a short
+   line into a vertical trunk, and each branch by a short line off the trunk. Text wraps freely. */
+.mindmap {
+  & .mm-children {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 18px;
+    margin: 0;
+    list-style: none;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 18px;
+      border-top: 1px solid var(--line-strong);
+    }
+  }
+  & .mm-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 3px 0 3px 18px;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 18px;
+      border-top: 1px solid var(--line-strong);
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      border-left: 1px solid var(--line-strong);
+    }
+    &:first-child::after {
+      top: 50%;
+    }
+    &:last-child::after {
+      bottom: 50%;
+    }
+    &:only-child::after {
+      display: none;
+    }
+  }
+}
+
 html,
 body,
 #root {

@@ -10,6 +10,7 @@ const plugin = (over: Partial<PluginInfo> = {}): PluginInfo => ({
   description: "",
   importers: [],
   annotators: ["日语注音"],
+  summarizers: [],
   settings: [{ key: "style", kind: "select", label: "注音用", options: [], value: "hiragana" }],
   permissions: { network: [], runs: "" },
   bytes: 0,

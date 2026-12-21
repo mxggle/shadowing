@@ -30,6 +30,24 @@ pub fn is_cancelled(e: &str) -> bool {
     e == CANCELLED || e == CANCELLED_EN || crate::i18n::any_of(CANCELLED, e)
 }
 
+/// Why the app didn't do what a plugin asked of it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Refused {
+    /// Not something this app answers (or not during this call).
+    Unknown,
+    /// It tried, and this went wrong; the message is shown to the user as it is.
+    Failed(String),
+}
+
+impl Refused {
+    fn error(&self) -> Value {
+        match self {
+            Refused::Unknown => json!({ "code": -32601, "message": "Method not found" }),
+            Refused::Failed(message) => json!({ "code": 1, "message": message }),
+        }
+    }
+}
+
 pub struct Process {
     child: Child,
     stdin: ChildStdin,
@@ -148,6 +166,21 @@ impl Process {
         cancel: &AtomicBool,
         notify: &mut dyn FnMut(&str, &Value),
     ) -> Result<Value, String> {
+        self.call_serving(method, params, cancel, notify, &mut |_, _| {
+            Err(Refused::Unknown)
+        })
+    }
+
+    /// The same, answering what the plugin asks of the app meanwhile (a request:
+    /// a message with a `method` and an `id`, such as `ai/chat`) with `serve`.
+    pub fn call_serving(
+        &mut self,
+        method: &str,
+        params: Value,
+        cancel: &AtomicBool,
+        notify: &mut dyn FnMut(&str, &Value),
+        serve: &mut dyn FnMut(&str, &Value) -> Result<Value, Refused>,
+    ) -> Result<Value, String> {
         let id = self.next_id;
         self.next_id += 1;
         self.send(json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }))?;
@@ -173,7 +206,11 @@ impl Process {
                 }
             }
             match self.messages.recv_timeout(Duration::from_millis(100)) {
-                Ok(msg) if msg.get("id").and_then(Value::as_u64) == Some(id) => {
+                // A response: our id and no method (a plugin's own request may reuse the number).
+                Ok(msg)
+                    if msg.get("method").is_none()
+                        && msg.get("id").and_then(Value::as_u64) == Some(id) =>
+                {
                     if asked_to_stop.is_some() {
                         return Err(cancel_error());
                     }
@@ -186,8 +223,23 @@ impl Process {
                     return Ok(msg.get("result").cloned().unwrap_or(Value::Null));
                 }
                 Ok(msg) => {
-                    if let Some(method) = msg.get("method").and_then(Value::as_str) {
-                        notify(method, msg.get("params").unwrap_or(&Value::Null));
+                    let Some(asked) = msg.get("method").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    let params = msg.get("params").unwrap_or(&Value::Null);
+                    match msg.get("id").filter(|id| !id.is_null()) {
+                        None => notify(asked, params),
+                        Some(their) => {
+                            let answer = match serve(asked, params) {
+                                Ok(result) => {
+                                    json!({ "jsonrpc": "2.0", "id": their, "result": result })
+                                }
+                                Err(refused) => {
+                                    json!({ "jsonrpc": "2.0", "id": their, "error": refused.error() })
+                                }
+                            };
+                            self.send(answer)?;
+                        }
                     }
                 }
                 Err(RecvTimeoutError::Timeout) => {

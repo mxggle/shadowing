@@ -54,6 +54,45 @@ printf '%s\n' '{"jsonrpc":"2.0","id":2,"result":{"title":"ok"}}'"#,
     }
 
     #[test]
+    fn answers_what_the_plugin_asks_meanwhile() {
+        let dir = tempfile::tempdir().unwrap();
+        // Asks twice with ids that look like the app's own (1, 2), then echoes what it got.
+        let program = script(
+            dir.path(),
+            r#"read line
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"ai/chat","params":{"user":"hi"}}'
+read answer
+printf '%s\n' '{"jsonrpc":"2.0","id":2,"method":"files/delete","params":{}}'
+read refused
+printf '{"jsonrpc":"2.0","id":1,"result":{"got":%s,"refused":%s}}\n' "$answer" "$refused""#,
+        );
+        let mut p = Process::spawn(&program, dir.path()).unwrap();
+        let never = AtomicBool::new(false);
+        let mut asked = Vec::new();
+        let result = p
+            .call_serving(
+                "summarize/run",
+                json!({}),
+                &never,
+                &mut no_notes(),
+                &mut |m: &str, v: &Value| {
+                    asked.push(m.to_string());
+                    match m {
+                        "ai/chat" => {
+                            Ok(json!({ "text": format!("echo {}", v["user"].as_str().unwrap()) }))
+                        }
+                        _ => Err(Refused::Unknown),
+                    }
+                },
+            )
+            .unwrap();
+        assert_eq!(asked, ["ai/chat", "files/delete"]);
+        assert_eq!(result["got"]["id"], 1);
+        assert_eq!(result["got"]["result"]["text"], "echo hi");
+        assert_eq!(result["refused"]["error"]["code"], -32601);
+    }
+
+    #[test]
     fn an_error_answer_becomes_its_message() {
         let dir = tempfile::tempdir().unwrap();
         let program = script(
