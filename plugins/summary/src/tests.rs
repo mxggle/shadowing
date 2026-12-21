@@ -160,3 +160,17 @@ fn writes_in_the_interface_language_or_the_spoken_one() {
     assert_eq!(words::reading("zh", 2, 5), "整理第 2/5 部分");
     assert_eq!(words::reading("de", 2, 5), "Going through part 2 of 5");
 }
+
+#[test]
+fn long_transcripts_get_longer_parts_so_the_requests_fit_the_budget() {
+    let short: Vec<String> = (0..100).map(|i| format!("[{i}] hello")).collect();
+    assert_eq!(part_size(&short), PART);
+    // Ten hours of speech: about 3.6 million characters.
+    let long: Vec<String> = (0..36_000)
+        .map(|i| format!("[{i}] {}", "x".repeat(95)))
+        .collect();
+    let got = parts(&long, part_size(&long));
+    assert!(got.len() <= MAX_PARTS, "{}", got.len());
+    // Every part and the last request, with retries to spare.
+    assert!(got.len() + 1 < BUDGET);
+}

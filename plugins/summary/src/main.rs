@@ -7,7 +7,9 @@
 use serde_json::{json, Value};
 use shadowing_summary::reply::{self, Full, Part, Whole};
 use shadowing_summary::words::{self, Say};
-use shadowing_summary::{answer, chapters, digest, lines, parts, picked, prompt, Sentence, PART};
+use shadowing_summary::{
+    answer, chapters, digest, lines, part_size, parts, picked, prompt, Sentence, BUDGET,
+};
 use std::io::{BufRead, Lines, StdinLock, Write};
 
 fn send(msg: Value) {
@@ -62,14 +64,19 @@ impl App {
         std::process::exit(0)
     }
 
-    /// Asks, and once more if the answer can't be read.
+    /// Asks, and once more if the answer can't be read and the app's budget still leaves room
+    /// for the `after` requests that must follow.
     fn ask_for<T: serde::de::DeserializeOwned>(
         &mut self,
         system: &str,
         user: &str,
         max_tokens: u32,
+        after: usize,
     ) -> Result<Option<T>, String> {
-        for _ in 0..2 {
+        for attempt in 0..2 {
+            if attempt == 1 && self.asked as usize + 1 + after > BUDGET {
+                break;
+            }
             let text = self.ask(system, user, max_tokens)?;
             match reply::parse::<T>(&text) {
                 Ok(read) => return Ok(Some(read)),
@@ -90,7 +97,8 @@ impl App {
             return Err(words::say(lang, Say::Empty).into());
         }
         let unreadable = || words::say(lang, Say::Unreadable).to_string();
-        let pieces = parts(&lines(&sentences), PART);
+        let numbered = lines(&sentences);
+        let pieces = parts(&numbered, part_size(&numbered));
         let steps = pieces.len() + usize::from(pieces.len() > 1);
 
         if let [only] = pieces.as_slice() {
@@ -100,6 +108,7 @@ impl App {
                     &prompt::full(&write_in),
                     &prompt::transcript(title, only),
                     4096,
+                    0,
                 )?
                 .ok_or_else(unreadable)?;
             return Ok(answer(
@@ -114,10 +123,17 @@ impl App {
         for (k, piece) in pieces.iter().enumerate() {
             progress(&words::reading(lang, k + 1, pieces.len()), k, steps);
             let system = prompt::part(&write_in, k + 1, pieces.len());
-            let part: Part = self
-                .ask_for(&system, &prompt::transcript(title, piece), 3072)?
-                .ok_or_else(unreadable)?;
-            said.push(part);
+            // The parts after this one, and the last request.
+            let after = pieces.len() - k;
+            // A part whose answer can't be read is left out: the others still make a summary.
+            if let Some(part) =
+                self.ask_for::<Part>(&system, &prompt::transcript(title, piece), 3072, after)?
+            {
+                said.push(part);
+            }
+        }
+        if said.is_empty() {
+            return Err(unreadable());
         }
         progress(words::say(lang, Say::Writing), pieces.len(), steps);
         let (text, points, topics) = digest(&said);
@@ -126,6 +142,7 @@ impl App {
                 &prompt::whole(&write_in),
                 &prompt::digest(title, &text),
                 3072,
+                0,
             )?
             // The parts are still worth showing as they are.
             .unwrap_or_else(|| Whole {

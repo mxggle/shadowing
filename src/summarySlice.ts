@@ -48,13 +48,18 @@ export function createSummarySlice(set: Set, get: Get): SummaryState {
       const path = get().current?.path;
       if (!path || !get().transcript) return;
       set({ summaryOpen: true });
-      if (get().summaries[path]) return;
-      put(path, { state: "loading" });
+      const before = get().summaries[path];
+      if (before?.state === "running") return;
+      // Asked every time it opens: the subtitles may have been corrected, cut or joined, or removed and
+      // imported again since, and only the kept copy knows (it says `stale`). What's on screen stays meanwhile.
+      if (!before) put(path, { state: "loading" });
       api.plugins
         .summary(path)
         .catch(() => null)
         .then((value) => {
-          if (get().summaries[path]?.state === "loading") put(path, value ? { state: "done", value } : { state: "none" });
+          const now = get().summaries[path]?.state;
+          if (now === "running" || now === "failed") return;
+          put(path, value ? { state: "done", value } : { state: "none" });
         });
     },
 

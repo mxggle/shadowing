@@ -14,6 +14,16 @@ use serde_json::{json, Value};
 /// A part's transcript, in characters. Long enough that an hour of speech is a
 /// handful of parts, short enough for any service's context and a quick answer.
 pub const PART: usize = 12_000;
+/// The app answers at most this many AI requests a run (summarize.rs, MAX_ASKS).
+pub const BUDGET: usize = 40;
+/// At most this many parts, so every part and the last request fit in the budget with room to retry.
+pub const MAX_PARTS: usize = 30;
+
+/// How long a part is for a transcript this long: `PART`, or longer so there are at most `MAX_PARTS`.
+pub fn part_size(lines: &[String]) -> usize {
+    let total: usize = lines.iter().map(|l| l.chars().count() + 1).sum();
+    PART.max(total.div_ceil(MAX_PARTS - 1))
+}
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Sentence {
