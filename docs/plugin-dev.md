@@ -4,7 +4,6 @@
 
 这份文档写的是**插件协议 1**（Shadowing 0.9.0 起）。参考实现是 [YouTube 导入](../plugins/youtube/)（Rust，几百行）、
 [播客导入](../plugins/podcast/)（Rust，读 RSS，用系统的 curl 下载）和 [日语注音](../plugins/furigana/)（Rust，一百多行加上词典）。
-为什么这样设计、以后的计划，见 [plugin-plan.md](plugin-plan.md)。
 
 ## 插件是什么
 

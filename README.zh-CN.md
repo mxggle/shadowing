@@ -85,8 +85,6 @@ npm run dev          # 浏览器 + mock 后端，只用来调 UI
 npm run smoke -- <文件夹>   # 构建调试版，在真实应用里跑自测（先用 scripts/make-fixtures.sh 生成测试音频）
 ```
 
-代码结构、约定和手动测试方法见 [CLAUDE.md](CLAUDE.md)，产品目标见 [PRODUCT.md](PRODUCT.md)，当前进度和哪些还没验证见 [PROGRESS.md](PROGRESS.md)。
-
 ## 隐私
 
 - 应用只访问你在对话框里选择的文件夹，加上自带的示例。

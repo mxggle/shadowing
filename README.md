@@ -115,9 +115,6 @@ npm run dev          # browser + mock backend, for UI work only
 npm run smoke -- <folder>   # build a debug app and run the in-app self-test (make test audio with scripts/make-fixtures.sh)
 ```
 
-Code structure, conventions and manual tests are in [CLAUDE.md](CLAUDE.md), the product goals in [PRODUCT.md](PRODUCT.md),
-and what's done and what's still unverified in [PROGRESS.md](PROGRESS.md). These are written in Chinese.
-
 ## Privacy
 
 - The app can only open folders you choose in the open dialog, plus its built-in samples.
