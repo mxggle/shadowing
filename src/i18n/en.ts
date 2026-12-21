@@ -12,5 +12,6 @@ import { book } from "./en/book";
 import { feedback } from "./en/feedback";
 import { anki } from "./en/anki";
 import { summary } from "./en/summary";
+import { support } from "./en/support";
 
-export const en: Record<string, Entry> = { ...app, ...guide, ...settings, ...player, ...record, ...library, ...pace, ...book, ...feedback, ...anki, ...summary };
+export const en: Record<string, Entry> = { ...app, ...guide, ...settings, ...player, ...record, ...library, ...pace, ...book, ...feedback, ...anki, ...summary, ...support };

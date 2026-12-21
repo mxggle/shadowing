@@ -25,6 +25,7 @@ mod smoke;
 mod speakers;
 mod store;
 mod subtitles;
+mod support;
 mod timing;
 mod transcribe;
 mod transcript;
@@ -449,6 +450,7 @@ pub fn run() {
             feedback::feedback_diagnostics,
             feedback::feedback_send,
             feedback_shots::feedback_dropped,
+            support::support_open,
             plugins::plugins_list,
             plugins::install::plugins_pick,
             plugins::install::plugins_install,

@@ -12,5 +12,6 @@ import { book } from "./ja/book";
 import { feedback } from "./ja/feedback";
 import { anki } from "./ja/anki";
 import { summary } from "./ja/summary";
+import { support } from "./ja/support";
 
-export const ja: Dict = { ...app, ...guide, ...settings, ...player, ...record, ...library, ...pace, ...book, ...feedback, ...anki, ...summary };
+export const ja: Dict = { ...app, ...guide, ...settings, ...player, ...record, ...library, ...pace, ...book, ...feedback, ...anki, ...summary, ...support };
