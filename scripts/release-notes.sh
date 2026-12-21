@@ -20,6 +20,7 @@ repo="${GITHUB_REPOSITORY:-mxggle/shadowing}"
 plugin_version=$(node -p 'require("./plugins/youtube/manifest.json").version')
 furigana_version=$(node -p 'require("./plugins/furigana/manifest.json").version')
 podcast_version=$(node -p 'require("./plugins/podcast/manifest.json").version')
+summary_version=$(node -p 'require("./plugins/summary/manifest.json").version')
 
 # Everything under "## [X.Y.Z] - date" up to the next version heading or the link list at the end.
 section=$(awk -v v="$version" '
@@ -44,6 +45,7 @@ plugins_section() {
 Plugins are installed in the app: Settings → Plugins → Available, then Install. When you paste a link that no installed plugin can import (a YouTube video, a podcast), the import dialog also suggests a plugin that can: click "Install and load this link".
 
 - Podcast import $podcast_version: paste an Apple Podcasts, RSS or audio file link to import an episode's original audio, with the show's own subtitles when it has them.
+- Summary and mind map $summary_version: turns a whole episode into a summary, key points and a mind map, each linked back to its sentence, with the AI service you set up for explanations.
 - YouTube import $plugin_version: imports a video's audio (m4a, not re-encoded) and human-made subtitles, optionally with the picture. The first use downloads yt-dlp from GitHub (about 51 MB on a Mac, 18 MB on Windows).
 - Japanese furigana $furigana_version: shows readings above the kanji in Japanese subtitles.
 

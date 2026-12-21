@@ -56,6 +56,7 @@ jobs:
             plugins/youtube
             plugins/furigana
             plugins/podcast
+            plugins/summary
           key: installer
 
       - name: Version

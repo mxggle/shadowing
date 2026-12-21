@@ -4,6 +4,12 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Added
+- **Podcast summary and mind map (plugin)**: install the official “Summary and mind map” plugin (Settings → Plugins), then choose Summary and mind map from the subtitles' ⋯ to turn a whole episode into a short summary, key points and a mind map. Every point and branch has its time: click it to play from that sentence, and the one playing lights up. Drag the map to move it, scroll or pinch to zoom, or fit it to the window in one click. You can copy it all as Markdown. It uses the AI service you chose for explanations, and what it makes is kept, so it isn't paid for twice. Plugins can now use the app's AI service too (the app does the asking; plugins never see the key).
+- **Buy the developer a coffee**: a small coffee cup in the top bar, and a small card at the bottom of the welcome screen, Practice log, Settings → About and What's new. It opens Buy Me a Coffee, or shows a WeChat code to scan with your phone (shown right away in Simplified Chinese, one click away in other languages). It never pops up by itself and never covers your practice; no pressure at all.
+
 ## [0.28.2] - 2026-12-21
 
 ### Improved

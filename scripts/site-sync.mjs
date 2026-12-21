@@ -153,7 +153,7 @@ export function syncPlugins(list, release, manifests, today) {
       version: m.version,
       minAppVersion: m.minAppVersion ?? "0.9.0",
       released: today,
-      permissions: { network: m.permissions?.network ?? [], runs: m.permissions?.runs ?? "" },
+      permissions: { network: m.permissions?.network ?? [], runs: m.permissions?.runs ?? "", ...(m.contributes?.summarizers?.length ? { ai: true } : {}) },
       packages: z.packages,
     });
   }

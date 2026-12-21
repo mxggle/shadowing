@@ -12,6 +12,7 @@ repo="${GITHUB_REPOSITORY:-mxggle/shadowing}"
 plugin_version=$(node -p 'require("./plugins/youtube/manifest.json").version')
 furigana_version=$(node -p 'require("./plugins/furigana/manifest.json").version')
 podcast_version=$(node -p 'require("./plugins/podcast/manifest.json").version')
+summary_version=$(node -p 'require("./plugins/summary/manifest.json").version')
 
 # Everything under "## [X.Y.Z] - date" up to the next version heading or the link list at the end.
 section=$(awk -v v="$version" '
@@ -62,6 +63,7 @@ if [ -n "$win_sha" ]; then
 插件在应用里安装：设置 → 插件 →「可以安装」，点「安装」。粘贴一个还没有插件能导入的链接（YouTube 视频、播客）时，导入框里也会直接推荐能导入它的插件，点「安装并读取这个链接」。
 
 - 播客导入 $podcast_version：粘贴 Apple Podcasts、RSS 或音频文件的链接，导入一集的原始音频，节目自带字幕时一起导入。
+- 总结和思维导图 $summary_version：把一整集整理成总结、要点和思维导图，每一项都能点回原文那一句；用你为「句子解释」设置的 AI 服务。
 - YouTube 导入 $plugin_version：导入视频的音频（m4a，不转码）和人工字幕，也可以连画面一起。第一次用时会从 GitHub 下载 yt-dlp（Mac 上约 51 MB，Windows 上约 18 MB）。
 - 日语注音 $furigana_version：在日语字幕的汉字上方标出读音。
 
@@ -75,6 +77,7 @@ else
 插件在应用里安装：设置 → 插件 →「可以安装」，点「安装」。粘贴一个还没有插件能导入的链接（YouTube 视频、播客）时，导入框里也会直接推荐能导入它的插件，点「安装并读取这个链接」。
 
 - 播客导入 $podcast_version：粘贴 Apple Podcasts、RSS 或音频文件的链接，导入一集的原始音频，节目自带字幕时一起导入。
+- 总结和思维导图 $summary_version：把一整集整理成总结、要点和思维导图，每一项都能点回原文那一句；用你为「句子解释」设置的 AI 服务。
 - YouTube 导入 $plugin_version：导入视频的音频（m4a，不转码）和人工字幕，也可以连画面一起。第一次用时会从 GitHub 下载 yt-dlp（Mac 上约 51 MB，Windows 上约 18 MB）。
 - 日语注音 $furigana_version：在日语字幕的汉字上方标出读音。
 

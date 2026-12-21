@@ -11,7 +11,7 @@ export function PluginOption({ plugin, setting, onChange, onError }: {
   onChange: (list: PluginInfo[]) => void;
   onError: (message: string | null) => void;
 }) {
-  const label = (text: string) => plugin === "furigana" ? readingLabel(text) : text;
+  const label = (text: string) => (plugin === "furigana" || plugin === "summary" ? readingLabel(text) : text);
   const pick = async (value: string | boolean) => {
     try {
       onChange(await api.plugins.setSetting(plugin, setting.key, value));

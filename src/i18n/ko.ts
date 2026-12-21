@@ -11,5 +11,7 @@ import { pace } from "./ko/pace";
 import { book } from "./ko/book";
 import { feedback } from "./ko/feedback";
 import { anki } from "./ko/anki";
+import { summary } from "./ko/summary";
+import { support } from "./ko/support";
 
-export const ko: Dict = { ...app, ...guide, ...settings, ...player, ...record, ...library, ...pace, ...book, ...feedback, ...anki };
+export const ko: Dict = { ...app, ...guide, ...settings, ...player, ...record, ...library, ...pace, ...book, ...feedback, ...anki, ...summary, ...support };

@@ -516,6 +516,46 @@ export interface UpdateProgress {
   total: number | null;
 }
 
+/** What a plugin says it does; `ai`: it asks the AI service set up for 句子解释 (the app does the asking, with the subtitles). */
+export interface Permissions {
+  network: string[];
+  runs: string;
+  ai?: boolean;
+}
+
+/** A key point, or a branch of a summary's mind map; `at` is the sentence it starts at. */
+export interface SummaryPoint {
+  text: string;
+  at?: number;
+}
+
+export interface SummaryNode extends SummaryPoint {
+  children?: SummaryNode[];
+}
+
+/** What a 总结 plugin made of a track's transcript (src-tauri/src/plugins/summary.rs). */
+export interface Summary {
+  title: string;
+  summary: string;
+  points: SummaryPoint[];
+  /** The mind map's branches; its root is the title. */
+  outline: SummaryNode[];
+  /** The plugin's name, and the AI service and model it asked (“DeepSeek · deepseek-chat”). */
+  plugin: string;
+  source: string;
+  lang: string;
+  /** The subtitles changed since it was made. */
+  stale: boolean;
+}
+
+/** `summary:progress`: what the plugin is doing, `done` of `total` steps. */
+export interface SummaryProgress {
+  path: string;
+  message: string;
+  done: number;
+  total: number;
+}
+
 /** An installed plugin (src-tauri/src/plugins). */
 export interface PluginInfo {
   id: string;
@@ -527,9 +567,11 @@ export interface PluginInfo {
   importers: string[];
   /** How it marks up sentences (标注), e.g. “日语注音”. */
   annotators: string[];
+  /** What it makes of a whole transcript (总结), e.g. “总结和思维导图”. */
+  summarizers: string[];
   /** Its own options, drawn in 设置 → 插件, with the value in use. */
   settings: PluginSetting[];
-  permissions: { network: string[]; runs: string };
+  permissions: Permissions;
   /** Disk used, with the tools it downloaded. */
   bytes: number;
   /** Why it can't be used, when it can't. */
@@ -568,7 +610,7 @@ export interface PluginOffer {
   version: string;
   author: string;
   description: string;
-  permissions: { network: string[]; runs: string };
+  permissions: Permissions;
   /** The installed version it replaces. */
   replacing: string | null;
 }
@@ -583,7 +625,7 @@ export interface CatalogPlugin {
   /** Sites it imports from (“YouTube”). */
   imports: string[];
   version: string;
-  permissions: { network: string[]; runs: string };
+  permissions: Permissions;
   /** Download size in bytes. */
   size: number;
   /** The version installed now, if any. */
@@ -793,6 +835,10 @@ export const api = {
     /** A file just dropped on the window (Rust only reads paths from its own drop event). */
     dropped: (path: string) => invoke<ArrayBuffer>("feedback_dropped", { path }),
   },
+  support: {
+    /** Opens Buy Me a Coffee in the browser; Rust has the link (src-tauri/src/support.rs). */
+    open: () => invoke<void>("support_open"),
+  },
   plugins: {
     list: () => invoke<PluginInfo[]>("plugins_list"),
     /** The native folder picker; what the plugin is, or null when cancelled. Nothing is installed yet. */
@@ -807,6 +853,11 @@ export const api = {
     installListed: (id: string) => invoke<PluginInfo[]>("plugins_install_listed", { id }),
     remove: (id: string) => invoke<PluginInfo[]>("plugins_remove", { id }),
     setSetting: (id: string, key: string, value: string | boolean) => invoke<PluginInfo[]>("plugins_set_setting", { id, key, value }),
+    /** The summarizing plugin's summary, key points and mind map of a track (asks the AI; progress: `summary:progress`). */
+    summarize: (path: string) => invoke<Summary>("plugins_summarize", { path }),
+    summarizeCancel: () => invoke<void>("plugins_summarize_cancel"),
+    /** The summary kept for a track, if one was made. */
+    summary: (path: string) => invoke<Summary | null>("plugins_summary", { path }),
     /** What the annotating plugins mark on each sentence (empty when none does). */
     annotate: (texts: string[]) => invoke<Annotation[]>("plugins_annotate", { texts }),
   },

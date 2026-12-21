@@ -80,6 +80,7 @@ jobs:
             plugins/youtube
             plugins/furigana
             plugins/podcast
+            plugins/summary
 
       - name: Tools
         run: |

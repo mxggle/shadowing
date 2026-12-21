@@ -25,6 +25,7 @@ import { SectionHeading, SectionMenu } from "./Sections";
 import { HiddenLine, HideTextButton } from "./HideText";
 import { hasRuby, SaidText, SentenceText, UnsureCount, useAnnotation } from "./SentenceText";
 import { SentenceActions } from "./SentenceActions";
+import { SummaryView } from "./Summary";
 import { TakePeek } from "./TakePeek";
 import { TranslationButton, TranslationLine } from "./Translation";
 
@@ -36,6 +37,12 @@ import { TranslationButton, TranslationLine } from "./Translation";
  * section (对话段落) gets a heading above each; any sentence can start a new one.
  */
 export function SentenceList() {
+  // 总结 takes the list's place while it's open (from ⋯); reading aloud or a drill brings the list back.
+  const summary = useApp((s) => s.summaryOpen && !s.live && !s.drill);
+  return summary ? <SummaryView /> : <Sentences />;
+}
+
+function Sentences() {
   const sentences = useApp((s) => s.transcript?.sentences ?? []);
   const active = useApp((s) => {
     if (!s.transcript) return -1;

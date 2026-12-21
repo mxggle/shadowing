@@ -71,6 +71,7 @@ function ListedRow({ plugin, onChange }: { plugin: CatalogPlugin; onChange: (lis
         <div className="mt-2 rounded-[10px] bg-fill px-4 py-3">
           <div className="flex flex-col gap-1 text-[12px] leading-relaxed text-muted">
             {runs && <p>{t("它会：{runs}", { runs })}</p>}
+            {plugin.permissions.ai && <p>{t("用 AI：字幕由应用交给你为「句子解释」选的服务。")}</p>}
             {network.length > 0 ? <p>{t("联网：{hosts}", { hosts: network.join(t("、")) })}</p> : <p>{t("不联网。")}</p>}
             <p className="text-fg">
               {isWindows ? t("插件是运行在这台电脑上的程序，可以读写你的文件。只安装你信任的插件。") : t("插件是运行在这台 Mac 上的程序，可以读写你的文件。只安装你信任的插件。")}

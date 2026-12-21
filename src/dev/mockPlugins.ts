@@ -2,7 +2,7 @@
 // a link resolves after a moment, and a download adds a track to the folder.
 import { emit } from "@tauri-apps/api/event";
 import { fresh } from "./mockSamples";
-import type { Annotation, CatalogPlugin, FolderListing, ImportStatus, PluginInfo, Resolved } from "../lib/api";
+import type { Annotation, CatalogPlugin, FolderListing, ImportStatus, PluginInfo, Resolved, Summary, SummaryProgress } from "../lib/api";
 
 const INSTALLED: PluginInfo[] = [
   {
@@ -13,6 +13,7 @@ const INSTALLED: PluginInfo[] = [
     description: "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹。只下载你有权使用的内容。",
     importers: ["YouTube"],
     annotators: [],
+    summarizers: [],
     settings: [],
     permissions: { network: ["youtube.com", "googlevideo.com", "github.com"], runs: "第一次使用时下载 yt-dlp" },
     bytes: 126_400_000,
@@ -26,6 +27,7 @@ const INSTALLED: PluginInfo[] = [
     description: "在日语句子的汉字上方标出读音：平假名、片假名或罗马音。词典（IPADIC）在插件里，不联网。",
     importers: [],
     annotators: ["日语注音"],
+    summarizers: [],
     settings: [
       {
         key: "style",
@@ -41,6 +43,31 @@ const INSTALLED: PluginInfo[] = [
     ],
     permissions: { network: [], runs: "只在这台电脑上分词、查读音，不下载、不运行别的程序" },
     bytes: 48_500_000,
+    problem: null,
+  },
+  {
+    id: "summary",
+    name: "总结和思维导图",
+    version: "0.1.0",
+    author: "Shadowing",
+    description: "把一整集播客（或任何有字幕的音频）整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你在设置里为「句子解释」选的 AI 服务。",
+    importers: [],
+    annotators: [],
+    summarizers: ["总结和思维导图"],
+    settings: [
+      {
+        key: "language",
+        kind: "select",
+        label: "总结用的语言",
+        value: "interface",
+        options: [
+          { value: "interface", label: "界面的语言" },
+          { value: "original", label: "原文的语言" },
+        ],
+      },
+    ],
+    permissions: { network: [], runs: "不联网、不运行别的程序；字幕由应用发给你设置的 AI 服务", ai: true },
+    bytes: 610_000,
     problem: null,
   },
 ];
@@ -143,6 +170,56 @@ function podcast(url: string): Resolved {
   };
 }
 
+/** What the 总结 plugin would make of the mock 天気の話 dialogue (by sentence number). */
+const SUMMARY: Omit<Summary, "source" | "lang" | "stale"> = {
+  title: "雨天的早上和周末野餐的约定",
+  summary:
+    "两个人从早上的雨聊起：一个人忘了带伞，另一个人提出陪他一起走到车站。接着话题转到周末：天气预报说会放晴、气温也会上升，两人约好去公园野餐、自己做便当，还提醒彼此别忘了防晒。",
+  points: [
+    { text: "早上一直在下雨，其中一个人出门忘了带伞。", at: 4 },
+    { text: "另一个人主动提出一起走到车站，对方连声道谢。", at: 5 },
+    { text: "天气预报说周末会放晴，气温也会上升。", at: 7 },
+    { text: "两人打算周末去公园野餐，自己做便当带去。", at: 8 },
+    { text: "天热紫外线强，出门要记得涂防晒霜。", at: 11 },
+  ],
+  outline: [
+    { text: "开场", at: 0, children: [{ text: "早上的问候", at: 0 }, { text: "今天聊天气", at: 1 }] },
+    {
+      text: "下雨的早上",
+      at: 2,
+      children: [
+        { text: "从早上就在下雨", at: 2 },
+        { text: "忘了带伞", at: 4 },
+        { text: "一起走到车站", at: 5, children: [{ text: "道谢：助かります", at: 6 }] },
+      ],
+    },
+    {
+      text: "周末的计划",
+      at: 7,
+      children: [
+        { text: "听说会放晴", at: 7 },
+        { text: "去公园野餐", at: 8, children: [{ text: "自己做便当", at: 9 }] },
+        { text: "气温会上升", at: 10, children: [{ text: "别忘了防晒", at: 11 }] },
+      ],
+    },
+  ],
+  plugin: "总结和思维导图",
+};
+const summaries = new Map<string, Summary>();
+
+async function summarize(path: string): Promise<Summary> {
+  cancelled = false;
+  const steps = ["整理第 1/2 部分", "整理第 2/2 部分", "写总结和思维导图"];
+  for (const [k, message] of steps.entries()) {
+    void emit("summary:progress", { path, message, done: k, total: steps.length } satisfies SummaryProgress);
+    await wait(900);
+    if (cancelled) throw "已取消";
+  }
+  const made = { ...SUMMARY, source: "DeepSeek · deepseek-chat", lang: "zh", stale: false };
+  summaries.set(path, made);
+  return made;
+}
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const status = (s: ImportStatus) => void emit("import:status", s);
 let cancelled = false;
@@ -172,9 +249,16 @@ export async function mockPlugins(cmd: string, a: Record<string, never>, folder:
       if (!plugins.some((p) => p.id === a.id))
         plugins = [
           ...plugins,
-          INSTALLED.find((p) => p.id === a.id) ?? { ...PODCAST, importers: ["播客"], annotators: [], settings: [], bytes: 1_400_000, problem: null },
+          INSTALLED.find((p) => p.id === a.id) ?? { ...PODCAST, importers: ["播客"], annotators: [], summarizers: [], settings: [], bytes: 1_400_000, problem: null },
         ];
       return plugins;
+    case "plugins_summarize":
+      return summarize(a.path);
+    case "plugins_summarize_cancel":
+      cancelled = true;
+      return null;
+    case "plugins_summary":
+      return summaries.get(a.path) ?? null;
     case "plugins_annotate":
       await wait(300);
       return plugins.some((p) => p.id === "furigana") ? annotate(a.texts) : (a.texts as string[]).map(() => ({}));

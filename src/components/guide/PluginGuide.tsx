@@ -72,6 +72,9 @@ function PluginGuide({ plugin, installed, close }: { plugin: PluginInfo; install
             <p>{t("在侧栏点「＋」→「从链接导入」，粘贴链接后点「读取」。支持：{sites}。", { sites: plugin.importers.join(t("、")) })}</p>
           )}
           {readings && <ReadingPreview plugin={plugin} />}
+          {plugin.summarizers.length > 0 && (
+            <p className="mb-3 text-[13px] leading-relaxed">{t("打开一个有字幕的音频，点字幕右上角的「⋯」→「总结和思维导图」。总结用你为「句子解释」选的 AI 服务，做好的会存下来。")}</p>
+          )}
           {plugin.settings.map((s) => (
             <PluginOption key={s.key} plugin={plugin.id} setting={s} onChange={setPlugins} onError={setError} />
           ))}

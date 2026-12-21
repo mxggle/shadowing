@@ -109,6 +109,7 @@ function Offer({ offer, onInstall, onCancel }: { offer: PluginOffer; onInstall: 
         {offer.author && <p>{t("作者：{author}", { author: offer.author })}</p>}
         {offer.description && <p>{offer.description}</p>}
         {runs && <p>{t("它会：{runs}", { runs })}</p>}
+        {offer.permissions.ai && <p>{t("用 AI：字幕由应用交给你为「句子解释」选的服务。")}</p>}
         {network.length > 0 && <p>{t("联网：{hosts}", { hosts: network.join(t("、")) })}</p>}
         {offer.replacing && <p>{t("会替换已安装的 {name}。", { name: offer.replacing })}</p>}
         <p className="text-fg">
@@ -162,6 +163,7 @@ function PluginRow({ plugin, update, onChange, onGuide }: { plugin: PluginInfo; 
         <p className="mt-0.5 text-[11px] text-faint">
           {plugin.importers.length > 0 && <>{t("可以导入：{kinds}", { kinds: plugin.importers.join(t("、")) })} · </>}
           {plugin.annotators.length > 0 && <>{t("标注句子：{kinds}", { kinds: plugin.annotators.join(t("、")) })} · </>}
+          {plugin.summarizers.length > 0 && <>{t("总结：{kinds}", { kinds: plugin.summarizers.join(t("、")) })} · </>}
           {t("占用")} <span className="tabular font-mono">{plugin.bytes < 1e6 ? t("不到 1 MB") : formatBytes(plugin.bytes)}</span>
         </p>
         {plugin.settings.map((s) => (

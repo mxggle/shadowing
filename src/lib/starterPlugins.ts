@@ -13,6 +13,7 @@ const BLURBS: Record<string, [string, string]> = {
   youtube: [tk("YouTube 导入"), tk("粘贴 YouTube 链接，导入视频的声音和字幕，也可以连画面一起。")],
   podcast: [tk("播客导入"), tk("粘贴播客的链接（Apple Podcasts、RSS），导入一集的音频，有字幕时一起导入。")],
   furigana: [tk("日语注音"), tk("在日语句子的汉字上方标出读音：平假名、片假名或罗马音。")],
+  summary: [tk("总结和思维导图"), tk("把一整集播客整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你为「句子解释」选的 AI 服务。")],
 };
 
 /**

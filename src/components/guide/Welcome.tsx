@@ -1,6 +1,7 @@
 import { Folder, FolderOpen, Pause, Pin, Repeat } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { useApp } from "../../store";
+import { SupportCard } from "../SupportEntry";
 import { TextLink } from "../ui";
 import { Onboarding } from "./Onboarding";
 
@@ -39,6 +40,7 @@ function Returning() {
           <TextLink className="mt-5" onClick={() => void startPractice()}>
             {t("先用示例练一下")}
           </TextLink>
+          <SupportCard className="mt-10 max-w-[340px]" />
         </div>
         <Preview language={guide.language === "en" ? "en" : "ja"} />
       </div>

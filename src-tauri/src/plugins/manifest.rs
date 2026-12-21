@@ -36,6 +36,8 @@ pub struct Contributes {
     #[serde(default)]
     pub annotators: Vec<Annotator>,
     #[serde(default)]
+    pub summarizers: Vec<Summarizer>,
+    #[serde(default)]
     pub settings: Vec<super::options::Setting>,
 }
 
@@ -44,7 +46,7 @@ impl Contributes {
     /// version (an extension point this app doesn't have, or no longer has) still
     /// installs, but settings says why it does nothing.
     pub fn usable(&self) -> bool {
-        !self.importers.is_empty() || !self.annotators.is_empty()
+        !self.importers.is_empty() || !self.annotators.is_empty() || !self.summarizers.is_empty()
     }
 }
 
@@ -60,6 +62,14 @@ pub fn unusable() -> &'static str {
 /// sentences it has something for.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Annotator {
+    pub id: String,
+    pub title: String,
+}
+
+/// 总结: the plugin turns a whole transcript into a summary, key points and a
+/// mind map (summarize.rs), asking the app's AI service (`ai/chat`) on the way.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Summarizer {
     pub id: String,
     pub title: String,
 }
@@ -81,6 +91,10 @@ pub struct Permissions {
     pub network: Vec<String>,
     #[serde(default)]
     pub runs: String,
+    /// It asks the AI service set up for 句子解释, sending it the subtitles. Not the
+    /// plugin's to say: true whenever it summarizes (the only thing that may ask).
+    #[serde(default)]
+    pub ai: bool,
 }
 
 /// The `main` keys this computer runs, best first: `{os}-{arch}`. Windows on Arm
@@ -147,6 +161,8 @@ impl Manifest {
             env!("CARGO_PKG_VERSION")
         };
         manifest.check(version)?;
+        let mut manifest = manifest;
+        manifest.permissions.ai = !manifest.contributes.summarizers.is_empty();
         Ok(manifest)
     }
 

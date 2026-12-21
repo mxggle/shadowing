@@ -11,6 +11,7 @@ import { Button, fieldClass, TextLink } from "../ui";
 import { ActionRow, Group, Intro, Row } from "./parts";
 import { ProviderSetup } from "./ProviderSetup";
 import { RecordingsRow } from "./Recordings";
+import { SupportCard } from "../SupportEntry";
 
 /** Each language by its own name; only 跟随系统 is translated. */
 const LANGUAGES: { value: LangSetting; label: string }[] = [
@@ -149,6 +150,7 @@ export function AboutPage() {
           onClick={() => useApp.getState().setFeedbackOpen(true)}
         />
       </Group>
+      <SupportCard />
     </>
   );
 }

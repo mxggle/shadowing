@@ -25,6 +25,7 @@ mod smoke;
 mod speakers;
 mod store;
 mod subtitles;
+mod support;
 mod timing;
 mod transcribe;
 mod transcript;
@@ -365,6 +366,7 @@ pub fn run() {
             app.manage(proofread::Proofreading::default());
             app.manage(update::Pending::default());
             app.manage(plugins::import::Imports::default());
+            app.manage(plugins::summarize::Summarizing::default());
             app.manage(plugins::install::Picked::default());
             app.manage(plugins::get::Catalog::default());
             let practice = std::sync::Arc::new(practice::Practice::open(
@@ -448,6 +450,7 @@ pub fn run() {
             feedback::feedback_diagnostics,
             feedback::feedback_send,
             feedback_shots::feedback_dropped,
+            support::support_open,
             plugins::plugins_list,
             plugins::install::plugins_pick,
             plugins::install::plugins_install,
@@ -456,6 +459,9 @@ pub fn run() {
             plugins::get::plugins_install_listed,
             plugins::plugins_remove,
             plugins::annotate::plugins_annotate,
+            plugins::summarize::plugins_summarize,
+            plugins::summarize::plugins_summarize_cancel,
+            plugins::summarize::plugins_summary,
             plugins::options::plugins_set_setting,
             plugins::import::import_clipboard,
             plugins::import::import_resolve,

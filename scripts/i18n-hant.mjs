@@ -30,6 +30,7 @@ const BEFORE = [
 
 /** What OpenCC gets wrong for this app, put right in its output. */
 const AFTER = [
+  ["思維導圖", "心智圖"],
   ["這臺", "這台"],
   ["臺階", "台階"],
   ["鑰匙串", "鑰匙圈"],

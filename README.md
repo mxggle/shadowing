@@ -38,6 +38,9 @@ The interface is in English, Simplified Chinese, Traditional Chinese, Japanese o
   one click installs or updates one. Paste a link no installed plugin can import and the import sheet offers the plugin that can.
   A plugin is installed only when its download matches the size and SHA-256 in the directory. The zips are also attached to each
   [release](../../releases) for Settings → Plugins → Install from folder. To write your own, see [docs/plugin-dev.md](docs/plugin-dev.md).
+- **Summary and mind map** (plugin): turns a whole episode's subtitles into a short summary, key points and a mind map;
+  click any item to play from its sentence. It uses the AI service you set up for explanations: the app sends the subtitles there,
+  and the plugin never sees your key. Open it from the subtitles' ⋯.
 - Plugins are programs that run on your Mac: only install plugins you trust, and only download content you have the right to use.
 
 ## Player

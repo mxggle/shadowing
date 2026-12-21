@@ -496,6 +496,7 @@ pub async fn transcript_remove(
         remove(&dir, &key).map_err(|e| e.to_string())?;
         crate::explain::forget(&state, &key);
         crate::translate::forget(&state, &key);
+        crate::plugins::summarize::forget(&state, &key);
     }
     Ok(current(&state, &audio, &dir, &key))
 }
