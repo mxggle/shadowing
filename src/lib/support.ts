@@ -9,7 +9,7 @@ import { tk, type Lang } from "./i18n";
  * Served from public/. A replacement gets a new file name, so a cached copy is never shown
  * in place of the new code.
  */
-export const WECHAT_QR = "/support/wechat-coffee-2026-12-13b.jpg";
+export const WECHAT_QR = "/support/wechat-coffee-2026-12-21.jpg";
 
 /** Chinese keys; t() gives the interface language where they're shown. */
 export const SUPPORT = {
