@@ -9,7 +9,7 @@
 - 「更新」一节的版本列表和标题里的天数、版本数由 `scripts/site-sync.mjs changelog` 从 `CHANGELOG.md` 生成（`scripts/bump-version.sh` 会运行它，
   `scripts/check-version.sh` 检查没落下）。首屏顶上的小标签（「0.14 新增 插件标注」）也是它生成的：最新的、有「新增」的版本，第一条的粗体标题。「更新」列表每个版本一行，用 CHANGELOG 里这个版本第一条的粗体标题和第一句话。旧的几行是手写的，改了也不会被覆盖。
 - 下载按钮指向 `releases/latest/download/Shadowing-macos-arm64.dmg` 和 `…/Shadowing-windows-x64-setup.exe`，发布流程每次都会上传这两个固定名字的安装包，
-  所以发版后不用改页面（Windows 的要仓库变量 `WINDOWS_RELEASE` 开着，见 CLAUDE.md 的“发布”）。在 Windows 电脑上打开时，页面末尾的脚本把 Windows 版的按钮放到前面、
+  所以发版后不用改页面（Windows 的要仓库变量 `WINDOWS_RELEASE` 开着）。在 Windows 电脑上打开时，页面末尾的脚本把 Windows 版的按钮放到前面、
   导航的“下载”换成安装包。
 - `plugins.html`（线上是 `/plugins`，`vercel.json` 的 `cleanUrls`）：插件目录。列表来自同一文件夹的 `plugins.json`，页面用脚本读出来画成卡片
   （全部按文字插入，只跟随 https 链接）；下面是安装步骤、怎么写插件、怎么提交。插件有 `darwin-arm64` 和 `windows-x86_64` 两个包时，卡片上是

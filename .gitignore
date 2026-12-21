@@ -6,3 +6,15 @@ src-tauri/gen/schemas/
 *.log
 plugins/*/dist/
 plugins/*/target/
+
+# Local project notes, research and video production docs
+/CLAUDE.md
+/PRODUCT.md
+/PROGRESS.md
+/docs/ai-plan.md
+/docs/plugin-plan.md
+/docs/plugin-ui.md
+/docs/research.md
+/docs/video-plan.md
+/docs/research/**/*.md
+/video/**/*.md
