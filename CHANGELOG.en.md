@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.29.0] - 2026-12-21
 
 ### Added
 - **Podcast summary and mind map (plugin)**: install the official “Summary and mind map” plugin (Settings → Plugins), then choose Summary and mind map from the subtitles' ⋯ to turn a whole episode into a short summary, key points and a mind map. Every point and branch has its time: click it to play from that sentence, and the one playing lights up. Drag the map to move it, scroll or pinch to zoom, or fit it to the window in one click. You can copy it all as Markdown. It uses the AI service you chose for explanations, and what it makes is kept, so it isn't paid for twice. Plugins can now use the app's AI service too (the app does the asking; plugins never see the key).
