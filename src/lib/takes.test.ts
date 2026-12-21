@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { Take } from "./api";
 import { setLang } from "./i18n";
-import { formatSecs, lagNote, lanes, nextTake, paceNote, peekTake, playheadAt, sentenceOf, takeCounts, takesFor, takeTrackTime, whenRecorded } from "./takes";
+import { cardFollows, formatSecs, lagNote, lanes, nextTake, paceNote, peekTake, playheadAt, sentenceOf, takeCounts, takesFor, takeTrackTime, whenRecorded } from "./takes";
 
 afterEach(() => setLang("zh"));
 
@@ -187,5 +187,19 @@ describe("takeTrackTime", () => {
     expect(takeTrackTime(take({ originalAt: 10 }), both, 1)).toBeNull();
     expect(takeTrackTime({ ...along, originalAt: undefined }, both, 1)).toBeNull();
     expect(takeTrackTime(along, both, 3.5)).toBeNull();
+  });
+});
+
+describe("cardFollows", () => {
+  it("moves an open card to the sentence you go to", () => {
+    expect(cardFollows(3, false, 4)).toBe(4);
+    expect(cardFollows(3, false, 2)).toBe(2);
+  });
+
+  it("leaves it: closed, already there, the A–B loop's card, or a take on", () => {
+    expect(cardFollows(null, false, 4)).toBeNull();
+    expect(cardFollows(4, false, 4)).toBeNull();
+    expect(cardFollows("loop", false, 4)).toBeNull();
+    expect(cardFollows(3, true, 4)).toBeNull();
   });
 });

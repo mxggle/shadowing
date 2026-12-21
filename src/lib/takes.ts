@@ -163,3 +163,13 @@ export function whenRecorded(created: number, now = Date.now()): string {
   if (d.toDateString() === today.toDateString()) return t("今天 {time}", { time: hm });
   return t("{month}月{day}日 {time}", { month: d.getMonth() + 1, day: d.getDate(), time: hm });
 }
+
+/**
+ * Going to sentence `to` ([ ], a click, a section heading): the open recorder
+ * card goes along to it, so M records the sentence you're on, not the one
+ * before. Not while a take is on (`busy`), nor for the A–B loop's card.
+ * Returns where the card goes, or null to leave it.
+ */
+export function cardFollows(recordAt: number | "loop" | null, busy: boolean, to: number): number | null {
+  return typeof recordAt === "number" && !busy && recordAt !== to ? to : null;
+}

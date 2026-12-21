@@ -17,7 +17,7 @@ import { blurField } from "./lib/focus";
 import { sentenceIndexAt } from "./lib/sentences";
 import { goingOn } from "./lib/playKey";
 import { advanceOf, goesAgain, recordsAgain } from "./lib/rounds";
-import { comparePart, takesFor } from "./lib/takes";
+import { cardFollows, comparePart, takesFor } from "./lib/takes";
 import type { AppState } from "./store";
 import { createTakePlayback, type TakePlayback } from "./takePlayback";
 
@@ -68,6 +68,8 @@ export interface RecordState extends TakePlayback {
   /** Opens or closes the card (default: the current sentence); with no takes there yet it starts one. */
   toggleRecorder(at?: RecordAt): void;
   closeRecorder(): void;
+  /** You went to sentence `i`: an open card moves there with you (lib/takes.ts `cardFollows`). */
+  followRecorder(i: number): void;
   /**
    * Records a take (default: the current sentence, or the A–B loop): once, or
    * again and again (`again`; by default, while it loops), at most `max` times.
@@ -233,6 +235,12 @@ export function createRecordSlice(set: Set, get: Get, engine: AudioEngine, persi
       if (get().rec) get().cancelTake();
       get().stopTake();
       set({ recordAt: null, shownTake: null, recError: null });
+    },
+
+    followRecorder(i) {
+      const s = get();
+      const to = cardFollows(s.recordAt, !!s.rec || !!s.live, i);
+      if (to !== null) set({ recordAt: to, shownTake: null, recError: null });
     },
 
     async startTake(at, how) {

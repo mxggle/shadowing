@@ -86,6 +86,8 @@ export function createTranscriptSlice(
   });
 
   function startAt(i: number) {
+    // The recorder card, when open, comes along: M then records this sentence.
+    get().followRecorder(i);
     get().playFrom(sentenceStart(sentences()[i]));
   }
 
