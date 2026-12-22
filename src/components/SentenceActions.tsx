@@ -19,7 +19,7 @@ const square = "grid size-[28px] place-items-center rounded-[8px] transition-[op
  * and 录音, and 「…」 for the rest (修改, 合并, 新段, 句子本, 加入 Anki). One that's on (looping,
  * explained, recorded, in 句子本) stays in sight.
  */
-export function SentenceActions({ index, looping, explaining, editing, canSplit, last, inBook, takes, menu, setMenu }: {
+export function SentenceActions({ index, looping, explaining, editing, canSplit, last, inBook, takes, menu, setMenu, className = "" }: {
   index: number;
   looping: boolean;
   explaining: boolean;
@@ -33,11 +33,12 @@ export function SentenceActions({ index, looping, explaining, editing, canSplit,
   /** The 「…」 menu is open (the row lifts above the ones after it). */
   menu: boolean;
   setMenu: (open: boolean) => void;
+  className?: string;
 }) {
   const key = useKeys();
   const { toggleExplain, toggleSentenceLoop, tip } = useApp.getState();
   return (
-    <span className="flex h-[30px] items-center">
+    <span className={`flex h-[30px] items-center ${className}`}>
       <button
         title={explaining ? t("收起解释 ({key})", { key: key("explain") }) : t("解释这一句 ({key})", { key: key("explain") })}
         aria-pressed={explaining}

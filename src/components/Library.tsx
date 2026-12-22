@@ -161,6 +161,8 @@ function TrackRow({ track }: { track: Track }) {
   const active = useApp((s) => s.current?.path === track.path);
   const playing = useApp((s) => active && s.playing);
   const progress = useApp((s) => s.progress[track.path]);
+  // With 句子本 in the main area, that row is the selected one; this stays bold with its bars.
+  const bookOpen = useApp((s) => s.bookOpen);
   const open = useApp((s) => s.open);
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -175,7 +177,7 @@ function TrackRow({ track }: { track: Track }) {
       aria-current={active || undefined}
       title={track.name}
       className={`mx-2.5 my-px flex h-[30px] w-[calc(100%-1.25rem)] items-center gap-2 rounded-[8px] pr-2.5 pl-2.5 text-left text-[13px] transition-[background-color,box-shadow,color] duration-150 ${
-        active ? "bg-press font-medium text-fg" : "text-fg/80 hover:bg-hover hover:text-fg active:bg-press"
+        active ? `font-medium text-fg ${bookOpen ? "hover:bg-hover active:bg-press" : "bg-press"}` : "text-fg/80 hover:bg-hover hover:text-fg active:bg-press"
       }`}
     >
       <TrackName track={track} />

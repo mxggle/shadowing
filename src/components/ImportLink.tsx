@@ -6,7 +6,7 @@ import { aboutSize, choiceLabel, downloadLine, languageName, percent, pickHeight
 import { isWindows } from "../lib/platform";
 import { formatTime } from "../lib/time";
 import { useApp } from "../store";
-import { Button, fieldClass, fillNodes, IconButton, Kbd, TextLink } from "./ui";
+import { Button, fieldClass, fillNodes, IconButton, Kbd, Select, TextLink } from "./ui";
 
 function Bar({ done, total }: { done: number; total: number }) {
   const p = percent(done, total);
@@ -33,7 +33,7 @@ export function DownloadRow({ download: d }: { download: Download }) {
       <DownloadMark download={d} />
       <div className="min-w-0 flex-1">
         <p className={`truncate leading-[18px] ${d.state === "downloading" ? "text-fg" : "text-fg/80"}`}>{d.title}</p>
-        <p className={`text-[11px] leading-4 ${failed ? "text-danger" : "tabular font-mono text-faint"}`}>{downloadLine(d)}</p>
+        <p className={`text-[11px] leading-4 ${failed ? "text-danger" : "tabular text-faint"}`}>{downloadLine(d)}</p>
         {failed && (
           <span className="mt-0.5 flex gap-3">
             <TextLink className="text-[11px]" onClick={() => retry(d.id)}>
@@ -279,26 +279,26 @@ function Confirm({ resolved }: { resolved: Resolved }) {
         {choices.length > 1 && (
           <label className="flex items-center gap-3">
             <span className="w-12 shrink-0 text-muted">{t("单集")}</span>
-            <select className={fieldClass} value={(choices.some((c) => c.url === picked) ? picked : resolved.chosen) ?? ""} disabled={reading} onChange={(e) => void pickChoice(e.target.value)}>
+            <Select value={(choices.some((c) => c.url === picked) ? picked : resolved.chosen) ?? ""} disabled={reading} onChange={(e) => void pickChoice(e.target.value)}>
               {choices.map((c) => (
                 <option key={c.url} value={c.url}>
                   {choiceLabel(c)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         <label className="flex items-center gap-3">
           <span className="w-12 shrink-0 text-muted">{t("字幕")}</span>
           {resolved.subtitles.length > 0 ? (
-            <select className={fieldClass} value={subtitles} onChange={(e) => setSubtitles(e.target.value)}>
+            <Select value={subtitles} onChange={(e) => setSubtitles(e.target.value)}>
               <option value="">{t("不要字幕")}</option>
               {resolved.subtitles.map((s) => (
                 <option key={s.lang} value={s.lang}>
                   {languageName(s.lang, s.name)}
                 </option>
               ))}
-            </select>
+            </Select>
           ) : (
             <span className="text-[12px] leading-relaxed text-muted">{t("没有现成的字幕，导入后可以用转写生成。")}</span>
           )}
@@ -331,13 +331,13 @@ function Confirm({ resolved }: { resolved: Resolved }) {
         {video > 0 && (
           <label className="flex items-center gap-3">
             <span className="w-12 shrink-0 text-muted">{t("清晰度")}</span>
-            <select className={fieldClass} value={video} onChange={(e) => setVideo(Number(e.target.value))}>
+            <Select value={video} onChange={(e) => setVideo(Number(e.target.value))}>
               {videos.map((v) => (
                 <option key={v.height} value={v.height}>
                   {[`${v.height}p`, aboutSize(v.size)].filter(Boolean).join(" · ")}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         {folder && (

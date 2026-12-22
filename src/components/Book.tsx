@@ -48,7 +48,7 @@ export function BookShelfRow() {
       >
         <BookMarked size={14} strokeWidth={1.9} className="shrink-0" />
         <span className="min-w-0 flex-1 truncate">{t("句子本")}</span>
-        <span className="tabular shrink-0 font-mono text-[11px] text-faint">{due > 0 ? t("今天 {n}", { n: due }) : total}</span>
+        <span className="tabular shrink-0 text-[11px] text-faint">{due > 0 ? t("今天 {n}", { n: due }) : total}</span>
       </button>
     </div>
   );

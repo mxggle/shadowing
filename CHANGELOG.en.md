@@ -9,6 +9,16 @@ This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every versio
 ### Fixed
 - **No more repeated Keychain password prompts on the Mac**: after every update, opening the AI settings or using an AI feature made macOS ask for your login password again for each saved key, because the Keychain treats every new version as an unknown app. API keys and the ChatGPT sign-in are now kept in the app's own folder, in a file only your user account can read (it isn't encrypted). Keys you saved before move over the first time they're used, which may ask one last time: choose Allow. If you choose Deny it won't keep asking, and you can enter the key again instead. Windows is not affected.
 
+## [0.29.1] - 2026-12-22
+
+### Improved
+- **Tidier details across the app**: with readings shown, the time on the left of a sentence and the buttons on the right line up with its text instead of sitting too high; drop-down lists share one arrow; Settings → Shortcuts reads down each column, so back / forward and previous / next sentence sit together; the two columns of the shortcut sheet are balanced, so it fits without scrolling; with the sentence book open, only its own row on the left looks selected; numbers and their units (“4.9 s”, “Today 3”) no longer sit too far apart.
+
+### Fixed
+- **The top-left corner of the window lines up**: on a Mac the red, yellow and green buttons sat higher than the icons and folder path beside them; they are now on one line.
+- **Update notes have their bullets**: the points in the update card had none, so they read as one block of text.
+- **A few things that collided or were cut off**: the small dot on Translation no longer covers its label; the two cards in Settings → About no longer touch; in a very narrow window “A–B” no longer shrinks to “A”; the first two months in the practice calendar no longer run together; a focused text field no longer has two outlines.
+
 ## [0.29.0] - 2026-12-21
 
 ### Added

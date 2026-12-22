@@ -128,8 +128,8 @@ function LoopKey() {
       }`}
     >
       <Dot phase={phase} />
-      <span className="truncate @[640px]:hidden">{look.short}</span>
-      <span className="hidden truncate @[640px]:inline">{look.label}</span>
+      <span className="truncate @[760px]:hidden">{look.short}</span>
+      <span className="hidden truncate @[760px]:inline">{look.label}</span>
     </button>
   );
 }

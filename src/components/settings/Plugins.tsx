@@ -153,7 +153,8 @@ function PluginRow({ plugin, update, onChange, onGuide }: { plugin: PluginInfo; 
   const { name, text } = blurb(plugin);
   const detail = plugin.problem ?? error ?? text;
   return (
-    <div className="flex items-center gap-4 py-3">
+    // Buttons stay by the name: with its options and links under it, a plugin can be tall.
+    <div className="flex items-start gap-4 py-3">
       <div className="min-w-0 flex-1">
         <h4 className="flex items-baseline gap-2 text-[13px] font-medium">
           <span className="truncate">{name}</span>
@@ -164,7 +165,7 @@ function PluginRow({ plugin, update, onChange, onGuide }: { plugin: PluginInfo; 
           {plugin.importers.length > 0 && <>{t("可以导入：{kinds}", { kinds: plugin.importers.join(t("、")) })} · </>}
           {plugin.annotators.length > 0 && <>{t("标注句子：{kinds}", { kinds: plugin.annotators.join(t("、")) })} · </>}
           {plugin.summarizers.length > 0 && <>{t("总结：{kinds}", { kinds: plugin.summarizers.join(t("、")) })} · </>}
-          {t("占用")} <span className="tabular font-mono">{plugin.bytes < 1e6 ? t("不到 1 MB") : formatBytes(plugin.bytes)}</span>
+          {t("占用")} <span className="tabular">{plugin.bytes < 1e6 ? t("不到 1 MB") : formatBytes(plugin.bytes)}</span>
         </p>
         {plugin.settings.map((s) => (
           <PluginOption key={s.key} plugin={plugin.id} setting={s} onChange={setPlugins} onError={setError} />

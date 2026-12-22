@@ -7,7 +7,7 @@ import type { Feature } from "../../lib/api";
 import { t, tk, type LangSetting } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
 import { useApp } from "../../store";
-import { Button, fieldClass, TextLink } from "../ui";
+import { Button, Select, TextLink } from "../ui";
 import { ActionRow, Group, Intro, Row } from "./parts";
 import { ProviderSetup } from "./ProviderSetup";
 import { RecordingsRow } from "./Recordings";
@@ -30,9 +30,9 @@ export function GeneralPage() {
     <>
       <Group>
         <Row title={t("界面语言")}>
-          <select
+          <Select
             aria-label={t("界面语言")}
-            className={`${fieldClass.replace("w-full", "w-[180px]")} shrink-0`}
+            className="w-[180px] shrink-0"
             value={language}
             onChange={(e) => void useApp.getState().setUiLanguage(e.target.value as LangSetting)}
           >
@@ -41,7 +41,7 @@ export function GeneralPage() {
                 {l.value ? l.label : t(l.label)}
               </option>
             ))}
-          </select>
+          </Select>
         </Row>
       </Group>
       <Group title={t("录音")}>
@@ -150,7 +150,7 @@ export function AboutPage() {
           onClick={() => useApp.getState().setFeedbackOpen(true)}
         />
       </Group>
-      <SupportCard />
+      <SupportCard className="mt-6" />
     </>
   );
 }

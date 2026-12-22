@@ -1,5 +1,5 @@
 import { Info, Keyboard, Puzzle, Settings as Gear, SlidersHorizontal, Sparkles, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { t, tk } from "../../lib/i18n";
 import { isCmd, shortcut } from "../../lib/platform";
 import { useApp, type SettingsTab } from "../../store";
@@ -50,6 +50,7 @@ export function SettingsDialog() {
   const updateReady = useApp((s) => s.update.state === "available");
   const setOpen = useApp((s) => s.setSettingsOpen);
   const body = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
   const show = (id: SettingsTab) => useApp.setState({ settingsTab: id });
 
   useEffect(() => {
@@ -69,7 +70,8 @@ export function SettingsDialog() {
   // Each page starts at its top.
   useEffect(() => {
     body.current?.scrollTo({ top: 0 });
-  }, [tab]);
+    setScrolled(false);
+  }, [tab, open]);
 
   if (!open || !ready) return null;
   const current = TABS.find((x) => x.id === tab) ?? TABS[0];
@@ -119,7 +121,8 @@ export function SettingsDialog() {
           </div>
         </nav>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-12 shrink-0 items-center justify-between pr-2.5 pl-8">
+          {/* A hairline once the page scrolls under it, as over the sentence list. */}
+          <header className={`flex h-12 shrink-0 items-center justify-between border-b pr-2.5 pl-8 transition-colors duration-200 ${scrolled ? "border-line" : "border-transparent"}`}>
             <h3 className="text-[14px] font-semibold">{t(current.label)}</h3>
             <IconButton title={t("关闭 (Esc)")} onClick={() => setOpen(false)}>
               <X />
@@ -127,6 +130,7 @@ export function SettingsDialog() {
           </header>
           <div
             ref={body}
+            onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}
             id="settings-page"
             role="tabpanel"
             aria-labelledby={`settings-tab-${current.id}`}

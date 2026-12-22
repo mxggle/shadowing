@@ -162,7 +162,7 @@ function Lane({ label, named, on, peaks, from, width, secs, head, tone, height, 
           <span className="pointer-events-none absolute inset-y-0 w-[1.5px] rounded-full bg-fg" style={{ left: `${x * 100}%` }} />
         )}
       </button>
-      <span className="tabular text-right font-mono text-[11px] text-faint">{formatSecs(secs)}</span>
+      <span className="tabular text-right text-[11px] text-faint">{formatSecs(secs)}</span>
     </>
   );
 }

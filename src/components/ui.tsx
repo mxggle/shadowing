@@ -2,7 +2,8 @@
 // "ghost" buttons (no fill until hovered) for chrome and transport, and filled
 // buttons (`btn`, `btn-ink`) for actions. Both shrink a little when pressed,
 // including when their keyboard shortcut fires (`flash`).
-import { Fragment, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { Fragment, type ButtonHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import { useFlash, type FlashId } from "../hooks/useFlash";
 import { shortcut } from "../lib/platform";
 
@@ -130,7 +131,22 @@ export function MenuSeparator() {
 
 /** Shared look for text inputs and selects: a tinted field that gains an outline and focus ring. */
 export const fieldClass =
-  "h-8 w-full min-w-0 rounded-[8px] bg-fill px-2.5 text-[13px] select-text outline-none transition-[background-color,box-shadow] duration-150 placeholder:text-faint focus:bg-raised focus:shadow-[inset_0_0_0_1px_var(--line-strong),0_0_0_3px_var(--hover)]";
+  "h-8 w-full min-w-0 rounded-[8px] bg-fill px-2.5 text-[13px] select-text outline-none transition-[background-color,box-shadow] duration-150 placeholder:text-faint focus:bg-raised focus:shadow-[inset_0_0_0_1px_var(--focus),0_0_0_3px_var(--hover)]";
+
+/**
+ * A drop-down list: the system's own menu behind a field with the app's arrow (the native arrow differs
+ * by system and sits tight against the edge). `className` sizes the box; `small` fits a popover's row.
+ */
+export function Select({ className = "", small, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { small?: boolean }) {
+  return (
+    <span className={`relative block min-w-0 ${className || "w-full"}`}>
+      <select {...rest} className={`${fieldClass} appearance-none truncate pr-7! disabled:opacity-50 ${small ? "h-7! text-[12px]!" : ""}`}>
+        {children}
+      </select>
+      <ChevronDown size={13} strokeWidth={2} aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-faint" />
+    </span>
+  );
+}
 
 /**
  * Text from t() with nodes in its {name} slots, so a styled bit can sit where the language puts it:

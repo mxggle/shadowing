@@ -35,7 +35,7 @@ export function RecordingsRow() {
         <h4 className="text-[13px] font-medium">
           {space.bytes ? (
             <>
-              {t("录音占用")} <span className="font-mono tabular">{size(space.bytes)}</span>
+              {t("录音占用")} <span className="tabular">{size(space.bytes)}</span>
             </>
           ) : (
             t("还没有录音")
