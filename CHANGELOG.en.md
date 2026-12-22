@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.29.1] - 2026-12-22
 
 ### Improved
 - **Tidier details across the app**: with readings shown, the time on the left of a sentence and the buttons on the right line up with its text instead of sitting too high; drop-down lists share one arrow; Settings → Shortcuts reads down each column, so back / forward and previous / next sentence sit together; the two columns of the shortcut sheet are balanced, so it fits without scrolling; with the sentence book open, only its own row on the left looks selected; numbers and their units (“4.9 s”, “Today 3”) no longer sit too far apart.
