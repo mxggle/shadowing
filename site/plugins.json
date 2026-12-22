@@ -17,9 +17,9 @@
         "https://youtu.be/*"
       ],
       "source": "https://github.com/mxggle/shadowing/tree/main/plugins/youtube",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "minAppVersion": "0.9.0",
-      "released": "2026-10-27",
+      "released": "2026-12-22",
       "permissions": {
         "network": [
           "youtube.com",
@@ -30,14 +30,14 @@
       },
       "packages": {
         "darwin-arm64": {
-          "url": "https://github.com/mxggle/shadowing/releases/download/v0.13.0/Shadowing-YouTube-plugin-0.3.0-macos-arm64.zip",
-          "sha256": "ea89ab7e1265b511e08fdca37fc7b218d6300e43abb67c55bcceceaf72b35bdc",
-          "size": 286366
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.29.3/Shadowing-YouTube-plugin-0.3.1-macos-arm64.zip",
+          "sha256": "bf015aa5f51e2608c428f19c369c457bd7229bf5fef785537aa73d83fea5bf2b",
+          "size": 287617
         },
         "windows-x86_64": {
-          "url": "https://github.com/mxggle/shadowing/releases/download/v0.13.0/Shadowing-YouTube-plugin-0.3.0-windows-x86_64.zip",
-          "sha256": "984bce6ed8b78b88df45dbfa4538710ffbd0975413aaf8872518f78f0bf1e6e2",
-          "size": 260041
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.29.3/Shadowing-YouTube-plugin-0.3.1-windows-x86_64.zip",
+          "sha256": "723a51beb2a59036b299bc68b13036532ed65c09082687fbaac86eb3524a23a9",
+          "size": 261803
         }
       }
     },
