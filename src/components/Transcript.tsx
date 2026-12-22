@@ -245,7 +245,7 @@ const Row = memo(function Row({ index, sentence, active, said, looping, editing,
   const ruby = hasRuby(annotation);
   const explaining = !!explain?.open;
   // Readings push the text down in its line: the time, the speaker and the actions go down with it.
-  const drop = ruby && !editing && !hidden ? "mt-1.5" : "";
+  const drop = ruby && !editing && !hidden ? "mt-2" : "";
   const tone = reading ? "bg-danger-soft" : looping ? "bg-loop-soft" : active ? "bg-hover" : "hover:bg-hover/60";
   const lit = active || looping || recorder;
   const columns = voices ? "grid-cols-[3.25rem_1.75rem_1fr_auto]" : "grid-cols-[3.25rem_1fr_auto]";
