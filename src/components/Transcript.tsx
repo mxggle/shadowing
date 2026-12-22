@@ -244,6 +244,8 @@ const Row = memo(function Row({ index, sentence, active, said, looping, editing,
   const annotation = useAnnotation(sentence.text);
   const ruby = hasRuby(annotation);
   const explaining = !!explain?.open;
+  // Readings push the text down in its line: the time, the speaker and the actions go down with it.
+  const drop = ruby && !editing && !hidden ? "mt-1.5" : "";
   const tone = reading ? "bg-danger-soft" : looping ? "bg-loop-soft" : active ? "bg-hover" : "hover:bg-hover/60";
   const lit = active || looping || recorder;
   const columns = voices ? "grid-cols-[3.25rem_1.75rem_1fr_auto]" : "grid-cols-[3.25rem_1fr_auto]";
@@ -255,7 +257,7 @@ const Row = memo(function Row({ index, sentence, active, said, looping, editing,
       data-index={index}
       className={`group grid ${columns} items-start gap-x-2 rounded-[12px] py-2 pr-1.5 pl-2 transition-colors duration-200 [contain-intrinsic-size:auto_48px] ${tone} ${contain} ${turn && index > 0 && !opensSection ? "mt-3" : "mt-0.5"}`}
     >
-      <div className="flex flex-col items-start">
+      <div className={`flex flex-col items-start ${drop}`}>
         <button
           title={t("从这一句播放")}
           onClick={() => playSentence(index)}
@@ -277,7 +279,7 @@ const Row = memo(function Row({ index, sentence, active, said, looping, editing,
         {lit && <Meter sentence={sentence} looping={looping} />}
       </div>
       {voices && (
-        <span className="flex h-[30px] items-center">
+        <span className={`flex h-[30px] items-center ${drop}`}>
           {turn && sentence.speaker !== undefined && (
             <span
               title={t("说话人 {name}", { name: speakerName(sentence.speaker) })}
@@ -334,6 +336,7 @@ const Row = memo(function Row({ index, sentence, active, said, looping, editing,
         takes={takes}
         menu={menu}
         setMenu={setMenu}
+        className={drop}
       />
       {/* Under the row's actions too: in a narrow column (the picture beside it) they still have room. */}
       {((explain?.open && !hidden) || recorder) && (

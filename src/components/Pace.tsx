@@ -69,7 +69,8 @@ export function PaceKey() {
         )}
         <Hourglass size={14} strokeWidth={1.9} aria-hidden className={`relative shrink-0 ${on && active ? "" : "opacity-60"}`} />
         <span className="relative hidden @[640px]:inline">{label}</span>
-        <span className="relative @[640px]:hidden">{short}</span>
+        {/* Narrower still: off, the hourglass alone, so the loop key beside it keeps its name. */}
+        <span className={`relative @[640px]:hidden ${on ? "" : "hidden @[500px]:inline"}`}>{short}</span>
       </button>
       <button
         disabled={!hasTrack}

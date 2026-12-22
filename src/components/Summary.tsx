@@ -44,7 +44,7 @@ export function SummaryView() {
   return (
     <section className="flex min-h-0 flex-1 animate-fade flex-col">
       <div className="relative z-10 shrink-0 border-b border-line">
-        <div className="mx-auto flex h-10 w-full max-w-[760px] items-center gap-2 pr-8 pl-8">
+        <div className="mx-auto flex h-10 w-full max-w-[760px] items-center gap-2 pr-8 pl-10">
           <TextLink className="flex items-center gap-1 text-[12px]" onClick={closeSummary}>
             <ArrowLeft size={14} strokeWidth={1.9} />
             {t("字幕")}

@@ -23,7 +23,7 @@ function PassInfo({ className = "" }: { className?: string }) {
   const repeats = useApp((s) => s.repeats);
   const length = useApp((s) => (s.loop.a !== null && s.loop.b !== null ? s.loop.b - s.loop.a : 0));
   return (
-    <span className={`tabular font-mono whitespace-nowrap text-loop-text ${className}`} aria-live="polite">
+    <span className={`tabular whitespace-nowrap text-loop-text ${className}`} aria-live="polite">
       {rich(t("第 {n} 遍"), { n: <span key={repeats} className="inline-block animate-pop">{repeats + 1}</span> })}
       <span className="text-loop-text/70"> · {t("{secs} 秒", { secs: length.toFixed(1) })}</span>
     </span>

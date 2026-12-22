@@ -3,7 +3,7 @@ import { AlertTriangle, Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type AiConfig, type Preset } from "../../lib/api";
 import { t } from "../../lib/i18n";
-import { fieldClass } from "../ui";
+import { fieldClass, Select } from "../ui";
 
 export function Label({ children }: { children: React.ReactNode }) {
   return <span className="pt-[7px] text-[12px] font-medium text-muted">{children}</span>;
@@ -62,8 +62,7 @@ export function ModelPicker({ value, models, onChange }: { value: string; models
 
   if (listed) {
     return (
-      <select
-        className={fieldClass}
+      <Select
         value={value}
         onChange={(e) => (e.target.value === MANUAL ? setManual(true) : onChange(e.target.value))}
       >
@@ -74,7 +73,7 @@ export function ModelPicker({ value, models, onChange }: { value: string; models
           </option>
         ))}
         <option value={MANUAL}>{t("手动输入…")}</option>
-      </select>
+      </Select>
     );
   }
   return (

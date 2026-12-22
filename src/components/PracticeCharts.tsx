@@ -107,7 +107,7 @@ export function DailyBars({ days, goals, now }: ChartProps) {
           </div>
         </div>
         <div className="relative w-9 text-[11px] text-faint">
-          <span className="tabular absolute -translate-y-1/2 font-mono whitespace-nowrap" style={{ top: 0 }}>{formatScale(top)}</span>
+          <span className="tabular absolute -translate-y-1/2 whitespace-nowrap" style={{ top: 0 }}>{formatScale(top)}</span>
           {goal > 0 && (
             <span className="absolute translate-y-1/2 text-muted" style={{ bottom: `${(goal / top) * 100}%` }}>
               {t("目标")}
@@ -151,7 +151,8 @@ export function Heatmap({ days, goals, now }: ChartProps) {
         ))}
         {weeks.flatMap((week, w) => {
           const month = new Date(week[0]).getMonth();
-          const newMonth = w === 0 || month !== new Date(weeks[w - 1][0]).getMonth();
+          // The first column's month may end within a week or two: its name would run into the next one's.
+          const newMonth = w === 0 ? month === new Date(weeks[2][0]).getMonth() : month !== new Date(weeks[w - 1][0]).getMonth();
           return [
             <span key={`m${week[0]}`} className="h-[15px] overflow-visible text-[11px] leading-[12px] whitespace-nowrap text-faint">
               {newMonth ? monthName(month) : ""}

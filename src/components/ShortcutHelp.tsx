@@ -72,7 +72,7 @@ const groups = (seekStep: number, key: (a: Action) => string, mediaKeys: boolean
     ? [
         {
           title: t("媒体键和耳机按键"),
-          column: 1 as const,
+          column: 0 as const,
           keys: [
             [[PLAY_PAUSE], t("播放 / 暂停")],
             [[PREVIOUS, NEXT], t("上一句 / 下一句")],

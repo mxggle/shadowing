@@ -1,5 +1,5 @@
 import { RotateCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { t } from "../../lib/i18n";
 import { ACTION_LABELS, ACTIONS, DEFAULT_KEYS, heldOf, isTaken, keyName, keymap, pressOf, rebind, reset, type Action } from "../../lib/keymap";
 import { shortcut } from "../../lib/platform";
@@ -13,6 +13,9 @@ const label = (action: Action) => t(ACTION_LABELS[action], { shift: shortcut("�
 /** What a row says under it for a moment: who it swapped keys with, or why a key can't be used. */
 type Note = { action: Action; text: string };
 const NOTE_MS = 4000;
+
+/** How many rows the first of the two columns has. */
+const HALF = Math.ceil(ACTIONS.length / 2);
 
 /** Held on their own while picking: wait for the key that goes with them. */
 const MODIFIERS = new Set(["Shift", "Control", "Alt", "AltGraph", "Meta", "OS", "CapsLock"]);
@@ -98,11 +101,15 @@ export function ShortcutsSection() {
           )
         }
       >
-        <dl className="grid grid-cols-1 gap-x-6 py-1 @lg:grid-cols-2">
-          {ACTIONS.map((action) => {
+        {/* Two columns read down, so pairs (后退 / 前进, 上一句 / 下一句) stay together. */}
+        <dl
+          className="grid grid-cols-1 gap-x-6 py-1 @lg:grid-flow-col @lg:grid-cols-2 @lg:grid-rows-[repeat(var(--rows),auto)]"
+          style={{ "--rows": HALF } as CSSProperties}
+        >
+          {ACTIONS.map((action, i) => {
             const own = map[action] !== DEFAULT_KEYS[action];
             return (
-              <div key={action} className="flex min-h-9 flex-col justify-center border-b border-line py-1 last:border-b-0 @lg:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+              <div key={action} className={`flex min-h-9 flex-col justify-center border-b border-line py-1 last:border-b-0 ${i === HALF - 1 ? "@lg:border-b-0" : ""}`}>
                 <div className="flex items-center gap-2">
                   <dt className="min-w-0 flex-1 text-[13px] text-fg/90">{label(action)}</dt>
                   <dd className="flex items-center gap-0.5">

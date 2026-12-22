@@ -39,10 +39,11 @@ function UpdatedBody({ version }: { version: string }) {
         {fillNodes(t("已更新到 {version}"), { version: <span className="font-mono tabular">{version}</span> })}
       </h3>
       {points.length > 0 && (
-        <ul className="mt-2.5 flex list-disc flex-col gap-1 pl-4 text-[12px] leading-relaxed text-muted">
+        <ul className="mt-2.5 flex list-disc flex-col gap-1 pl-4 text-[12px] leading-relaxed text-muted marker:text-faint">
           {points.slice(0, 4).map((line, i) => (
-            <li key={i} className="line-clamp-2">
-              {line}
+            <li key={i}>
+              {/* Clamped inside: on the li itself it would lose its bullet. */}
+              <span className="line-clamp-2">{line}</span>
             </li>
           ))}
           {points.length > 4 && <li className="list-none text-faint">{t("……")}</li>}
@@ -77,10 +78,11 @@ function UpdateBody({ update }: { update: UpdateStatus }) {
             {fillNodes(t("当前 {current}，更新后自动重新打开，设置和字幕都保留。"), { current: <span className="font-mono tabular">{update.current}</span> })}
           </p>
           {lines.length > 0 && (
-            <ul className="mt-2.5 flex list-disc flex-col gap-1 pl-4 text-[12px] leading-relaxed text-muted">
+            <ul className="mt-2.5 flex list-disc flex-col gap-1 pl-4 text-[12px] leading-relaxed text-muted marker:text-faint">
               {lines.map((line, i) => (
-                <li key={i} className="line-clamp-2">
-                  {line}
+                <li key={i}>
+                  {/* Clamped inside: on the li itself it would lose its bullet. */}
+                  <span className="line-clamp-2">{line}</span>
                 </li>
               ))}
               {more && <li className="list-none text-faint">{t("……")}</li>}
