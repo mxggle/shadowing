@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.29.2] - 2026-12-22
 
 ### Fixed
 - **No more repeated Keychain password prompts on the Mac**: after every update, opening the AI settings or using an AI feature made macOS ask for your login password again for each saved key, because the Keychain treats every new version as an unknown app. API keys and the ChatGPT sign-in are now kept in the app's own folder, in a file only your user account can read (it isn't encrypted). Keys you saved before move over the first time they're used, which may ask one last time: choose Allow. If you choose Deny it won't keep asking, and you can enter the key again instead. Windows is not affected.
