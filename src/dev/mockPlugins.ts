@@ -297,7 +297,7 @@ export async function mockPlugins(cmd: string, a: Record<string, never>, folder:
       void (async () => {
         if ((a.url as string).includes("fail")) {
           await wait(1200);
-          return status({ state: "failed", title: a.title, message: "YouTube 要求登录确认不是机器人。过一会儿再试，或换个网络。" });
+          return status({ state: "failed", title: a.title, message: "YouTube 怀疑你现在的网络是机器人在用，拦下了这次读取（不是视频的问题）。开着 VPN 或代理的话，换个节点或关掉再试；没开的话，换成手机热点，或过几小时再试。" });
         }
         for (let done = 0; done <= total; done += 700_000) {
           if (cancelled) return status({ state: "cancelled", title: a.title });

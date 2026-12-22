@@ -4,6 +4,11 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Fixed
+- **Clearer help when YouTube blocks a link** (YouTube import plugin 0.3.1): “asks you to sign in to confirm you're not a bot” usually means YouTube doesn't trust the network you are on (often a VPN or proxy server), not that anything is wrong with the video. The plugin now tries once more over IPv4 by itself; if that doesn't help, it says what to do: switch VPN server, turn the VPN off, or use your phone's hotspot. Age-restricted videos used to be reported as this error too, and now say what they are. Thanks to the learner who reported it.
+
 ## [0.29.2] - 2026-12-22
 
 ### Fixed
