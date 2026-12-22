@@ -23,8 +23,8 @@ export const settings: Record<string, Entry> = {
   已安装: "Installed",
   播放器: "Player",
   媒体键: "Media keys",
-  "不设置也能正常播放、循环和使用字幕。API Key 保存在 macOS 钥匙串里，只在这台 Mac 上使用。":
-    "Playback, loops and subtitles all work without these. API keys are kept in the macOS Keychain and only used on this Mac.",
+  "不设置也能正常播放、循环和使用字幕。API Key 只保存在这台 Mac 上，放在应用自己的文件夹里。":
+    "Playback, loops and subtitles all work without these. API keys are kept only on this Mac, in the app's own data folder.",
   "不设置也能正常播放、循环和使用字幕。API Key 保存在 Windows 凭据管理器里，只在这台电脑上使用。":
     "Playback, loops and subtitles all work without these. API keys are kept in the Windows Credential Manager and only used on this PC.",
   转写: "Transcription",
@@ -68,7 +68,7 @@ export const settings: Record<string, Entry> = {
   模型名称: "Model name",
 
   // API key
-  已保存在钥匙串: "Saved in Keychain",
+  "已保存在这台 Mac 上": "Saved on this Mac",
   已保存在凭据管理器: "Saved in Credential Manager",
   更换: "Change",
   确认删除: "Confirm delete",

@@ -2,7 +2,7 @@
 //! ChatGPT Plus/Pro plan for explanations through the Responses API.
 //! https://developers.openai.com/siwc/token-sharing-open-source
 //!
-//! Tokens live in the Keychain (Credential Manager on Windows) as one JSON item;
+//! Tokens are saved with the API keys (`secrets.rs`) as one JSON item;
 //! state.json only keeps the account email (as the "hint"), the issued client id
 //! and this install's host id.
 
@@ -173,9 +173,11 @@ pub async fn ai_sign_out_chatgpt(
     state: State<'_, AppState>,
     secrets: State<'_, Secrets>,
 ) -> Result<AiConfig, String> {
-    let revoked = match load(&secrets)? {
-        Some(c) => revoke(&c).await.is_ok(),
-        None => true,
+    let revoked = match load(&secrets) {
+        Ok(Some(c)) => revoke(&c).await.is_ok(),
+        Ok(None) => true,
+        // Signing out here still works when the saved sign-in can't be read.
+        Err(_) => false,
     };
     secrets.0.delete(PROVIDER)?;
     state.update(|d| drop(d.ai.key_hints.remove(PROVIDER)))?;

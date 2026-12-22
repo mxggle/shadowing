@@ -351,15 +351,16 @@ pub fn run() {
                 data,
                 guide::samples_dir(app.handle()),
             ));
-            // Smoke runs never touch the real Keychain / Credential Manager.
-            let store: Box<dyn ai::secrets::SecretStore> = match ai::secrets::Keychain::new() {
-                Ok(keychain) if !smoke_run => Box::new(keychain),
-                Ok(_) => Box::new(ai::secrets::Memory::default()),
-                Err(e) => {
-                    eprintln!("{e}; API keys will not be kept after quitting");
-                    Box::new(ai::secrets::Memory::default())
-                }
-            };
+            // Smoke runs never touch the real saved keys.
+            let store: Box<dyn ai::secrets::SecretStore> =
+                match ai::secrets::open(&app.state::<AppState>().data_dir()) {
+                    Ok(store) if !smoke_run => store,
+                    Ok(_) => Box::new(ai::secrets::Memory::default()),
+                    Err(e) => {
+                        eprintln!("{e}; API keys will not be kept after quitting");
+                        Box::new(ai::secrets::Memory::default())
+                    }
+                };
             app.manage(ai::secrets::Secrets(store));
             app.manage(transcribe::commands::Jobs::default());
             app.manage(local::Downloads::default());

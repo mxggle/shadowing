@@ -12,6 +12,4 @@ export const app: Record<string, Entry> = {
   // Words that differ between the Mac and Windows (src/lib/wording.ts).
   "这台 Mac": "this Mac",
   这台电脑: "this PC",
-  "macOS 钥匙串": "macOS Keychain",
-  "Windows 凭据管理器": "Windows Credential Manager",
 };

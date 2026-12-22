@@ -1,6 +1,5 @@
 //! Manual check against the real explanation model, through the app's own
-//! settings and Keychain sign-in. Not part of `npm run check`; macOS may ask
-//! once to let the test read the Keychain item.
+//! settings and saved sign-in. Not part of `npm run check`.
 //!
 //! SHADOWING_AUDIO=<file>[;<file>…] cargo test --manifest-path src-tauri/Cargo.toml \
 //!   --release real_proofread -- --ignored --nocapture
@@ -11,7 +10,7 @@
 
 use super::{ask, chunks, marked};
 use crate::ai::providers::Feature;
-use crate::ai::secrets::{Keychain, Secrets};
+use crate::ai::secrets::{self, Secrets};
 use crate::ai::Target;
 use crate::local::{models, whisper::Whisper};
 use crate::store::Persisted;
@@ -35,7 +34,7 @@ async fn real_proofread() {
     std::fs::copy(app_data().join("state.json"), &state_path).unwrap();
     let data = Persisted::load(&state_path);
     let state = AppState::new(state_path, data, None);
-    let secrets = Secrets(Box::new(Keychain::new().unwrap()));
+    let secrets = Secrets(secrets::open(&app_data()).unwrap());
     let choice = state.read(|d| d.ai.choice(Feature::Chat).clone());
     let id = choice
         .provider

@@ -286,13 +286,31 @@ impl<T: Serialize + Send + 'static> Saver<T> {
 /// (or an empty one). Each write has its own temp name, so two writers to the
 /// same file can't install each other's partial bytes.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    write_with(
+        File::options().write(true).create(true).truncate(true),
+        path,
+        bytes,
+    )
+}
+
+/// The same, for a file only this user account may read (the API keys).
+#[cfg(any(target_os = "macos", test))]
+pub fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut options = File::options();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    write_with(&options, path, bytes)
+}
+
+fn write_with(options: &fs::OpenOptions, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir)?;
     }
     let n = NEXT.fetch_add(1, Ordering::Relaxed);
     let tmp = path.with_extension(format!("tmp-{}-{n}", std::process::id()));
-    let written = File::create(&tmp).and_then(|mut f| {
+    let written = options.open(&tmp).and_then(|mut f| {
         f.write_all(bytes)?;
         f.sync_all()
     });

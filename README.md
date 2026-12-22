@@ -141,7 +141,7 @@ npm run smoke -- <folder>   # build a debug app and run the in-app self-test (ma
   Plugins run with your user account's permissions and could read and write your files, so only install plugins you trust.
   The import plugins write only to their own data folder and to a staging folder, and the app checks the files there
   before moving them into your folder.
-- API keys and sign-in tokens are stored only in the system's credential store (the macOS Keychain, Windows Credential Manager). The app's own data file holds just a hint like `sk-…abcd`.
+- API keys and sign-in tokens are stored only on your computer: on macOS in a file in the app's own data folder that only your user account can read (it isn't encrypted; the Keychain asked for your password again after every update), on Windows in Credential Manager. Settings and the interface only ever see a hint like `sk-…abcd`.
 
 ## Third-party
 
