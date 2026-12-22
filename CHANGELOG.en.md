@@ -10,6 +10,7 @@ This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every versio
 - **Tidier details across the app**: with readings shown, the time on the left of a sentence and the buttons on the right line up with its text instead of sitting too high; drop-down lists share one arrow; Settings → Shortcuts reads down each column, so back / forward and previous / next sentence sit together; the two columns of the shortcut sheet are balanced, so it fits without scrolling; with the sentence book open, only its own row on the left looks selected; numbers and their units (“4.9 s”, “Today 3”) no longer sit too far apart.
 
 ### Fixed
+- **The top-left corner of the window lines up**: on a Mac the red, yellow and green buttons sat higher than the icons and folder path beside them; they are now on one line.
 - **Update notes have their bullets**: the points in the update card had none, so they read as one block of text.
 - **A few things that collided or were cut off**: the small dot on Translation no longer covers its label; the two cards in Settings → About no longer touch; in a very narrow window “A–B” no longer shrinks to “A”; the first two months in the practice calendar no longer run together; a focused text field no longer has two outlines.
 
