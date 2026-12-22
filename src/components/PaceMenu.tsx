@@ -73,7 +73,7 @@ export function PaceMenu() {
             {size === "custom" ? (
               <div className="min-w-0 flex-1">
                 <Stepper decTitle={t("短一点")} incTitle={t("长一点")} onDec={() => setPace({ pauseRatio: pace.pauseRatio - RATIO_STEP })} onInc={() => setPace({ pauseRatio: pace.pauseRatio + RATIO_STEP })}>
-                  <span className="tabular font-mono text-[12px] font-medium">{t("句长 ×{n}", { n: clampRatio(pace.pauseRatio) })}</span>
+                  <span className="tabular text-[12px] font-medium">{t("句长 ×{n}", { n: clampRatio(pace.pauseRatio) })}</span>
                 </Stepper>
               </div>
             ) : (
@@ -116,7 +116,7 @@ export function PaceMenu() {
                 onDec={() => setPace({ pauseSeconds: seconds - SECONDS_STEP })}
                 onInc={() => setPace({ pauseSeconds: Math.min(SECONDS_MAX, seconds + SECONDS_STEP) })}
               >
-                <span className="tabular font-mono text-[12px] font-medium">{t("{n} 秒", { n: seconds })}</span>
+                <span className="tabular text-[12px] font-medium">{t("{n} 秒", { n: seconds })}</span>
               </Stepper>
             </div>
           </div>
@@ -147,7 +147,7 @@ export function PaceMenu() {
         </div>
         <div className="w-[124px] shrink-0">
           <Stepper decTitle={t("少一遍")} incTitle={t("多一遍")} onDec={() => setPace({ sentenceRepeats: repeats - 1 })} onInc={() => setPace({ sentenceRepeats: Math.min(REPEATS_MAX, repeats + 1) })}>
-            <span className="tabular font-mono text-[12px] font-medium">{t("{n} 遍", { n: repeats })}</span>
+            <span className="tabular text-[12px] font-medium">{t("{n} 遍", { n: repeats })}</span>
           </Stepper>
         </div>
       </div>
@@ -182,10 +182,10 @@ function ModeResult({ pace }: { pace: PaceSettings }) {
   return (
     <div className="mt-2.5 flex items-baseline gap-1.5 text-[12px] text-muted">
       <span>{t("这一句")}</span>
-      <span className="tabular font-mono text-fg">{t("{n} 秒", { n: (length / rate).toFixed(1) })}</span>
+      <span className="tabular text-fg">{t("{n} 秒", { n: (length / rate).toFixed(1) })}</span>
       <span className="text-faint">→</span>
       <span>{t("停")}</span>
-      <span className="tabular font-mono font-semibold text-fg">{t("{n} 秒", { n: gap })}</span>
+      <span className="tabular font-semibold text-fg">{t("{n} 秒", { n: gap })}</span>
     </div>
   );
 }

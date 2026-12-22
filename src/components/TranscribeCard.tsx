@@ -5,7 +5,7 @@ import { featureReady } from "../lib/aiReady";
 import { t, tk } from "../lib/i18n";
 import { formatTime } from "../lib/time";
 import { useApp } from "../store";
-import { Button, fieldClass, TextLink } from "./ui";
+import { Button, Select, TextLink } from "./ui";
 
 const LANGUAGES: [string, string][] = [
   ["", tk("自动识别")],
@@ -98,13 +98,13 @@ function TranscribeForm({ onClose }: { onClose: () => void }) {
         <span className="text-[12px] font-medium text-muted">{t("语言")}</span>
         <div className="flex items-center gap-2">
           <span className="w-32 shrink-0">
-            <select className={fieldClass} value={language} onChange={(e) => setLanguage(e.target.value)}>
+            <Select value={language} onChange={(e) => setLanguage(e.target.value)}>
               {LANGUAGES.map(([code, label]) => (
                 <option key={code} value={code}>
                   {t(label)}
                 </option>
               ))}
-            </select>
+            </Select>
           </span>
           {!language && <span className="text-[12px] text-faint">{t("指定语言通常更准确")}</span>}
         </div>

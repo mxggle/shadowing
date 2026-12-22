@@ -302,9 +302,12 @@ button {
   background: var(--selection);
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+/* In the base layer, so a field with a focus look of its own (outline-none) doesn't get this ring as well. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 }
 
 .tabular {

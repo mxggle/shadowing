@@ -5,7 +5,7 @@ import { useKeys } from "../hooks/useKeys";
 import { t, tk } from "../lib/i18n";
 import { fromSubtitles, targetLanguage, TRANSLATE_LANGUAGES, TRANSLATION_MODES, translationModeOf, translationOf, type TranslationMode } from "../lib/translation";
 import { useApp } from "../store";
-import { Button, fieldClass, Kbd, Segmented, TextLink } from "./ui";
+import { Button, Kbd, Segmented, Select, TextLink } from "./ui";
 
 /**
  * 译文 under a sentence's text. Blurred (模糊), it's there to check yourself: hovering shows it,
@@ -42,7 +42,7 @@ function Line({ translation, blur, big }: { translation: string; blur: boolean; 
         e.stopPropagation();
         setSeen(!seen);
       }}
-      className={`mt-0.5 mb-1 w-fit max-w-full cursor-pointer rounded-[4px] ${size} leading-relaxed break-words text-faint outline-none transition-[filter] duration-150 focus-visible:shadow-[0_0_0_2px_var(--line-strong)] ${
+      className={`mt-0.5 mb-1 w-fit max-w-full cursor-pointer rounded-[4px] ${size} leading-relaxed break-words text-faint outline-none transition-[filter] duration-150 focus-visible:shadow-[0_0_0_2px_var(--focus)] ${
         blurred ? "blur-[5px] select-none hover:blur-none focus-visible:blur-none" : "select-text"
       }`}
     >
@@ -86,7 +86,7 @@ export function TranslationButton() {
           <Languages size={14} strokeWidth={2} aria-hidden className={on ? "" : "opacity-80"} />
         )}
         <span className="hidden @[460px]:inline">{mode === "blur" ? t("模糊译文") : t("译文")}</span>
-        {trouble && <span aria-hidden className="absolute top-1 left-[22px] size-1.5 rounded-full bg-warn" />}
+        {trouble && <span aria-hidden className="absolute top-1 left-[18px] size-1.5 rounded-full bg-warn shadow-[0_0_0_1.5px_var(--raised)]" />}
       </button>
       <button
         aria-expanded={open}
@@ -146,14 +146,14 @@ function TranslationChoices({ mode, keyName, close, subtitles }: { mode: Transla
       <div className="mt-0.5 border-t border-line px-2.5 pt-2.5 pb-2">
         <label className="flex items-center gap-2 text-[12px] text-muted">
           <span className="shrink-0">{t("翻译成")}</span>
-          <select value={translateTo} onChange={(e) => setTranslateTo(e.target.value)} className={`${fieldClass} h-7 text-[12px]`}>
+          <Select small value={translateTo} onChange={(e) => setTranslateTo(e.target.value)}>
             <option value="">{t("跟随界面（{name}）", { name: TRANSLATE_LANGUAGES.find((l) => l.code === target)?.name ?? target })}</option>
             {TRANSLATE_LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
                 {l.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <p className="mt-2 text-[11px] leading-relaxed text-faint">
           {subtitles ? t("字幕文件自带译文，直接用它的；没有译文的句子由「句子解释」的 AI 翻译。") : t("由「句子解释」的 AI 一次翻译整个音频；翻译过的会保存下来，不会重复翻译。")}

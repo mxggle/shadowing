@@ -146,7 +146,7 @@ export function SectionMenu() {
         title={t("段落：跳到某一段 ({ } 换段)")}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className={`flex h-6 items-center gap-1 rounded-[6px] pr-1 pl-1.5 text-[12px] transition-colors duration-150 ${
+        className={`-ml-1.5 flex h-6 items-center gap-1 rounded-[6px] pr-1 pl-1.5 text-[12px] transition-colors duration-150 ${
           open ? "bg-press text-fg" : "text-muted hover:bg-hover hover:text-fg"
         }`}
       >

@@ -4,7 +4,7 @@ import { ChartColumn, Check } from "lucide-react";
 import { t } from "../lib/i18n";
 import { dayKey, formatDuration, GOAL_CHOICES, goalOn, metGoal } from "../lib/practice";
 import { useApp } from "../store";
-import { fieldClass, IconButton } from "./ui";
+import { Select, IconButton } from "./ui";
 
 /** Today's goal and progress, live (refreshed every few seconds by the store). */
 function useTodayGoal() {
@@ -90,13 +90,13 @@ export function GoalRow({ weekMet }: { weekMet: number }) {
       </div>
       <label className="flex items-center gap-2 text-[12px] whitespace-nowrap text-muted">
         {t("每日目标")}
-        <select className={`${fieldClass} w-auto`} value={goal} onChange={(e) => setGoal(Number(e.target.value))}>
+        <Select className="shrink-0" value={goal} onChange={(e) => setGoal(Number(e.target.value))}>
           {choices.map((m) => (
             <option key={m} value={m}>
               {m ? t("{n} 分钟", { n: m }) : t("不设")}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
     </section>
   );
