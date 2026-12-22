@@ -7,10 +7,12 @@ use crate::run::run;
 use crate::tools::{self, Tools};
 use crate::{progress, video, Ctx};
 use serde_json::{json, Value};
+use std::ffi::OsString;
 use std::path::Path;
 use std::process::Command;
 
 const AUDIO: &str = "bestaudio[ext=m4a]";
+const BOT: &str = "YouTube 怀疑你现在的网络是机器人在用，拦下了这次读取（不是视频的问题）。开着 VPN 或代理的话，换个节点或关掉再试；没开的话，换成手机热点，或过几小时再试。";
 const NO_M4A: &str = "这个视频没有 m4a 音轨（应用放不了 Opus / WebM 格式），下载不了";
 
 fn command(ctx: &Ctx, tools: &Tools) -> Command {
@@ -27,9 +29,23 @@ fn command(ctx: &Ctx, tools: &Tools) -> Command {
     c
 }
 
-/// Runs yt-dlp; a failure becomes a sentence the learner can act on.
-fn ytdlp(ctx: &Ctx, command: Command, line: &mut dyn FnMut(&str)) -> Result<(), String> {
-    let out = run(ctx, command, line, &mut || {})?;
+/// Runs yt-dlp with `args`; a failure becomes a sentence the learner can act on.
+/// YouTube's "not a bot" check goes by the address the request comes from, and a
+/// computer often has two (IPv6 and IPv4): when asked, it is tried once more over IPv4 only.
+fn ytdlp(
+    ctx: &Ctx,
+    tools: &Tools,
+    args: &[OsString],
+    line: &mut dyn FnMut(&str),
+) -> Result<(), String> {
+    let mut first = command(ctx, tools);
+    first.args(args);
+    let mut out = run(ctx, first, line, &mut || {})?;
+    if !out.ok && asks_if_bot(&out.stderr) {
+        let mut again = command(ctx, tools);
+        again.arg("--force-ipv4").args(args);
+        out = run(ctx, again, line, &mut || {})?;
+    }
     if out.ok {
         return Ok(());
     }
@@ -43,10 +59,10 @@ fn ytdlp(ctx: &Ctx, command: Command, line: &mut dyn FnMut(&str)) -> Result<(), 
 pub fn resolve(ctx: &Ctx, url: &str) -> Result<Value, String> {
     let tools = tools::ensure(ctx)?;
     progress("读取视频信息", 0, 0);
-    let mut c = command(ctx, &tools);
-    c.args(["-J", "--skip-download", "--", url]);
+    let args = ["-J", "--skip-download", "--", url].map(OsString::from);
+    // One line of JSON; the last one counts when it took a second try.
     let mut body = String::new();
-    ytdlp(ctx, c, &mut |l| body.push_str(l))?;
+    ytdlp(ctx, &tools, &args, &mut |l| body = l.to_string())?;
     let info: Value = serde_json::from_str(&body).map_err(|_| "yt-dlp 的回答看不懂".to_string())?;
     describe(&info)
 }
@@ -119,27 +135,32 @@ pub fn download(
 ) -> Result<Value, String> {
     let tools = tools::ensure(ctx)?;
     progress("开始下载", 0, 0);
-    let mut c = command(ctx, &tools);
     let wanted = height.map_or(AUDIO.to_string(), video::formats);
-    c.args(["-f", &wanted, "--newline", "--progress-template"]);
-    c.arg("download:SHPROG %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(info.vcodec)s");
+    let mut args: Vec<OsString> = vec![
+        "-f".into(),
+        wanted.into(),
+        "--newline".into(),
+        "--progress-template".into(),
+        "download:SHPROG %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(info.vcodec)s".into(),
+        "-o".into(),
+    ];
     match height {
         // Two files: named apart by format, merged afterwards; subtitles named as without the picture.
         Some(_) => {
-            c.arg("-o").arg(out.join("part.%(format_id)s.%(ext)s"));
-            c.arg("-o")
-                .arg(format!("subtitle:{}", out.join("audio.%(ext)s").display()));
+            args.push(out.join("part.%(format_id)s.%(ext)s").into());
+            args.push("-o".into());
+            args.push(format!("subtitle:{}", out.join("audio.%(ext)s").display()).into());
         }
-        None => {
-            c.arg("-o").arg(out.join("audio.%(ext)s"));
-        }
+        None => args.push(out.join("audio.%(ext)s").into()),
     }
     let lang = subtitles.filter(|l| plain_lang(l));
     if let Some(lang) = lang {
-        c.args(["--write-subs", "--sub-format", "vtt", "--sub-langs", lang]);
+        args.extend(
+            ["--write-subs", "--sub-format", "vtt", "--sub-langs", lang].map(OsString::from),
+        );
     }
-    c.args(["--", url]);
-    ytdlp(ctx, c, &mut |l| {
+    args.extend(["--", url].map(OsString::from));
+    ytdlp(ctx, &tools, &args, &mut |l| {
         if let Some((done, total, picture)) = parse_progress(l) {
             let what = match (height, picture) {
                 (None, _) => "下载音频",
@@ -168,12 +189,18 @@ pub fn download(
     Ok(json!({ "files": files }))
 }
 
+/// "Sign in to confirm you're not a bot" (with either apostrophe). Not "Sign in to confirm
+/// your age", which starts the same.
+fn asks_if_bot(stderr: &[String]) -> bool {
+    stderr.iter().any(|l| l.contains("not a bot"))
+}
+
 /// yt-dlp's error output → (what to tell the learner, whether yt-dlp may be out of date).
 fn explain(stderr: &[String]) -> (String, bool) {
     let text = stderr.join("\n");
     let has = |needles: &[&str]| needles.iter().any(|n| text.contains(n));
-    let message = if has(&["Sign in to confirm you", "not a bot"]) {
-        "YouTube 要求登录确认不是机器人。过一会儿再试，或换个网络。"
+    let message = if asks_if_bot(stderr) {
+        BOT
     } else if has(&["Private video"]) {
         "这是私享视频，下载不了"
     } else if has(&["members-only", "Join this channel"]) {
@@ -321,7 +348,17 @@ mod tests {
         let (m, outdated) = explain(&lines(
             "WARNING: x\nERROR: [youtube] abc: Sign in to confirm you're not a bot.",
         ));
-        assert!(m.contains("机器人") && !outdated);
+        assert!(m == BOT && !outdated);
+        assert_eq!(
+            explain(&lines(
+                "ERROR: [youtube] abc: Sign in to confirm you’re not a bot. Use --cookies"
+            ))
+            .0,
+            BOT
+        );
+        // Starts the same, but it's the video, and another network won't help.
+        let age = lines("ERROR: [youtube] abc: Sign in to confirm your age. This video may be inappropriate for some users.");
+        assert!(explain(&age).0.contains("年龄限制") && !asks_if_bot(&age));
         assert!(
             explain(&lines("ERROR: [youtube] abc: Private video. Sign in"))
                 .0
@@ -344,6 +381,42 @@ mod tests {
             "yt-dlp：Something new happened"
         );
         assert_eq!(explain(&[]).0, "下载失败");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn asked_if_a_bot_tries_ipv4_once() {
+        use std::sync::{atomic::AtomicBool, Arc};
+        let dir =
+            std::env::temp_dir().join(format!("shadowing-youtube-ipv4-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let ctx = Ctx {
+            data: dir.clone(),
+            cancel: Arc::new(AtomicBool::new(false)),
+        };
+        // Stands in for yt-dlp: counts its runs, and only video "v4" gets through, over IPv4.
+        let fake = dir.join("yt-dlp");
+        let script = format!(
+            "#!/bin/sh\necho x >> '{}/runs'\ncase \"$*\" in\n*--force-ipv4*v4) echo ok ;;\n*age) echo 'ERROR: [youtube] a: Sign in to confirm your age' >&2; exit 1 ;;\n*) echo 'ERROR: [youtube] a: Sign in to confirm you’re not a bot' >&2; exit 1 ;;\nesac\n",
+            dir.display()
+        );
+        std::fs::write(&fake, script).unwrap();
+        crate::platform::make_executable(&fake).unwrap();
+        let tools = Tools {
+            ytdlp: fake,
+            js: None,
+        };
+        let go = |url: &str| {
+            let _ = std::fs::remove_file(dir.join("runs"));
+            let mut said = String::new();
+            let result = ytdlp(&ctx, &tools, &[url.into()], &mut |l| said = l.to_string());
+            let runs = std::fs::read_to_string(dir.join("runs")).unwrap();
+            (result, said, runs.lines().count())
+        };
+        assert_eq!(go("v4"), (Ok(()), "ok".into(), 2));
+        assert_eq!(go("blocked"), (Err(BOT.into()), String::new(), 2));
+        assert_eq!(go("age").2, 1);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
