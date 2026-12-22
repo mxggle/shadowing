@@ -1,14 +1,16 @@
 //! Optional AI features: which service and model each feature uses, the API
-//! keys (Keychain / Credential Manager), and checking that a service answers. Nothing here is
+//! keys (a private file on macOS / Credential Manager on Windows), and checking that a service answers. Nothing here is
 //! needed for playback or subtitles.
 
 pub mod chat;
 pub mod chatgpt;
 pub mod check;
 pub mod http;
+#[cfg(any(target_os = "macos", test))]
+pub mod key_file;
 pub mod oauth;
 pub mod openrouter;
-/// Long secrets across several entries: Windows (the Keychain holds them whole).
+/// Long secrets across several entries: Windows.
 #[cfg(any(not(target_os = "macos"), test))]
 pub mod pieces;
 pub mod providers;
@@ -29,7 +31,7 @@ pub struct Choice {
     pub model: String,
 }
 
-/// Saved in state.json. Holds no secrets: keys are in the Keychain, only a hint is kept here.
+/// Saved in state.json. Holds no secrets: keys are in `secrets`, only a hint is kept here.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AiConfig {
@@ -91,7 +93,7 @@ fn preset(id: &str) -> Result<&'static Preset, String> {
     providers::find(id).ok_or_else(|| tr!("未知的服务：{id}", "Unknown service: {id}"))
 }
 
-/// Everything needed to call one provider, read out of state and the Keychain.
+/// Everything needed to call one provider, read out of state and the saved keys.
 pub struct Target {
     pub preset: &'static Preset,
     pub base_url: String,
@@ -232,7 +234,7 @@ pub fn ai_set_base_url(
     Ok(state.read(|d| d.ai.clone()))
 }
 
-/// Saves (or with an empty key, deletes) a provider's key in the Keychain.
+/// Saves (or with an empty key, deletes) a provider's key.
 #[tauri::command]
 pub fn ai_set_key(
     state: State<AppState>,

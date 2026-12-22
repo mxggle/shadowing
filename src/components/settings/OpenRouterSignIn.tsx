@@ -6,7 +6,7 @@ import { Button } from "../ui";
 
 /**
  * OpenRouter's official browser sign-in: the user approves in the browser and
- * OpenRouter hands back a normal API key (saved to the Keychain like a pasted one).
+ * OpenRouter hands back a normal API key (saved like a pasted one).
  */
 export function OpenRouterSignIn({ onSaved }: { onSaved: (c: AiConfig) => void }) {
   const [waiting, setWaiting] = useState(false);

@@ -1,6 +1,6 @@
 [package]
 name = "shadowing"
-version = "0.29.1"
+version = "0.29.2"
 edition = "2021"
 license = "MIT"
 
@@ -23,7 +23,7 @@ signalsmith-stretch = "0.1.3"
 rubato = "0.16.2"
 cpal = "0.16.0"
 rtrb = "0.3.2"
-# AI providers (src/ai): HTTP from Rust so keys never reach the WebView; keys in the macOS Keychain
+# AI providers (src/ai): HTTP from Rust so keys never reach the WebView; keys saved by src/ai/secrets.rs
 # or the Windows Credential Manager (the platform stores are below).
 reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "http2", "json", "multipart", "form", "system-proxy"] }
 keyring-core = "1.0.0"
@@ -59,7 +59,7 @@ encoding_rs = "0.8"
 [target.'cfg(target_os = "macos")'.dependencies]
 coreaudio-rs = { version = "0.13", default-features = false, features = ["core_audio", "audio_toolbox"] }
 objc2-core-audio = { version = "0.3", default-features = false, features = ["std", "AudioHardware"] }
-# API keys in the Keychain (src/ai/secrets.rs).
+# API keys saved in the Keychain by 0.29 and older (src/ai/secrets.rs).
 apple-native-keyring-store = { version = "1.0.2", features = ["keychain"] }
 # Local transcription (src/local): whisper.cpp on the GPU via Metal (offered on Apple Silicon). Building it needs cmake.
 whisper-rs = { version = "0.16.0", features = ["metal"] }

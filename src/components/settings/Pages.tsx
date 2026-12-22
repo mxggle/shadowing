@@ -77,7 +77,7 @@ export function AiPage() {
       <Intro>
         {isWindows
           ? t("不设置也能正常播放、循环和使用字幕。API Key 保存在 Windows 凭据管理器里，只在这台电脑上使用。")
-          : t("不设置也能正常播放、循环和使用字幕。API Key 保存在 macOS 钥匙串里，只在这台 Mac 上使用。")}{" "}
+          : t("不设置也能正常播放、循环和使用字幕。API Key 只保存在这台 Mac 上，放在应用自己的文件夹里。")}{" "}
         <TextLink className="text-[12px]" onClick={() => useApp.getState().setWizardOpen(true)}>
           {t("不知道选哪个？用设置向导")}
         </TextLink>

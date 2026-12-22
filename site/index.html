@@ -573,7 +573,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
       <p class="win-note">Windows 安装包还没有代码签名，SmartScreen 拦下时点“更多信息”，再点“仍要运行”（<a href="#windows">安装说明</a>）。</p>
       <div class="meta">
         <span>免费，MIT 开源</span>
-        <span data-app-version>v0.29.1 · 约 12 MB</span>
+        <span data-app-version>v0.29.2 · 约 12 MB</span>
         <span>macOS 11 及以上，或 64 位的 Windows 10 / 11</span>
         <span>没有遥测</span>
         <span><i class="dot" aria-hidden="true"></i>Linux 版开发中</span>
@@ -781,17 +781,18 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
       <ul class="facts">
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span><b>只访问你选择的文件夹。</b>加上应用自带的示例，其他文件一概不碰。</span></li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.5 5.2A9 9 0 0 1 21 12a9 9 0 0 1-1.6 2.6M6.2 6.6A9 9 0 0 0 3 12a9 9 0 0 0 12.4 5.4"/></svg><span><b>没有遥测。</b>不收集任何使用数据；设置里每个 AI 功能都写明内容发到哪里。</span></li>
-        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span><b>Key 存在系统的密码库里</b>（macOS 钥匙串、Windows 凭据管理器）。应用自己的数据里只留 <code>sk-…abcd</code> 这样的提示。</span></li>
+        <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span><b>Key 只存在你自己的电脑上</b>（Mac 上是只有你的用户账户能读的文件，Windows 上是凭据管理器）。界面里只显示 <code>sk-…abcd</code> 这样的提示。</span></li>
         <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span><b>本机模型第一次用到时才下载。</b>固定版本，并校验 SHA-256。</span></li>
       </ul>
     </section>
 
     <section class="chapter" id="updates" aria-labelledby="updates-title">
       <div class="head">
-        <h2 id="updates-title"><span class="ph">七十五天发了四十三个版本，</span><span class="ph">还在快速长大。</span></h2>
+        <h2 id="updates-title"><span class="ph">七十五天发了四十四个版本，</span><span class="ph">还在快速长大。</span></h2>
         <p>新版本发布后，应用打开时会提示，点“更新并重新打开”就装好，设置、字幕和录音都保留。</p>
       </div>
       <ol class="log">
+        <li><span class="v">0.29.2</span><time datetime="2026-12-22">12 月 22 日</time><p><b>Mac 上不再反复弹出钥匙串密码框。</b>以前每次更新后，打开 AI 设置或用 AI 功能时，系统都会为每个保存过的 Key 重新要一次登录密码，因为钥匙串把每个新版本都当成陌生应用。</p></li>
         <li><span class="v">0.29.1</span><time datetime="2026-12-22">12 月 22 日</time><p><b>界面细节打磨。</b>显示注音时，句子左边的时间和右边的按钮跟文字对齐，不再偏高；下拉菜单换成统一的箭头；设置 → 快捷键按列排，「后退 / 前进」「上一句 / 下一句」挨在一起；快捷键表两栏长短均衡，不用滚动就能看全；打开句子本时，左侧只有句子本是选中的样子；数字和单位（「4.9 秒」「今天 3」）之间不再空得太开。</p></li>
         <li><span class="v">0.29</span><time datetime="2026-12-21">12 月 21 日</time><p><b>播客总结和思维导图（插件）。</b>装上官方插件「总结和思维导图」（设置 → 插件），在字幕的 ⋯ 里选「总结和思维导图」，就能把一整集整理成一段总结、几条要点和一张思维导图。</p></li>
         <li><span class="v">0.28.2</span><time datetime="2026-12-21">12 月 21 日</time><p><b>跟读录音卡片跟着你换句。</b>录音卡片开着时，按 ] / [、点别的句子或换段，卡片就跟到那一句，再按录音键录的就是这一句，不用再去点那一行的麦克风。</p></li>

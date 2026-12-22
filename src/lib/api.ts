@@ -415,7 +415,7 @@ export interface AiConfig {
   transcribe: Choice;
   chat: Choice;
   baseUrls: Record<string, string>;
-  /** "sk-…abcd" per provider with a saved key (the account email for ChatGPT); keys stay in the Keychain. */
+  /** "sk-…abcd" per provider with a saved key (the account email for ChatGPT); keys stay in Rust. */
   keyHints: Record<string, string>;
   chatgptClientId: string | null;
   chatgptHostId: string | null;
@@ -752,7 +752,7 @@ export const api = {
     /** Opens OpenRouter in the browser; resolves once the key is saved. */
     signInOpenRouter: () => invoke<AiConfig>("ai_sign_in_openrouter"),
     cancelSignIn: () => invoke<void>("ai_sign_in_cancel"),
-    /** Sign in with ChatGPT (OpenAI preview); resolves once tokens are in the Keychain. */
+    /** Sign in with ChatGPT (OpenAI preview); resolves once the tokens are saved. */
     signInChatGPT: () => invoke<AiConfig>("ai_sign_in_chatgpt"),
     signOutChatGPT: () => invoke<AiConfig>("ai_sign_out_chatgpt"),
   },

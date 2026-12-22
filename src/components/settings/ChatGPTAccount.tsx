@@ -6,7 +6,7 @@ import { Button } from "../ui";
 
 /**
  * Sign in with ChatGPT (OpenAI preview): explanations use the learner's Plus/Pro
- * plan instead of an API key. Tokens stay in the Keychain; only the email shows here.
+ * plan instead of an API key. Tokens stay in Rust; only the email shows here.
  */
 export function ChatGPTAccount({ email, onSaved }: { email?: string; onSaved: (c: AiConfig) => void }) {
   const [busy, setBusy] = useState<"signIn" | "signOut" | null>(null);

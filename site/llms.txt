@@ -15,7 +15,7 @@ Site in Simplified Chinese (default), Traditional Chinese, English, Japanese and
 - Optional AI: explain a sentence (translation, chunk-by-chunk meaning and grammar, tone), per-sentence translations, proofreading. Uses the user's own AI service (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Ollama, LM Studio, compatible servers) or a ChatGPT sign-in.
 - Plugins: import audio from a pasted YouTube or podcast link; Japanese furigana over kanji. Plugins are regular programs that run with the user's permissions (not sandboxed); install only plugins you trust.
 - Extras: add a sentence to Anki (via AnkiConnect), practice log with daily goal and streak, media keys.
-- Privacy: no telemetry; only folders you choose are accessed; recordings stay on your computer; API keys are stored in the macOS Keychain or Windows Credential Manager.
+- Privacy: no telemetry; only folders you choose are accessed; recordings stay on your computer; API keys stay on your computer (on Mac in a file only your user account can read, on Windows in Credential Manager).
 
 ## Pages
 

@@ -9,6 +9,4 @@ export const app: Dict = {
   "跟随系统": "システムに合わせる",
   "这台 Mac": "この Mac",
   "这台电脑": "この PC",
-  "macOS 钥匙串": "macOS キーチェーン",
-  "Windows 凭据管理器": "Windows 資格情報マネージャー",
 };

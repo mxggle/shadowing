@@ -7,7 +7,7 @@ import { Button, fieldClass, TextLink } from "../ui";
 
 /**
  * A saved key shows only as "sk-…abcd"; the key itself goes to Rust once and
- * into the Keychain (Windows Credential Manager), and never comes back to this page.
+ * into the saved keys (src-tauri/src/ai/secrets.rs), and never comes back to this page.
  */
 export function KeyField({ preset, hint, onSaved }: { preset: Preset; hint?: string; onSaved: (c: AiConfig) => void }) {
   const [editing, setEditing] = useState(!hint);

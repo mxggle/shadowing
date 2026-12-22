@@ -1,7 +1,7 @@
-//! API keys and tokens live in the system's secret store, one item per provider: the
-//! Keychain on macOS, Credential Manager on Windows (where a long value takes several
-//! entries, see `pieces.rs`). Tests and smoke runs use an in-memory store so they never
-//! touch the real one.
+//! API keys and tokens, one item per provider: a private file on macOS (`key_file.rs` says
+//! why not the Keychain, where versions up to 0.29 kept them), Credential Manager on Windows
+//! (where a long value takes several entries, see `pieces.rs`). Tests and smoke runs use an
+//! in-memory store so they never touch the real one.
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -18,14 +18,32 @@ pub struct Secrets(pub Box<dyn SecretStore>);
 /// named `<provider>.Shadowing`).
 const SERVICE: &str = "Shadowing";
 /// Before 0.5.1 the items were named after the bundle identifier, which read like a “dev” build.
-/// Read once and copied to `SERVICE`; the old item is left alone, since removing it could ask again.
 #[cfg(target_os = "macos")]
 const OLD_SERVICE: &str = "dev.shadowing.app";
 /// Longest value of one Credential Manager entry: 2560 bytes, as UTF-16.
 #[cfg(windows)]
 const ENTRY_UNITS: usize = 2560 / 2;
 
-/// The system's store: the Keychain on macOS, Credential Manager on Windows.
+/// Where this system keeps the keys; `dir` is the app's data folder.
+pub fn open(dir: &std::path::Path) -> Result<Box<dyn SecretStore>, String> {
+    let system = Keychain::new()?;
+    #[cfg(target_os = "macos")]
+    {
+        let path = dir.join("keys.json");
+        Ok(Box::new(super::key_file::KeyFile::new(
+            path,
+            Box::new(system),
+        )))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = dir;
+        Ok(Box::new(system))
+    }
+}
+
+/// The system's store: the Keychain on macOS (only for keys saved by older versions),
+/// Credential Manager on Windows.
 pub struct Keychain;
 
 impl Keychain {
@@ -86,14 +104,7 @@ impl SecretStore for Keychain {
         if let Some(secret) = Entries(SERVICE).get(id)? {
             return Ok(Some(secret));
         }
-        let Some(secret) = Entries(OLD_SERVICE).get(id)? else {
-            return Ok(None);
-        };
-        // Saved by an older version: keep a copy under the new name (still usable if that fails).
-        if let Err(e) = self.set(id, &secret) {
-            eprintln!("{e}");
-        }
-        Ok(Some(secret))
+        Entries(OLD_SERVICE).get(id)
     }
 
     fn set(&self, id: &str, secret: &str) -> Result<(), String> {
@@ -190,12 +201,11 @@ mod tests {
         k.delete(id).unwrap();
         assert_eq!(k.get(id).unwrap(), None);
 
-        // An item saved by an older version is read and copied to the new name.
+        // An item saved by a version before 0.5.1 is still found.
         #[cfg(target_os = "macos")]
         {
             Entries(OLD_SERVICE).set(id, "old").unwrap();
             assert_eq!(k.get(id).unwrap().as_deref(), Some("old"));
-            assert_eq!(Entries(SERVICE).get(id).unwrap().as_deref(), Some("old"));
             k.delete(id).unwrap();
             assert_eq!(Entries(OLD_SERVICE).get(id).unwrap(), None);
             assert_eq!(k.get(id).unwrap(), None);

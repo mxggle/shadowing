@@ -10,8 +10,8 @@
 #
 # Code signing: the app is signed with our own certificate ("Shadowing Code Signing", self-signed, no Apple account).
 # It doesn't stop Gatekeeper's first-launch warning, but every version then has the same signature identity, so
-# macOS keeps trusting it with the API keys in the Keychain after an update (ad-hoc signed builds are a new app to
-# the Keychain each time, and it asks for the login password). The certificate is a base64 .p12 in
+# macOS sees an update as the same app (microphone permission). It does not help with the Keychain, which goes by
+# the exact build when there is no Apple team ID; that is why API keys are not kept there (src-tauri/src/ai/key_file.rs). The certificate is a base64 .p12 in
 # SHADOWING_CODESIGN_P12 with its password in SHADOWING_CODESIGN_PASSWORD; it goes into a throwaway keychain.
 # The update is signed with the updater key: TAURI_SIGNING_PRIVATE_KEY (the key itself) and _PASSWORD.
 # SHADOWING_UNSIGNED=1 skips both (test builds without the secrets: ad-hoc signature, no update files).
