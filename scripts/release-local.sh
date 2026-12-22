@@ -8,7 +8,8 @@
 # push) and publishes both together, so latest.json has both systems from the start. --mac-only leaves Windows
 # out (say its build failed and the Mac release can't wait): Windows apps then stay on their version.
 # The keys come from ~/.tauri unless set in the environment: the updater key (shadowing-updater.key + .password)
-# and the code-signing certificate (shadowing-codesign.p12 + .password). See scripts/release-assets.sh.
+# and the code-signing certificate (shadowing-codesign.p12 + .password), or the Apple Developer ID
+# (shadowing-developer-id.p12 + .password, shadowing-notary.p8 / .key-id / .issuer). See scripts/release-assets.sh.
 # Usage: scripts/release-local.sh vX.Y.Z [--draft] [--mac-only]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -53,7 +54,17 @@ if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
   TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$(cat ~/.tauri/shadowing-updater.key.password)"
   export TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 fi
-if [ -z "${SHADOWING_CODESIGN_P12:-}" ]; then
+# The Apple Developer ID, once it's there: the app is then notarized instead of signed with our own certificate.
+if [ -z "${SHADOWING_DEVELOPER_ID_P12:-}" ] && [ -f ~/.tauri/shadowing-developer-id.p12 ]; then
+  SHADOWING_DEVELOPER_ID_P12="$(base64 -i ~/.tauri/shadowing-developer-id.p12)"
+  SHADOWING_DEVELOPER_ID_PASSWORD="$(cat ~/.tauri/shadowing-developer-id.p12.password)"
+  SHADOWING_NOTARY_KEY="$(cat ~/.tauri/shadowing-notary.p8)"
+  SHADOWING_NOTARY_KEY_ID="$(cat ~/.tauri/shadowing-notary.key-id)"
+  SHADOWING_NOTARY_ISSUER="$(cat ~/.tauri/shadowing-notary.issuer)"
+  export SHADOWING_DEVELOPER_ID_P12 SHADOWING_DEVELOPER_ID_PASSWORD
+  export SHADOWING_NOTARY_KEY SHADOWING_NOTARY_KEY_ID SHADOWING_NOTARY_ISSUER
+fi
+if [ -z "${SHADOWING_DEVELOPER_ID_P12:-}" ] && [ -z "${SHADOWING_CODESIGN_P12:-}" ]; then
   SHADOWING_CODESIGN_P12="$(base64 -i ~/.tauri/shadowing-codesign.p12)"
   SHADOWING_CODESIGN_PASSWORD="$(cat ~/.tauri/shadowing-codesign.p12.password)"
   export SHADOWING_CODESIGN_P12 SHADOWING_CODESIGN_PASSWORD

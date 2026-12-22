@@ -13,6 +13,12 @@
 # macOS sees an update as the same app (microphone permission). It does not help with the Keychain, which goes by
 # the exact build when there is no Apple team ID; that is why API keys are not kept there (src-tauri/src/ai/key_file.rs). The certificate is a base64 .p12 in
 # SHADOWING_CODESIGN_P12 with its password in SHADOWING_CODESIGN_PASSWORD; it goes into a throwaway keychain.
+# With an Apple Developer ID the app is notarized instead, and opens normally after a browser download. Set all five:
+#   SHADOWING_DEVELOPER_ID_P12 (base64 .p12: the "Developer ID Application" certificate, its key and Apple's
+#   intermediate certificate), SHADOWING_DEVELOPER_ID_PASSWORD, and an App Store Connect API key for notarytool:
+#   SHADOWING_NOTARY_KEY (the .p8's contents), SHADOWING_NOTARY_KEY_ID, SHADOWING_NOTARY_ISSUER.
+#   The app gets the hardened runtime with src-tauri/Entitlements.plist, and Apple's ticket is stapled to the app
+#   and the DMG. site/install.sh's REQ must accept the certificate's team first (checked by verify-release.sh).
 # The update is signed with the updater key: TAURI_SIGNING_PRIVATE_KEY (the key itself) and _PASSWORD.
 # SHADOWING_UNSIGNED=1 skips both (test builds without the secrets: ad-hoc signature, no update files).
 #
@@ -27,6 +33,7 @@ out="${3:?missing out dir}"
 windows="${4:-}"
 repo="${GITHUB_REPOSITORY:-mxggle/shadowing}"
 identity="Shadowing Code Signing"
+notarized=0
 mkdir -p "$out"
 work=$(mktemp -d)
 keychains=$(security list-keychains -d user | xargs)
@@ -47,26 +54,66 @@ lipo -archs "$app/Contents/MacOS/shadowing"
 if [ "${SHADOWING_UNSIGNED:-}" = 1 ]; then
   echo "::warning::SHADOWING_UNSIGNED=1: ad-hoc signature, no in-app update files."
 else
-  : "${SHADOWING_CODESIGN_P12:?set SHADOWING_CODESIGN_P12 and SHADOWING_CODESIGN_PASSWORD (or SHADOWING_UNSIGNED=1)}"
+  if [ -n "${SHADOWING_DEVELOPER_ID_P12:-}" ]; then
+    : "${SHADOWING_DEVELOPER_ID_PASSWORD:?}" "${SHADOWING_NOTARY_KEY:?}" "${SHADOWING_NOTARY_KEY_ID:?}" "${SHADOWING_NOTARY_ISSUER:?}"
+    notarized=1
+    p12="$SHADOWING_DEVELOPER_ID_P12"
+    p12_password="$SHADOWING_DEVELOPER_ID_PASSWORD"
+  else
+    : "${SHADOWING_CODESIGN_P12:?set SHADOWING_CODESIGN_P12 and SHADOWING_CODESIGN_PASSWORD (or SHADOWING_UNSIGNED=1)}"
+    p12="$SHADOWING_CODESIGN_P12"
+    p12_password="$SHADOWING_CODESIGN_PASSWORD"
+  fi
   : "${TAURI_SIGNING_PRIVATE_KEY:?set TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD}"
   kc="$work/signing.keychain-db"
   kc_password=$(openssl rand -hex 16)
-  printf '%s' "$SHADOWING_CODESIGN_P12" | base64 --decode > "$work/cert.p12"
+  printf '%s' "$p12" | base64 --decode > "$work/cert.p12"
   security create-keychain -p "$kc_password" "$kc"
   security unlock-keychain -p "$kc_password" "$kc"
-  security import "$work/cert.p12" -k "$kc" -P "$SHADOWING_CODESIGN_PASSWORD" -T /usr/bin/codesign > /dev/null
+  security import "$work/cert.p12" -k "$kc" -P "$p12_password" -T /usr/bin/codesign > /dev/null
   security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kc_password" "$kc" > /dev/null
   # shellcheck disable=SC2086 # the saved list of keychain paths
   security list-keychains -d user -s "$kc" $keychains
-  # No hardened runtime: it is only for Apple notarization, which a self-signed certificate can't get.
-  codesign --force --deep --sign "$identity" "$app"
+  if [ $notarized = 1 ]; then
+    identity=$(security find-identity -v -p codesigning "$kc" | awk '/"Developer ID Application: / && !n++ { print $2 }')
+    [ -n "$identity" ] || { echo "no valid Developer ID Application certificate in SHADOWING_DEVELOPER_ID_P12" >&2; exit 1; }
+    printf '%s\n' "$SHADOWING_NOTARY_KEY" > "$work/notary.p8"
+    codesign --force --options runtime --timestamp --entitlements src-tauri/Entitlements.plist --sign "$identity" "$app"
+  else
+    # No hardened runtime: it is only for Apple notarization, which a self-signed certificate can't get.
+    codesign --force --deep --sign "$identity" "$app"
+  fi
   codesign --verify --strict "$app"
   requirement=$(codesign -d -r- "$app" 2>&1)
   echo "$requirement"
-  case "$requirement" in
-    *'identifier "dev.shadowing.app" and certificate leaf'*) ;;
+  case "$notarized:$requirement" in
+    0:*'identifier "dev.shadowing.app" and certificate leaf'*) ;;
+    1:*'identifier "dev.shadowing.app" and anchor apple generic'*) ;;
     *) echo "unexpected designated requirement" >&2; exit 1 ;;
   esac
+fi
+
+# notarize <file to send> <app or DMG the ticket goes on>: waits for Apple's answer (usually minutes) and staples it,
+# so the first launch works offline too. Judged by the reported status: notarytool can exit 0 on a rejection.
+notarize() {
+  local key=(--key "$work/notary.p8" --key-id "$SHADOWING_NOTARY_KEY_ID" --issuer "$SHADOWING_NOTARY_ISSUER")
+  local answer="$work/notary.json" id status
+  echo "notarizing $(basename "$2")…"
+  xcrun notarytool submit "$1" "${key[@]}" --wait --timeout 1h --output-format json > "$answer" || true
+  id=$(plutil -extract id raw -o - "$answer" 2> /dev/null || true)
+  status=$(plutil -extract status raw -o - "$answer" 2> /dev/null || true)
+  if [ "$status" != Accepted ]; then
+    echo "Apple didn't notarize $(basename "$2"): ${status:-no answer}" >&2
+    cat "$answer" >&2
+    if [ -n "$id" ]; then xcrun notarytool log "$id" "${key[@]}" >&2 || true; fi
+    exit 1
+  fi
+  xcrun stapler staple "$2"
+}
+# Before anything is packed, so the zip, the DMG and the update all carry the stapled app.
+if [ $notarized = 1 ]; then
+  ditto -c -k --norsrc --noextattr --noacl --keepParent "$app" "$work/notarize.zip"
+  notarize "$work/notarize.zip" "$app"
 fi
 
 base="Shadowing-$version-macos-arm64"
@@ -85,6 +132,10 @@ ditto "$app" "$work/dmg/Shadowing.app"
 ln -s /Applications "$work/dmg/Applications"
 rm -f "$out/$base.dmg"
 hdiutil create -quiet -volname Shadowing -srcfolder "$work/dmg" -fs APFS -format ULFO "$out/$base.dmg"
+if [ $notarized = 1 ]; then
+  codesign --timestamp --sign "$identity" "$out/$base.dmg"
+  notarize "$out/$base.dmg" "$out/$base.dmg"
+fi
 hdiutil verify -quiet "$out/$base.dmg"
 cp "$out/$base.dmg" "$out/Shadowing-macos-arm64.dmg"
 
@@ -123,6 +174,7 @@ for entry in "${release_plugins[@]}"; do
   ditto -c -k --norsrc --noextattr --keepParent "$plugin" "$out/$(plugin_zip "$folder" macos-arm64)"
 done
 
+export SHADOWING_NOTARIZED=$notarized # the install steps in the notes
 sha256() { shasum -a 256 "$1" | cut -d' ' -f1; }
 if [ -n "$windows" ]; then
   scripts/release-notes.sh "$version" "$(sha256 "$out/$base.dmg")" "$(sha256 "$out/$setup")" > "$out/notes.md"

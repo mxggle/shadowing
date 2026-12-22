@@ -2,6 +2,7 @@
 # Release notes for one version (the GitHub Release page): in English (its CHANGELOG.en.md section, then the install
 # steps), and the same in Chinese below in a 「中文」 fold (scripts/release-notes-zh.sh). With the Windows installer's
 # SHA-256 the steps cover Windows too; without it they're the Mac-only ones.
+# SHADOWING_NOTARIZED=1 (set by scripts/release-assets.sh): the Mac app is notarized, no Terminal step.
 # Usage: scripts/release-notes.sh <X.Y.Z> [sha256 of the dmg] [sha256 of the Windows setup .exe]
 #        scripts/release-notes.sh --changes <X.Y.Z>     — only the CHANGELOG.md section (Chinese; latest.json's notes)
 #        scripts/release-notes.sh --changes-en <X.Y.Z>  — only the CHANGELOG.en.md section (latest.json's notes_en)
@@ -64,6 +65,14 @@ EOF
 if [ -n "$win_sha" ]; then printf '\n### macOS (Apple Silicon)\n'; fi
 cat <<EOF
 1. Download \`Shadowing-$version-macos-arm64.dmg\`, open it and drag Shadowing into the Applications folder next to it.
+EOF
+if [ "${SHADOWING_NOTARIZED:-0}" = 1 ]; then
+  cat <<EOF
+2. Open Shadowing from Applications. It is notarized by Apple; the first time, macOS asks whether to open an app downloaded from the internet: click "Open".
+
+EOF
+else
+  cat <<EOF
 2. This version is **not notarized by Apple**, so macOS blocks it when downloaded with a browser, sometimes saying it "is damaged". Run this line in Terminal: it downloads the app again, puts it in Applications and opens it:
 
    \`\`\`
@@ -72,6 +81,9 @@ cat <<EOF
 
    If you've already dragged it in, \`xattr -dr com.apple.quarantine /Applications/Shadowing.app\` is enough.
 
+EOF
+fi
+cat <<EOF
 Once installed, the app tells you about new versions when it opens: click "Update and reopen" (or Shadowing → Check for Updates… in the menu), no new download needed.
 If you have 0.4.0 or later, just update in the app. There's also a zip: \`Shadowing-$version-macos-arm64.zip\`.
 

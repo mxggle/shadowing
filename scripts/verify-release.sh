@@ -6,6 +6,7 @@
 #     the systems the release has (every app parses every entry, so a broken Windows one would stop Macs updating);
 #   - each update's .sig matches its file under the updater's public key, as the app checks it (scripts/update-sig.mjs);
 #   - the DMG's app is this version and passes site/install.sh's check (our identifier and certificate);
+#   - with an Apple Developer ID: the DMG and every copy of the app are notarized, stapled and accepted by Gatekeeper;
 #   - the zip has no ._ or __MACOSX entries and its app's signature holds whether Archive Utility (ditto) or unzip
 #     unpacks it (other unzipping apps leave ._ files inside, and macOS then calls the app damaged);
 #   - the update's app keeps its signature once unpacked the way the updater does (decomposed file names break it);
@@ -112,17 +113,29 @@ updates=("$out/$base.app.tar.gz" "$out/$base.app.tar.gz.sig")
 if [ $windows = 1 ]; then updates+=("$out/$setup" "$out/$setup.sig"); fi
 node scripts/update-sig.mjs "${updates[@]}" || fail "an update's signature doesn't match the updater's public key"
 
+developer_id() { grep -q '^Authority=Developer ID Application: ' <<< "$(codesign -dvv "$1" 2>&1)"; } # <app>
 check_app() { # <app> <what>
   codesign --verify --deep --strict -R "=$req" "$1" || fail "$2: signature check failed"
   local built
   built=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1/Contents/Info.plist")
   [ "$built" = "$version" ] || fail "$2: the app is $built, not $version"
+  # Signed with an Apple Developer ID: it has to open after a browser download and still hear the microphone.
+  if developer_id "$1"; then
+    xcrun stapler validate -q "$1" || fail "$2: no notarization ticket on the app"
+    spctl --assess --type execute "$1" || fail "$2: Gatekeeper refuses the app"
+    grep -q com.apple.security.device.audio-input <<< "$(codesign -d --entitlements - --xml "$1" 2> /dev/null)" ||
+      fail "$2: the app has no microphone entitlement"
+  fi
 }
 
 mkdir "$work/mnt"
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/mnt" "$out/$base.dmg"
 mounted="$work/mnt"
 check_app "$work/mnt/Shadowing.app" DMG
+if developer_id "$work/mnt/Shadowing.app"; then
+  xcrun stapler validate -q "$out/$base.dmg" || fail "no notarization ticket on the DMG"
+  spctl --assess --type open --context context:primary-signature "$out/$base.dmg" || fail "Gatekeeper refuses the DMG"
+fi
 hdiutil detach -quiet "$work/mnt"
 mounted=""
 

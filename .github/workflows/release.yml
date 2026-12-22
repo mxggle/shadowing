@@ -6,7 +6,8 @@
 # - Signing (scripts/release-assets.sh): the app with our own code-signing certificate, the update with the updater
 #   key. Repository secrets: SHADOWING_CODESIGN_P12 (base64 .p12), SHADOWING_CODESIGN_PASSWORD,
 #   TAURI_SIGNING_PRIVATE_KEY (contents of the .key file), TAURI_SIGNING_PRIVATE_KEY_PASSWORD.
-#   A tag build fails without them; other builds then make an ad-hoc signed DMG and zip only.
+#   With the Apple Developer ID secrets as well (SHADOWING_DEVELOPER_ID_*, SHADOWING_NOTARY_*) the app is notarized.
+#   A tag build fails without the first four; other builds then make an ad-hoc signed DMG and zip only.
 # - Running it by hand (Actions → Release → Run workflow): only builds, and keeps the files as a workflow artifact.
 # - Windows: when the repository variable WINDOWS_RELEASE is "true", a tag build waits for the tag's Windows build
 #   (release-windows.yml) and drafts the release with its files too (scripts/windows-files.sh), as release-local.sh does.
@@ -74,10 +75,15 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           SHADOWING_CODESIGN_P12: ${{ secrets.SHADOWING_CODESIGN_P12 }}
           SHADOWING_CODESIGN_PASSWORD: ${{ secrets.SHADOWING_CODESIGN_PASSWORD }}
+          SHADOWING_DEVELOPER_ID_P12: ${{ secrets.SHADOWING_DEVELOPER_ID_P12 }}
+          SHADOWING_DEVELOPER_ID_PASSWORD: ${{ secrets.SHADOWING_DEVELOPER_ID_PASSWORD }}
+          SHADOWING_NOTARY_KEY: ${{ secrets.SHADOWING_NOTARY_KEY }}
+          SHADOWING_NOTARY_KEY_ID: ${{ secrets.SHADOWING_NOTARY_KEY_ID }}
+          SHADOWING_NOTARY_ISSUER: ${{ secrets.SHADOWING_NOTARY_ISSUER }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          if [ -z "$SHADOWING_CODESIGN_P12" ] || [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+          if [ -z "$SHADOWING_DEVELOPER_ID_P12$SHADOWING_CODESIGN_P12" ] || [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
             if [ "$GITHUB_REF_TYPE" = tag ]; then
               echo "::error::A release needs the signing secrets (see scripts/release-assets.sh)." && exit 1
             fi
