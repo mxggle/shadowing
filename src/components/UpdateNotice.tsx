@@ -29,6 +29,16 @@ export function UpdateNotice() {
   );
 }
 
+/** One point of the notes, two lines at most. The dot is drawn: WebKit shows no list marker beside clamped text. */
+function Point({ children }: { children: string }) {
+  return (
+    <li className="flex gap-2.5">
+      <span aria-hidden className="mt-[8px] size-1 shrink-0 rounded-full bg-faint" />
+      <span className="line-clamp-2 min-w-0">{children}</span>
+    </li>
+  );
+}
+
 /** Once, after an update: what it (and any version skipped on the way) brought, and 新功能 for the whole story. */
 function UpdatedBody({ version }: { version: string }) {
   const { dismissUpdated, setNewsOpen } = useApp.getState();
@@ -39,14 +49,11 @@ function UpdatedBody({ version }: { version: string }) {
         {fillNodes(t("已更新到 {version}"), { version: <span className="font-mono tabular">{version}</span> })}
       </h3>
       {points.length > 0 && (
-        <ul className="mt-2.5 flex list-disc flex-col gap-1 pl-4 text-[12px] leading-relaxed text-muted marker:text-faint">
+        <ul className="mt-2.5 flex flex-col gap-1 text-[12px] leading-relaxed text-muted">
           {points.slice(0, 4).map((line, i) => (
-            <li key={i}>
-              {/* Clamped inside: on the li itself it would lose its bullet. */}
-              <span className="line-clamp-2">{line}</span>
-            </li>
+            <Point key={i}>{line}</Point>
           ))}
-          {points.length > 4 && <li className="list-none text-faint">{t("……")}</li>}
+          {points.length > 4 && <li className="pl-3.5 text-faint">{t("……")}</li>}
         </ul>
       )}
       <div className="mt-3.5 flex justify-end gap-2">
@@ -78,14 +85,11 @@ function UpdateBody({ update }: { update: UpdateStatus }) {
             {fillNodes(t("当前 {current}，更新后自动重新打开，设置和字幕都保留。"), { current: <span className="font-mono tabular">{update.current}</span> })}
           </p>
           {lines.length > 0 && (
-            <ul className="mt-2.5 flex list-disc flex-col gap-1 pl-4 text-[12px] leading-relaxed text-muted marker:text-faint">
+            <ul className="mt-2.5 flex flex-col gap-1 text-[12px] leading-relaxed text-muted">
               {lines.map((line, i) => (
-                <li key={i}>
-                  {/* Clamped inside: on the li itself it would lose its bullet. */}
-                  <span className="line-clamp-2">{line}</span>
-                </li>
+                <Point key={i}>{line}</Point>
               ))}
-              {more && <li className="list-none text-faint">{t("……")}</li>}
+              {more && <li className="pl-3.5 text-faint">{t("……")}</li>}
             </ul>
           )}
           <div className="mt-3.5 flex justify-end gap-2">
