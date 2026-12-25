@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, Check, ChevronRight, ChevronsDownUp, ChevronsUpDown, Film, FolderOpen, PanelLeftClose, PanelLeftOpen, RefreshCw } from "lucide-react";
+import { AlertCircle, Check, ChevronRight, ChevronsDownUp, ChevronsUpDown, Film, FolderOpen, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { isFinished } from "../audio/logic";
 import type { FolderListing, Progress, Track } from "../lib/api";
 import { t } from "../lib/i18n";
@@ -14,6 +14,9 @@ import { Button, IconButton } from "./ui";
 
 /** Left edge of the sidebar's top bar: room for the Mac's window buttons, which sit over it; Windows has its own title bar above. */
 const BAR_START = isWindows ? "pl-3" : "pl-20";
+
+/** Counts and rare tools of the sidebar: only while the pointer (or the keyboard) is on it. */
+const onHover = "opacity-0 transition-opacity duration-150 group-hover/shelf:opacity-100 focus-visible:opacity-100";
 
 /** Shows or hides the sidebar; lives in the sidebar header while open and in the top bar once it is closed. */
 export function ShelfToggle() {
@@ -55,9 +58,7 @@ function NoFolder() {
 }
 
 function FolderView({ folder }: { folder: FolderListing }) {
-  const rescan = useApp((s) => s.rescan);
   const downloads = useApp((s) => s.downloads);
-  const [scanning, setScanning] = useState(false);
 
   const groups = useMemo(() => {
     const map = new Map<string, Track[]>();
@@ -80,33 +81,26 @@ function FolderView({ folder }: { folder: FolderListing }) {
       return next;
     });
 
-  const onRescan = async () => {
-    setScanning(true);
-    // Keep the spin visible long enough to read as "done", even for a fast scan.
-    await Promise.all([rescan(), new Promise((r) => setTimeout(r, 500))]).finally(() => setScanning(false));
-  };
-
   return (
     <aside className="group/shelf flex h-full min-h-0 flex-col border-r border-line bg-shelf">
       <div data-tauri-drag-region className={`flex h-[52px] shrink-0 items-center justify-end gap-0.5 pr-2.5 ${BAR_START}`}>
-        <ShelfToggle />
+        {/* Now and then: shown while the pointer is over the sidebar, on the left so it leaves no gap. */}
         {named.length > 0 && (
           <IconButton
+            className={onHover}
             title={allCollapsed ? t("展开全部") : t("折叠全部")}
             onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(named.map((g) => g.dir)))}
           >
             {allCollapsed ? <ChevronsUpDown /> : <ChevronsDownUp />}
           </IconButton>
         )}
-        <IconButton title={t("重新扫描")} disabled={scanning} onClick={() => void onRescan()}>
-          <RefreshCw className={scanning ? "animate-spin" : ""} />
-        </IconButton>
+        <ShelfToggle />
         <AddMenu />
       </div>
 
       <div className="flex items-center justify-between gap-2 pr-5 pb-1 pl-3.5">
         <FolderSwitcher folder={folder} />
-        <span className="tabular shrink-0 font-mono text-[11px] text-faint">{folder.tracks.length}</span>
+        <span className={`tabular shrink-0 font-mono text-[11px] text-faint ${onHover}`}>{folder.tracks.length}</span>
       </div>
 
       <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
@@ -129,7 +123,7 @@ function FolderView({ folder }: { folder: FolderListing }) {
                 >
                   <ChevronRight size={12} strokeWidth={2.2} className={`shrink-0 transition-transform duration-200 ease-snappy ${open ? "rotate-90" : ""}`} />
                   <span className="min-w-0 flex-1 truncate">{dir}</span>
-                  {tracks.length > 0 && <span className="tabular shrink-0 font-mono text-[11px] font-normal">{tracks.length}</span>}
+                  {tracks.length > 0 && <span className={`tabular shrink-0 font-mono text-[11px] font-normal ${onHover}`}>{tracks.length}</span>}
                 </button>
               )}
               {/* 0fr ↔ 1fr animates the group open/closed without measuring heights. */}

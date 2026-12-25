@@ -46,8 +46,6 @@ export const pace: Record<string, Entry> = {
   "{n} 遍": ({ n }) => (Number(n) === 1 ? "1 time" : `${n} times`),
   少一遍: "One time less",
   多一遍: "One time more",
-  "开 / 关": "on / off",
-  "停顿时：一直等我": "While paused: wait for me",
   "每句后都停一样长。0 秒就是不停，最多 30 秒。": "The same pause after every sentence. 0 s is no pause; 30 s at most.",
   "听到你说完就继续，不用按键。麦克风只用来听你说完没有，不录下来。":
     "Goes on once you've said it, no key needed. The mic only listens for when you're done; nothing is recorded.",

@@ -162,9 +162,6 @@ function PluginRow({ plugin, update, onChange, onGuide }: { plugin: PluginInfo; 
         </h4>
         <p className={`mt-0.5 text-[12px] leading-relaxed ${plugin.problem || error ? "text-danger" : "text-muted"}`}>{detail}</p>
         <p className="mt-0.5 text-[11px] text-faint">
-          {plugin.importers.length > 0 && <>{t("可以导入：{kinds}", { kinds: plugin.importers.join(t("、")) })} · </>}
-          {plugin.annotators.length > 0 && <>{t("标注句子：{kinds}", { kinds: plugin.annotators.join(t("、")) })} · </>}
-          {plugin.summarizers.length > 0 && <>{t("总结：{kinds}", { kinds: plugin.summarizers.join(t("、")) })} · </>}
           {t("占用")} <span className="tabular">{plugin.bytes < 1e6 ? t("不到 1 MB") : formatBytes(plugin.bytes)}</span>
         </p>
         {plugin.settings.map((s) => (

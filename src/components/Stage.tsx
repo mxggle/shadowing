@@ -6,7 +6,7 @@ import { BookView } from "./Book";
 import { PracticeCoach } from "./guide/PracticeCoach";
 import { LoopPanel } from "./Loop";
 import { Picture } from "./Picture";
-import { TrackTitle } from "./TrackTitle";
+import { TrackError } from "./TrackTitle";
 import { TranscribeCard } from "./TranscribeCard";
 import { SentenceList } from "./Transcript";
 import { Kbd } from "./ui";
@@ -39,7 +39,7 @@ export function Stage() {
   // One tree either way, so a video's picture isn't loaded again when its transcript arrives.
   return (
     <div className={`flex min-h-0 flex-1 flex-col ${hasTranscript ? "" : "scrollbar-none overflow-y-auto"}`}>
-      <TrackTitle />
+      <TrackError />
       <Picture layout="stack" />
       {hasTranscript ? (
         <>
@@ -47,7 +47,7 @@ export function Stage() {
           <SentenceList />
         </>
       ) : (
-        <div className="mx-auto flex w-full max-w-[760px] flex-col px-10 pt-9 pb-10">
+        <div className="mx-auto flex w-full max-w-[760px] flex-col px-10 pt-5 pb-10">
           <LoopPanel />
           <TranscribeCard />
         </div>

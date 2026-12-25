@@ -18,14 +18,14 @@ export function useLoopPhase(): LoopPhase {
   return useApp((s) => (s.loop.a === null ? "idle" : s.loop.b === null ? "armed" : "active"));
 }
 
-/** "第 3 遍 · 4.5 秒": which pass is playing now, and how long one pass is. */
-function PassInfo({ className = "" }: { className?: string }) {
+/** "第 3 遍 · 4.5 秒": which pass is playing now, and how long one pass is (`brief`: only which). */
+function PassInfo({ className = "", brief = false }: { className?: string; brief?: boolean }) {
   const repeats = useApp((s) => s.repeats);
   const length = useApp((s) => (s.loop.a !== null && s.loop.b !== null ? s.loop.b - s.loop.a : 0));
   return (
     <span className={`tabular whitespace-nowrap text-loop-text ${className}`} aria-live="polite">
       {rich(t("第 {n} 遍"), { n: <span key={repeats} className="inline-block animate-pop">{repeats + 1}</span> })}
-      <span className="text-loop-text/70"> · {t("{secs} 秒", { secs: length.toFixed(1) })}</span>
+      {!brief && <span className="text-loop-text/70"> · {t("{secs} 秒", { secs: length.toFixed(1) })}</span>}
     </span>
   );
 }
@@ -181,7 +181,7 @@ export function LoopStrip() {
         </span>
       )}
       <span className="ml-auto flex min-w-0 items-center gap-1">
-        {phase === "active" && <PassInfo className="truncate text-[11px]" />}
+        {phase === "active" && <PassInfo brief className="truncate text-[11px]" />}
         {phase === "active" && loopSentence !== null && <LoopPace />}
         <IconButton title={t("取消循环 (Esc)")} onClick={clearLoop}>
           <X />

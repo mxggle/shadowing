@@ -12,7 +12,7 @@ const NONE: Sentence[] = [];
 
 /**
  * The line above each section when a track has more than one: its name (click
- * to rename), how long it is, and on hover "loop this section" and "merge into
+ * to rename), and on hover how long it is, "loop this section" and "merge into
  * the one above". A hairline runs to the edge, so sections read as chapters
  * without boxing the sentences in.
  */
@@ -48,15 +48,15 @@ export const SectionHeading = memo(function SectionHeading({ k, active }: { k: n
           {name}
         </button>
       )}
-      <button
-        title={t("从这一段开头播放")}
-        onClick={() => playSection(k)}
-        className="shrink-0 rounded-[5px] px-1 text-[11px] text-faint transition-colors duration-150 hover:text-fg"
-      >
-        <span className="tabular font-mono">{count}</span> {t("句", { n: count })} · <span className="tabular font-mono">{formatTime(secs)}</span>
-      </button>
       <span className={`h-px min-w-6 flex-1 ${looping ? "bg-loop/40" : "bg-line"}`} />
       <span className="flex shrink-0 items-center">
+        <button
+          title={t("从这一段开头播放")}
+          onClick={() => playSection(k)}
+          className="shrink-0 rounded-[5px] px-1 text-[11px] text-faint opacity-0 transition-[opacity,color] duration-150 group-hover/section:opacity-100 hover:text-fg focus-visible:opacity-100"
+        >
+          <span className="tabular font-mono">{count}</span> {t("句", { n: count })} · <span className="tabular font-mono">{formatTime(secs)}</span>
+        </button>
         {k > 0 && (
           <button
             title={t("合并到上一段")}

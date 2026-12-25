@@ -31,9 +31,9 @@ export function ExplainNote({ index, entry }: { index: number; entry: Explain })
         </div>
       )}
       {entry.state === "running" && (
-        <div className={line}>
+        <div className={line} title={service?.label}>
           <LoaderCircle size={13} className="shrink-0 animate-spin" />
-          <span>{t("正在请 {service} 解释这一句…", { service: service?.label ?? "AI" })}</span>
+          <span>{t("正在解释这一句…")}</span>
         </div>
       )}
       {entry.state === "failed" && (

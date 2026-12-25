@@ -1,4 +1,4 @@
-import { Ellipsis, FileUp, Network, Replace, SpellCheck, Trash2 } from "lucide-react";
+import { AudioLines, Ellipsis, FileUp, Network, Replace, SpellCheck, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { t } from "../lib/i18n";
@@ -10,7 +10,7 @@ import { IconButton, MenuItem, MenuSeparator } from "./ui";
 
 /**
  * ⋯ at the end of the sentence list's header: what the subtitles are, then the less frequent tools
- * (查找和替换, AI 校对) and the file actions, 移除字幕 last and set apart (docs/plugin-ui.md, slot ③).
+ * (查找和替换, AI 校对, what the transcriber was unsure of) and the file actions, 移除字幕 last and set apart (docs/plugin-ui.md, slot ③).
  */
 export function ListMenu() {
   const transcript = useApp((s) => s.transcript);
@@ -29,6 +29,13 @@ export function ListMenu() {
   };
   const s = useApp.getState;
   const voices = speakerCount(transcript.sentences);
+  const unsure = transcript.sentences.reduce((n, x) => n + (x.unsure?.length ?? 0), 0);
+  /** Each pick plays the next underlined sentence, round to the first. */
+  const playUnsure = () => {
+    const marked = transcript.sentences.flatMap((x, i) => (x.unsure?.length ? [{ i, start: x.start }] : []));
+    const next = marked.find((m) => m.start > s().time + 0.5) ?? marked[0];
+    if (next) s().playSentence(next.i);
+  };
   const icon = (Icon: typeof Replace) => <Icon size={15} strokeWidth={1.9} />;
 
   return (
@@ -61,6 +68,15 @@ export function ListMenu() {
             hint={t("找出可能听错的字")}
             onClick={run(() => (proofreading ? s().closeProofread() : s().openProofread()))}
           />
+          {unsure > 0 && (
+            <MenuItem
+              icon={icon(AudioLines)}
+              label={`${unsure} ${t("处没把握", { n: unsure })}`}
+              hint={t("播放下一处画虚线的地方")}
+              title={t("转写时没把握的地方画了虚线，点一下播放下一处")}
+              onClick={run(playUnsure)}
+            />
+          )}
           {summarizer && (
             <>
               <MenuSeparator />

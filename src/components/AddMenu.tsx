@@ -1,4 +1,4 @@
-import { FolderOpen, Link2, Plus, Puzzle } from "lucide-react";
+import { FolderOpen, Link2, Plus, Puzzle, RefreshCw } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { t } from "../lib/i18n";
@@ -8,8 +8,8 @@ import { useApp } from "../store";
 import { IconButton, MenuItem, MenuSeparator } from "./ui";
 
 /**
- * ＋ in the sidebar header: every way to bring audio in, and opening another
- * folder. Import plugins add theirs here (docs/plugin-ui.md, slot ①); all link
+ * ＋ in the sidebar header: every way to bring audio in, opening another
+ * folder, and reading this one again. Import plugins add theirs here (docs/plugin-ui.md, slot ①); all link
  * importers share one 从链接导入… item, the link decides which plugin takes it.
  */
 export function AddMenu() {
@@ -42,6 +42,7 @@ export function AddMenu() {
           />
           <MenuSeparator />
           <MenuItem icon={<FolderOpen size={15} strokeWidth={1.9} />} label={t("打开其他文件夹…")} onClick={run(() => void useApp.getState().chooseFolder())} />
+          <MenuItem icon={<RefreshCw size={15} strokeWidth={1.9} />} label={t("重新扫描")} hint={t("往文件夹里放了新音频时")} onClick={run(() => void useApp.getState().rescan())} />
           <MenuSeparator />
           <MenuItem
             icon={<Puzzle size={15} strokeWidth={1.9} />}

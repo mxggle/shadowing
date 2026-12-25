@@ -1,44 +1,59 @@
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ChevronRight } from "lucide-react";
 import { t } from "../lib/i18n";
+import { pathParts } from "../lib/paths";
 import { formatDuration } from "../lib/practice";
 import { useApp } from "../store";
 
 /**
- * The track's name over the main area, and how long it has been practised.
- * `bare`: in a column of its own (a video beside its sentences), without the page's width and margins.
+ * The top bar's left: folder › subfolder › the track's name, on one line. The name isn't repeated in
+ * large type over the sentences: it's read once when the track is picked, the sentences all the time.
+ * When it's tight the folders give way first. How long the track has been practised is in the name's
+ * tooltip (and in 学习记录).
  */
-export function TrackTitle({ bare = false }: { bare?: boolean }) {
-  const current = useApp((s) => s.current)!;
-  const error = useApp((s) => s.error);
-  // A video's title keeps to one smaller line: the picture under it needs the room.
-  const picture = useApp((s) => s.current?.kind === "video" && !s.settings.pictureHidden && s.pictureLook !== "none");
-  const size = picture ? "line-clamp-1 text-[22px] leading-[1.3]" : "line-clamp-2 text-[28px] leading-[1.22]";
+export function TrackTitle() {
+  const folderName = useApp((s) => s.folder?.name);
+  const current = useApp((s) => s.current);
+  const onSample = useApp((s) => !!s.current && s.current.path === s.sample?.path);
+  // 句子本 takes the main area over, and the name: its sentences come from any track.
+  const book = useApp((s) => s.bookOpen);
+  const ms = useApp((s) => s.trackMs);
+  const folders = book ? [] : onSample ? [t("示例")] : [folderName, ...(current?.relDir ? pathParts(current.relDir) : [])].filter(Boolean);
+  const name = book ? t("句子本") : current?.name;
+  const practised = !book && ms >= 60_000 ? `\n${t("已练")} ${formatDuration(ms)}` : "";
   return (
-    <div key={current.path} className={`shrink-0 animate-fade-in pt-1 ${bare ? "" : "mx-auto w-full max-w-[760px] px-10"}`}>
-      <h1
-        className={`${size} font-script font-semibold tracking-[-0.012em] break-words text-balance`}
-        title={current.name}
-      >
-        {current.name}
-      </h1>
-      <TrackPractice />
-      {error && (
-        <p className="mt-3 flex w-fit max-w-full items-start gap-1.5 rounded-[8px] bg-danger-soft px-3 py-1.5 text-[13px] text-danger">
-          <AlertCircle size={15} className="mt-0.5 shrink-0" />
-          <span className="break-words">{error}</span>
-        </p>
+    // pointer-events-none: drags on the text still reach the bar's drag region.
+    <div className="pointer-events-none flex min-w-0 flex-1 items-center gap-1 pr-4 text-[12px] text-faint">
+      <span className={`flex min-w-0 items-center gap-1 ${name ? "max-w-[40%] shrink-0" : ""}`}>
+        {folders.map((p, i) => (
+          <span key={i} className="flex min-w-0 items-center gap-1">
+            {i > 0 && <ChevronRight size={12} strokeWidth={2} className="shrink-0 opacity-60" />}
+            <span className="truncate">{p}</span>
+          </span>
+        ))}
+      </span>
+      {name && (
+        <>
+          {folders.length > 0 && <ChevronRight size={12} strokeWidth={2} className="shrink-0 opacity-60" />}
+          {/* Takes the pointer for its tooltip, so it's a drag region of its own. */}
+          <h1 data-tauri-drag-region className="pointer-events-auto min-w-0 truncate text-[13px] font-medium text-fg" title={name + practised}>
+            {name}
+          </h1>
+        </>
       )}
     </div>
   );
 }
 
-/** How long this audio has been practised in all, once there's at least a minute. */
-function TrackPractice() {
-  const ms = useApp((s) => s.trackMs);
-  if (ms < 60_000) return null;
+/** What went wrong with the track, over what you're practising. `bare`: in a column of its own, without the page's width and margins. */
+export function TrackError({ bare = false }: { bare?: boolean }) {
+  const error = useApp((s) => s.error);
+  if (!error) return null;
   return (
-    <p className="mt-1 text-[12px] text-faint" title={t("练这段音频的时间（播放和中间的跟读），详见学习记录")}>
-      {t("已练")} <span className="tabular text-muted">{formatDuration(ms)}</span>
-    </p>
+    <div className={`shrink-0 animate-fade-in pt-1 pb-2 ${bare ? "" : "mx-auto w-full max-w-[760px] px-10"}`}>
+      <p className="flex w-fit max-w-full items-start gap-1.5 rounded-[8px] bg-danger-soft px-3 py-1.5 text-[13px] text-danger">
+        <AlertCircle size={15} className="mt-0.5 shrink-0" />
+        <span className="min-w-0 break-words">{error}</span>
+      </p>
+    </div>
   );
 }
