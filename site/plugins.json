@@ -17,9 +17,9 @@
         "https://youtu.be/*"
       ],
       "source": "https://github.com/mxggle/shadowing/tree/main/plugins/youtube",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "minAppVersion": "0.9.0",
-      "released": "2026-12-22",
+      "released": "2026-12-25",
       "permissions": {
         "network": [
           "youtube.com",
@@ -30,14 +30,14 @@
       },
       "packages": {
         "darwin-arm64": {
-          "url": "https://github.com/mxggle/shadowing/releases/download/v0.29.3/Shadowing-YouTube-plugin-0.3.1-macos-arm64.zip",
-          "sha256": "bf015aa5f51e2608c428f19c369c457bd7229bf5fef785537aa73d83fea5bf2b",
-          "size": 287617
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.30.0/Shadowing-YouTube-plugin-0.3.2-macos-arm64.zip",
+          "sha256": "b8ffeda032473303d041561a2ecc76893668f791fefaa26c1d3cc5d22c20cc81",
+          "size": 294150
         },
         "windows-x86_64": {
-          "url": "https://github.com/mxggle/shadowing/releases/download/v0.29.3/Shadowing-YouTube-plugin-0.3.1-windows-x86_64.zip",
-          "sha256": "723a51beb2a59036b299bc68b13036532ed65c09082687fbaac86eb3524a23a9",
-          "size": 261803
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.30.0/Shadowing-YouTube-plugin-0.3.2-windows-x86_64.zip",
+          "sha256": "7823980c7a5388311d28b7525afa504bbfb00223ea451e3a73883d5d8c6ebc27",
+          "size": 269972
         }
       },
       "locales": {
@@ -153,9 +153,9 @@
         "http://*/*.m4a*"
       ],
       "source": "https://github.com/mxggle/shadowing/tree/main/plugins/podcast",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "minAppVersion": "0.23.0",
-      "released": "2026-12-10",
+      "released": "2026-12-25",
       "permissions": {
         "network": [
           "itunes.apple.com"
@@ -164,14 +164,14 @@
       },
       "packages": {
         "darwin-arm64": {
-          "url": "https://github.com/mxggle/shadowing/releases/download/v0.23.0/Shadowing-Podcast-plugin-0.1.0-macos-arm64.zip",
-          "sha256": "7817b127802f486894161d0c2fa7f7cf5f0b002fe4f3315c762f4bb2205b0d03",
-          "size": 285594
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.30.0/Shadowing-Podcast-plugin-0.1.1-macos-arm64.zip",
+          "sha256": "c845b9056de685f4ecd2a244abe7389f90469abea3ae944ff8d5a948cfd0f532",
+          "size": 290263
         },
         "windows-x86_64": {
-          "url": "https://github.com/mxggle/shadowing/releases/download/v0.23.0/Shadowing-Podcast-plugin-0.1.0-windows-x86_64.zip",
-          "sha256": "b94b425e6807777ee275088a7dfd0ce15e063c2318853d5f15357c944bf008d5",
-          "size": 247400
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.30.0/Shadowing-Podcast-plugin-0.1.1-windows-x86_64.zip",
+          "sha256": "7225dfae06df84cc397b77a9939bfe64905e32407afe6fcd59d7e4ed31e5bd95",
+          "size": 252361
         }
       },
       "locales": {
