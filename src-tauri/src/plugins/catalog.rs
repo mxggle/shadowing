@@ -3,6 +3,7 @@
 //! plugin to suggest when no installed one takes a pasted link. Every version's
 //! zip is pinned by its SHA-256 in the list (get.rs checks it before unpacking).
 
+use super::locales::{said, Locales};
 use super::manifest::{matches, names_site, older, platforms, Permissions};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -40,6 +41,9 @@ pub struct Listed {
     pub permissions: Permissions,
     #[serde(default)]
     pub packages: HashMap<String, Package>,
+    /// Its texts in other languages (locales.rs).
+    #[serde(default)]
+    pub locales: Locales,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -76,15 +80,19 @@ impl Listed {
     }
 
     pub fn offer(&self, platforms: &[&str], installed: Option<&str>) -> Offer {
+        let say = |text: &String| said(text, &self.locales);
         Offer {
             id: self.id.clone(),
-            name: self.name.clone(),
+            name: say(&self.name),
             author: self.author.clone(),
             official: self.official,
-            description: self.description.clone(),
-            imports: self.imports.clone(),
+            description: say(&self.description),
+            imports: self.imports.iter().map(say).collect(),
             version: self.version.clone(),
-            permissions: self.permissions.clone(),
+            permissions: Permissions {
+                runs: say(&self.permissions.runs),
+                ..self.permissions.clone()
+            },
             size: self.package(platforms).map(|p| p.size).unwrap_or(0),
             installed: installed.map(str::to_string),
             update: installed.is_some_and(|v| older(v, &self.version)),

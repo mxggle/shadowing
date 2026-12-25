@@ -1,7 +1,7 @@
 {
   "id": "podcast",
   "name": "播客导入",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "protocol": 1,
   "minAppVersion": "0.23.0",
   "author": "Shadowing",
@@ -52,5 +52,31 @@
   "permissions": {
     "network": ["itunes.apple.com"],
     "runs": "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序"
+  },
+  "locales": {
+    "zh-Hant": {
+      "播客导入": "Podcast 匯入",
+      "播客": "Podcast",
+      "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。": "貼上 Podcast 單集或節目的連結（Apple Podcasts、RSS 位址、音訊檔案），匯入這一集的原始音訊；節目自帶字幕時一起匯入。只下載你有權使用的內容。",
+      "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序": "讀取節目的 RSS，只下載你選的那一集的音訊和字幕（從 Podcast 所在的網站），不執行別的程式"
+    },
+    "en": {
+      "播客导入": "Podcast import",
+      "播客": "Podcasts",
+      "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。": "Paste a link to a podcast episode or show (Apple Podcasts, an RSS address, an audio file) to import the episode's original audio, with its transcript when the show has one. Only download what you have the right to use.",
+      "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序": "read the show's RSS feed and download only the audio and transcript of the episode you pick (from the podcast's own site); it runs no other programs"
+    },
+    "ja": {
+      "播客导入": "ポッドキャスト読み込み",
+      "播客": "ポッドキャスト",
+      "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。": "ポッドキャストのエピソードや番組のリンク（Apple Podcasts、RSS アドレス、音声ファイル）を貼り付けて、その回の元の音声を読み込みます。番組に字幕があれば一緒に読み込みます。利用する権利のあるものだけをダウンロードしてください。",
+      "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序": "番組の RSS を読み、選んだ回の音声と字幕だけを（ポッドキャストのサイトから）ダウンロードします。ほかのプログラムは実行しません"
+    },
+    "ko": {
+      "播客导入": "팟캐스트 가져오기",
+      "播客": "팟캐스트",
+      "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。": "팟캐스트 에피소드나 프로그램 링크(Apple Podcasts, RSS 주소, 오디오 파일)를 붙여 넣어 그 회차의 원본 오디오를 가져옵니다. 프로그램에 자막이 있으면 함께 가져옵니다. 사용할 권리가 있는 콘텐츠만 받으세요.",
+      "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序": "프로그램의 RSS를 읽고, 고른 회차의 오디오와 자막만 (팟캐스트가 있는 사이트에서) 받습니다. 다른 프로그램은 실행하지 않습니다"
+    }
   }
 }

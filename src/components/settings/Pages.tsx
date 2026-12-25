@@ -4,44 +4,23 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { featureReady } from "../../lib/aiReady";
 import type { Feature } from "../../lib/api";
-import { t, tk, type LangSetting } from "../../lib/i18n";
+import { t, tk } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
 import { useApp } from "../../store";
-import { Button, Select, TextLink } from "../ui";
+import { Button, TextLink } from "../ui";
 import { ActionRow, Group, Intro, Row } from "./parts";
 import { ProviderSetup } from "./ProviderSetup";
 import { RecordingsRow } from "./Recordings";
+import { LanguageSelect } from "../LanguageSelect";
 import { SupportCard } from "../SupportEntry";
-
-/** Each language by its own name; only 跟随系统 is translated. */
-const LANGUAGES: { value: LangSetting; label: string }[] = [
-  { value: "", label: tk("跟随系统") },
-  { value: "zh", label: "简体中文" }, // i18n: keep
-  { value: "zh-Hant", label: "繁體中文" }, // i18n: keep
-  { value: "en", label: "English" },
-  { value: "ja", label: "日本語" }, // i18n: keep
-  { value: "ko", label: "한국어" }, // i18n: keep
-];
 
 /** 通用: language, where recordings live, and the guided tours. */
 export function GeneralPage() {
-  const language = useApp((s) => s.settings.uiLanguage);
   return (
     <>
       <Group>
         <Row title={t("界面语言")}>
-          <Select
-            aria-label={t("界面语言")}
-            className="w-[180px] shrink-0"
-            value={language}
-            onChange={(e) => void useApp.getState().setUiLanguage(e.target.value as LangSetting)}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.value} value={l.value}>
-                {l.value ? l.label : t(l.label)}
-              </option>
-            ))}
-          </Select>
+          <LanguageSelect className="w-[180px] shrink-0" />
         </Row>
       </Group>
       <Group title={t("录音")}>

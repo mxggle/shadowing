@@ -1,6 +1,7 @@
 //! Apple Podcasts links: the iTunes Lookup API (public, no key) names the show's
 //! RSS feed and lists its recent episodes, with the guid each has in the feed.
 
+use crate::words::say;
 use serde::Deserialize;
 
 /// Up to 200 recent episodes come with the show (the API's maximum).
@@ -44,7 +45,7 @@ struct Answer {
 
 pub fn parse(json: &str) -> Result<Lookup, String> {
     let answer: Answer =
-        serde_json::from_str(json).map_err(|_| "Apple Podcasts 的回答看不懂".to_string())?;
+        serde_json::from_str(json).map_err(|_| say("Apple Podcasts 的回答看不懂").to_string())?;
     let mut lookup = Lookup::default();
     for r in answer.results {
         if r.kind == "podcast" || (r.wrapper_type == "track" && r.feed_url.is_some()) {

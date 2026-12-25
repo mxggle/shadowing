@@ -48,6 +48,8 @@ export function problems(list) {
     const perm = p.permissions ?? {};
     if (!Array.isArray(perm.network) || !perm.network.every((h) => HOST.test(h))) bad("permissions.network 要是一组域名（可以是空的）");
     if (perm.runs !== undefined && typeof perm.runs !== "string") bad("permissions.runs 要是一句话");
+    const locales = Object.values(p.locales ?? {});
+    if (!locales.every((words) => words && typeof words === "object" && Object.values(words).every((s) => text(s, 600)))) bad("locales 要写成 {\"en\": {\"原文\": \"译文\"}}");
     const packages = Object.entries(p.packages ?? {});
     if (packages.length === 0) bad("packages 里至少要有一个平台");
     for (const [platform, pkg] of packages) {

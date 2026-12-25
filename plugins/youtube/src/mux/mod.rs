@@ -17,6 +17,7 @@ mod test_files;
 #[cfg(test)]
 mod tests;
 
+use crate::words::{fill, say};
 use read::Track;
 use std::fs::File;
 use std::io::{BufWriter, Read, Seek, SeekFrom, Write};
@@ -38,7 +39,7 @@ struct Chunk {
 }
 
 fn io(e: std::io::Error) -> String {
-    format!("合成视频失败：{e}")
+    fill("合成视频失败：{e}", &[("e", &e.to_string())])
 }
 
 /// Writes `out` from the first picture track in `video` and the first sound track in
@@ -50,8 +51,8 @@ pub fn merge(
     out: &Path,
     progress: &mut dyn FnMut(u64, u64) -> Result<(), String>,
 ) -> Result<(), String> {
-    let picture = pick(video, b"vide", "画面")?;
-    let sound = pick(audio, b"soun", "声音")?;
+    let picture = pick(video, b"vide", say("下载的文件里没有画面"))?;
+    let sound = pick(audio, b"soun", say("下载的文件里没有声音"))?;
     let result = write_file(&[&picture, &sound], &[video, audio], out, progress);
     if result.is_err() {
         let _ = std::fs::remove_file(out);
@@ -59,12 +60,12 @@ pub fn merge(
     result
 }
 
-fn pick(path: &Path, handler: &[u8; 4], what: &str) -> Result<Track, String> {
+fn pick(path: &Path, handler: &[u8; 4], missing: &str) -> Result<Track, String> {
     let tracks = read::tracks(path)?;
     let track = tracks
         .into_iter()
         .find(|t| &t.handler == handler && !t.samples.is_empty());
-    track.ok_or_else(|| format!("下载的文件里没有{what}"))
+    track.ok_or_else(|| missing.to_string())
 }
 
 /// Cuts each track into chunks and puts them in the order they play.

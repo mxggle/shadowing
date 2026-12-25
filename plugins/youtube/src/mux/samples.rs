@@ -16,7 +16,7 @@ pub(super) fn entries<T>(
     let (v, _) = c.version_flags()?;
     let n = c.u32()? as usize;
     if n > c.left() / 4 {
-        return Err(bad("表比盒子长"));
+        return Err(bad("table runs past its box"));
     }
     (0..n).map(|_| entry(&mut c, v)).collect()
 }
@@ -69,7 +69,7 @@ pub(super) fn table(stbl: &[Bx]) -> Result<Vec<Sample>, String> {
         }
     }
     if offsets.len() != n {
-        return Err(bad("样本表对不上"));
+        return Err(bad("sample tables disagree"));
     }
     let stts = entries(need(stbl, b"stts")?, |c, _| Ok((c.u32()?, c.u32()?)))?;
     let ctts = match find(stbl, b"ctts") {
@@ -139,7 +139,7 @@ pub(super) fn fragment(body: &[u8], start: u64, tracks: &mut [Track]) -> Result<
             }
             let first_flags = if f & 0x4 != 0 { Some(c.u32()?) } else { None };
             if t.samples.len() + n > MAX_SAMPLES {
-                return Err(bad("样本太多"));
+                return Err(bad("too many samples"));
             }
             let mut value =
                 |bit: u32, default: u32| if f & bit != 0 { c.u32() } else { Ok(default) };

@@ -27,6 +27,9 @@ pub struct Manifest {
     pub contributes: Contributes,
     #[serde(default)]
     pub permissions: Permissions,
+    /// The texts above in other languages (locales.rs).
+    #[serde(default)]
+    pub locales: super::locales::Locales,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -163,7 +166,30 @@ impl Manifest {
         manifest.check(version)?;
         let mut manifest = manifest;
         manifest.permissions.ai = !manifest.contributes.summarizers.is_empty();
+        manifest.translate();
         Ok(manifest)
+    }
+
+    /// Puts every text people see in the interface language.
+    fn translate(&mut self) {
+        let locales = std::mem::take(&mut self.locales);
+        let c = &mut self.contributes;
+        let settings = c.settings.iter_mut().flat_map(|s| {
+            std::iter::once(&mut s.label).chain(s.options.iter_mut().map(|o| &mut o.label))
+        });
+        let texts = [
+            &mut self.name,
+            &mut self.description,
+            &mut self.permissions.runs,
+        ]
+        .into_iter()
+        .chain(c.importers.iter_mut().map(|i| &mut i.title))
+        .chain(c.annotators.iter_mut().map(|a| &mut a.title))
+        .chain(c.summarizers.iter_mut().map(|s| &mut s.title))
+        .chain(settings);
+        for text in texts {
+            *text = super::locales::said(text, &locales);
+        }
     }
 
     pub fn check(&self, app_version: &str) -> Result<(), String> {

@@ -3,6 +3,7 @@
 
 use crate::run::{run, Output};
 use crate::{platform, progress, Ctx};
+use shadowing_podcast::words::{fill, say};
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -54,18 +55,18 @@ fn curl_run(
 fn failure(stderr: &[String]) -> String {
     let last = stderr.last().cloned().unwrap_or_default();
     if last.contains("404") || last.contains("410") {
-        "链接打不开（找不到这个地址）".into()
+        say("链接打不开（找不到这个地址）").into()
     } else if last.contains("401") || last.contains("403") {
-        "这个链接不让下载（可能要登录或已经过期）".into()
+        say("这个链接不让下载（可能要登录或已经过期）").into()
     } else if last.contains("resolve host")
         || last.contains("connect")
         || last.contains("timed out")
     {
-        "连不上这个网站，请检查网络".into()
+        say("连不上这个网站，请检查网络").into()
     } else if last.is_empty() {
-        "下载失败".into()
+        say("下载失败").into()
     } else {
-        format!("下载失败：{last}")
+        fill("下载失败：{e}", &[("e", &last)])
     }
 }
 

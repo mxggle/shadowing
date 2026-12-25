@@ -4,6 +4,7 @@
 use crate::feed::{self, Episode, Show};
 use crate::link::{self, Link};
 use crate::transcript::{self, Kind};
+use crate::words::say;
 use crate::{apple, feed::Transcript};
 use serde_json::{json, Value};
 
@@ -109,10 +110,9 @@ pub fn find(
         Link::Feed(feed) => (feed, None),
         Link::Apple { show, episode } => {
             let lookup = apple::parse(&get(&apple::lookup_url(show))?)?;
-            let feed = lookup
-                .feed
-                .clone()
-                .ok_or("Apple Podcasts 没有给出这个节目的 RSS，可能已经下架或只在 Apple 上收听")?;
+            let feed = lookup.feed.clone().ok_or(say(
+                "Apple Podcasts 没有给出这个节目的 RSS，可能已经下架或只在 Apple 上收听",
+            ))?;
             let wanted = episode.map(|id| lookup.episodes.into_iter().find(|e| e.id == id));
             (feed, wanted)
         }
@@ -129,9 +129,9 @@ pub fn find(
     }
     .cloned()
     .ok_or(if show.episodes.is_empty() {
-        "这个节目的 RSS 里没有可以下载的单集"
+        say("这个节目的 RSS 里没有可以下载的单集")
     } else {
-        "在节目的 RSS 里找不到这一集，可能太旧或已经删除。可以粘贴节目的 RSS 地址，从列表里选"
+        say("在节目的 RSS 里找不到这一集，可能太旧或已经删除。可以粘贴节目的 RSS 地址，从列表里选")
     })?;
     Ok(Found {
         show,
@@ -179,7 +179,7 @@ pub fn audio_file(e: &Episode) -> Result<(&'static str, bool), String> {
 }
 
 fn unplayable() -> String {
-    "这一集是 Ogg / Opus 格式，Shadowing 还放不了".into()
+    say("这一集是 Ogg / Opus 格式，Shadowing 还放不了").into()
 }
 
 /// `import/resolve`'s answer (docs/plugin-dev.md).

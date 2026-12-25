@@ -32,9 +32,6 @@ export const summary: Record<string, Entry> = {
   "总结：{kinds}": "Summarizes: {kinds}",
   "打开一个有字幕的音频，点字幕右上角的「⋯」→「总结和思维导图」。总结用你为「句子解释」选的 AI 服务，做好的会存下来。":
     "Open audio with subtitles, then choose ⋯ at the top right of the subtitles → Summary and mind map. It uses your Explanations AI service, and what it makes is kept.",
-  总结用的语言: "Summary language",
-  界面的语言: "The interface's",
-  原文的语言: "As spoken",
   "把一整集播客整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你为「句子解释」选的 AI 服务。":
     "Turns a whole podcast episode into a summary, key points and a mind map, each item linked back to its sentence. Uses your Explanations AI service.",
 };

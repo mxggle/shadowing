@@ -2,6 +2,7 @@
 // a link resolves after a moment, and a download adds a track to the folder.
 import { emit } from "@tauri-apps/api/event";
 import { fresh } from "./mockSamples";
+import { getLang } from "../lib/i18n";
 import type { Annotation, CatalogPlugin, FolderListing, ImportStatus, PluginInfo, Resolved, Summary, SummaryProgress } from "../lib/api";
 
 const INSTALLED: PluginInfo[] = [
@@ -127,10 +128,10 @@ const PODCAST: CatalogPlugin = {
   name: "播客导入",
   author: "Shadowing",
   official: true,
-  description: "粘贴播客单集或节目的链接（Apple Podcasts、RSS、音频文件），导入这一集的音频；节目自带字幕时一起导入。只下载你有权使用的内容。",
+  description: "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。",
   imports: ["播客"],
   version: "0.1.0",
-  permissions: { network: ["itunes.apple.com", "播客所在的网站"], runs: "只下载你选的那一集，不运行别的程序" },
+  permissions: { network: ["itunes.apple.com"], runs: "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序" },
   size: 712_000,
   installed: null,
   update: false,
@@ -224,7 +225,19 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const status = (s: ImportStatus) => void emit("import:status", s);
 let cancelled = false;
 
+// The official plugins' texts in the interface language, as src-tauri/src/plugins/locales.rs does it.
+const MANIFESTS = import.meta.glob<{ locales: Record<string, Record<string, string>> }>("../../plugins/*/manifest.json", { import: "default", eager: true });
+function said<T>(value: T): T {
+  const words = Object.assign({}, ...Object.values(MANIFESTS).map((m) => m.locales[getLang()]));
+  return JSON.parse(JSON.stringify(value), (_, v) => (typeof v === "string" ? (words[v] ?? v) : v));
+}
+
 export async function mockPlugins(cmd: string, a: Record<string, never>, folder: FolderListing | null): Promise<unknown> {
+  const answer = await answerFor(cmd, a, folder);
+  return cmd.startsWith("plugins_") && answer ? said(answer) : answer;
+}
+
+async function answerFor(cmd: string, a: Record<string, never>, folder: FolderListing | null): Promise<unknown> {
   switch (cmd) {
     case "plugins_list":
       return plugins;

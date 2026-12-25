@@ -61,6 +61,8 @@ const NUDGE_MS = 10000;
 
 export interface GuideState {
   guide: Guide;
+  /** The onboarding step on screen; kept here because changing the language draws everything again. */
+  welcomeStep: number;
   /** The sample clip while practising on it. */
   sample: Track | null;
   practicing: boolean;
@@ -106,6 +108,7 @@ export function createGuideSlice(set: Set, get: Get, engine: AudioEngine): Guide
 
   return {
     guide: { welcomed: false, language: "", practiced: false, tips: [], seenVersion: "" },
+    welcomeStep: 0,
     sample: null,
     practicing: false,
     wizardOpen: false,

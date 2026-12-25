@@ -1,6 +1,7 @@
 //! Running curl and yt-dlp: stdout line by line, stderr kept for error
 //! messages, and ended at once when the app cancels.
 
+use crate::words::fill;
 use crate::{platform, Ctx, CANCELLED};
 use std::io::{BufRead, BufReader, Read};
 use std::process::{Command, Stdio};
@@ -26,7 +27,12 @@ pub fn run(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("无法运行 {program}：{e}"))?;
+        .map_err(|e| {
+            fill(
+                "无法运行 {program}：{e}",
+                &[("program", &program), ("e", &e.to_string())],
+            )
+        })?;
     let (stdout, stderr) = (child.stdout.take(), child.stderr.take());
     let (tx, lines) = mpsc::channel::<String>();
     if let Some(stdout) = stdout {

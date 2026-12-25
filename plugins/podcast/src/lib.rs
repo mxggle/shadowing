@@ -10,3 +10,4 @@ pub mod episode;
 pub mod feed;
 pub mod link;
 pub mod transcript;
+pub mod words;

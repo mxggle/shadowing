@@ -69,8 +69,26 @@ Rust、Go、Swift 编译出来的程序，或者用系统自带解释器的脚�
 | `contributes.settings` | | 插件自己的选项，应用画在 设置 → 插件 里，见[选项](#选项) |
 | `permissions.network` | | 会联网到哪些域名 |
 | `permissions.runs` | | 一句话：会下载或运行什么程序（例如“第一次使用时从 GitHub 下载 yt-dlp（约 51 MB）”） |
+| `locales` | | 上面这些文字的翻译，见[多种语言](#多种语言locales) |
 
 `permissions` 是**给人看的说明**，安装前列出来，应用拦不住一个原生程序做别的事。所以要写全、写实，审核会对照源代码看。
+
+### 多种语言（`locales`）
+
+应用的界面有五种语言：`zh`（简体中文）、`zh-Hant`（繁体中文）、`en`、`ja`、`ko`。`locales` 按语言给出翻译，键就是 manifest 里写的原文
+（应用 0.30 起，更旧的应用照原文显示）：
+
+```json
+"locales": {
+  "en": { "播客导入": "Podcast import", "播客": "Podcasts" },
+  "ja": { "播客导入": "ポッドキャスト読み込み", "播客": "ポッドキャスト" }
+}
+```
+
+能翻译的有 `name`、`description`、`permissions.runs`、各个扩展点的 `title`、选项的 `label`。原文用哪种语言写都行。
+没有翻译的语言用 `en` 的（繁体中文用 `zh` 的），再没有就显示原文。
+
+插件运行时说的话（`progress` 和出错的 `message`）由插件自己翻译：`initialize` 的 `language` 是界面语言。
 
 ### 链接规则（`match`）
 
@@ -124,7 +142,7 @@ Rust、Go、Swift 编译出来的程序，或者用系统自带解释器的脚�
 | `toggle` | 开 / 关 | `true` 或 `false` |
 | `text` | 一个输入框（最多 200 个字） | 一句话 |
 
-应用不认识的类型（以后的版本才有的）不显示、不发送，插件照常安装运行，用它自己的默认值。`label` 和选项的 `label` 照原样显示，不翻译。
+应用不认识的类型（以后的版本才有的）不显示、不发送，插件照常安装运行，用它自己的默认值。`label` 和选项的 `label` 可以在 `locales` 里翻译。
 
 ## 协议
 
@@ -137,11 +155,12 @@ Rust、Go、Swift 编译出来的程序，或者用系统自带解释器的脚�
 ### initialize
 
 ```json
-→ {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol":1,"appVersion":"0.9.0","dataDir":"/Users/…/plugins/podcast/data"}}
+→ {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocol":1,"appVersion":"0.9.0","dataDir":"/Users/…/plugins/podcast/data","language":"zh"}}
 ← {"jsonrpc":"2.0","id":1,"result":{"name":"播客导入","version":"0.1.0"}}
 ```
 
 `dataDir` 是插件自己的 `data/`（也是进程的工作目录）。要下载的工具、缓存都放这里，更新插件时保留。
+`language` 是界面语言（`zh`、`zh-Hant`、`en`、`ja`、`ko`），进度和报错请用它说；不认识的用英文，没有这一项（旧版应用）时用中文。
 
 ### import/resolve：读出是什么
 
@@ -246,7 +265,7 @@ resolve 时也可以发（例如第一次用时要先下载工具）。`log` 只
 ← {"jsonrpc":"2.0","id":2,"error":{"code":1,"message":"这一集需要登录才能收听"}}
 ```
 
-`message` **直接显示给用户**，所以写成一句给人看的中文，不要贴堆栈。`code` 应用不看。
+`message` **直接显示给用户**，所以用界面语言写成一句给人看的话，不要贴堆栈。`code` 应用不看。
 插件崩了、没回答就退出时，应用显示“插件意外退出”加上 stderr 的最后一行。
 
 ### 取消
@@ -371,7 +390,7 @@ SHA-256 是固定的，Release 里的文件被换掉，插件目录里的旧条�
 }
 ```
 
-`official: true` 只给 Shadowing 自己写的插件。`match` 抄 manifest 里所有导入的链接规则：用户粘贴一个已装的插件都接不了的链接时，
+`locales` 和 manifest 里的一样，只要这里出现的文字（名字、说明、`imports`、`permissions.runs`）。`official: true` 只给 Shadowing 自己写的插件。`match` 抄 manifest 里所有导入的链接规则：用户粘贴一个已装的插件都接不了的链接时，
 应用按它推荐能接的插件（「安装并读取这个链接」）。应用 0.23 起，设置 → 插件 里直接列出插件目录里的插件，点一下安装或更新，
 下载的 zip 大小和 SHA-256 必须和这里写的一样。
 

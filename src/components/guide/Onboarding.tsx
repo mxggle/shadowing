@@ -1,5 +1,4 @@
 import { Captions, Check, ChevronRight, Play, Repeat, Sparkles, type LucideIcon } from "lucide-react";
-import { useState } from "react";
 import { featureReady } from "../../lib/aiReady";
 import { t, tk } from "../../lib/i18n";
 import { isWindows, shortcut } from "../../lib/platform";
@@ -41,8 +40,9 @@ const STEPS = [tk("介绍"), isWindows ? tk("转写") : tk("本机转写"), tk("
  * halfway loses nothing.
  */
 export function Onboarding() {
-  const [step, setStep] = useState(0);
-  const next = () => setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  const step = useApp((s) => s.welcomeStep);
+  const setStep = (welcomeStep: number) => useApp.setState({ welcomeStep });
+  const next = () => setStep(Math.min(step + 1, STEPS.length - 1));
 
   return (
     <div data-tauri-drag-region className="scrollbar-none h-full overflow-y-auto bg-paper px-10">

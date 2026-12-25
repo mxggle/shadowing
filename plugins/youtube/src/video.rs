@@ -3,6 +3,7 @@
 //! (`mux`: no ffmpeg, no re-encoding). The picture is H.264 in mp4 (`avc1`), which
 //! both the Mac's and Windows' webviews play; the sound the same m4a as without it.
 
+use crate::words::say;
 use crate::{mux, progress, Ctx, CANCELLED};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -88,14 +89,14 @@ pub fn merge(ctx: &Ctx, out: &Path) -> Result<String, String> {
         }
     }
     let (Some(picture), Some(sound)) = (picture, sound) else {
-        return Err("没有下载到画面和声音".into());
+        return Err(say("没有下载到画面和声音").into());
     };
     let merged: PathBuf = out.join("video.mp4");
     mux::merge(&picture, &sound, &merged, &mut |done, total| {
         if ctx.cancelled() {
             return Err(CANCELLED.into());
         }
-        progress("合成视频", done, total);
+        progress(say("合成视频"), done, total);
         Ok(())
     })?;
     let _ = std::fs::remove_file(&picture);
