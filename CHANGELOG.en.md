@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.30.1] - 2026-12-25
 
 ### Improved
 - **AI models come live from the service, and you pick**: the model field in settings is always a list of what the service offers right now, with the recommended one first. The app no longer has fixed default models built in: once your key is in, it selects the recommended one from that list, and you can change it any time. If a model you picked is no longer on the list, it tells you to pick another. When a service has no list, you can type a name.
