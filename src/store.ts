@@ -36,6 +36,12 @@ import { createVideoSlice, type VideoState } from "./videoSlice";
 /** The pages of settings (components/settings/Settings.tsx). */
 export type SettingsTab = "general" | "ai" | "shortcuts" | "plugins" | "about";
 
+/** What went wrong with a setup (setupKey): its model isn't on the service's list, or a test failed. */
+export interface AiTrouble {
+  setup: string;
+  from: "list" | "test";
+}
+
 export interface AppState extends TranscriptState, CorrectState, ReshapeState, ProofreadState, ExplainState, GuideState, PracticeState, UpdateState, RecordState, ReadingState, DrillState, ImportState, VideoState, AnnotateState, SummaryState, PaceState, HideState, TranslateState, BookState, AnkiState, FeedbackState, SupportState, FolderState {
   ready: boolean;
   folder: FolderListing | null;
@@ -53,7 +59,7 @@ export interface AppState extends TranscriptState, CorrectState, ReshapeState, P
   /** AI services and the choices made; loaded at start, never contains keys. */
   ai: AiOverview | null;
   /** Setups (setupKey) that last failed in settings, so they don't show as fine. Not saved. */
-  aiTrouble: Partial<Record<Feature, string>>;
+  aiTrouble: Partial<Record<Feature, AiTrouble>>;
   /** Whisper models for transcribing on this Mac. */
   local: LocalOverview | null;
   /** Latest model download update. */
@@ -72,8 +78,8 @@ export interface AppState extends TranscriptState, CorrectState, ReshapeState, P
   setUiLanguage(language: LangSetting): Promise<void>;
   toggleShelf(): void;
   setAiConfig(config: AiConfig): void;
-  /** Notes that a setup (setupKey) doesn't work, or with null that it does. */
-  setAiTrouble(feature: Feature, setup: string | null): void;
+  /** Notes that a setup doesn't work, or with null that it does. */
+  setAiTrouble(feature: Feature, trouble: AiTrouble | null): void;
   setLocal(local: LocalOverview): void;
   chooseFolder(): Promise<void>;
   rescan(): Promise<void>;
@@ -379,8 +385,8 @@ export const useApp = create<AppState>((set, get) => {
       if (ai) set({ ai: { ...ai, config } });
     },
 
-    setAiTrouble(feature, setup) {
-      set({ aiTrouble: { ...get().aiTrouble, [feature]: setup ?? undefined } });
+    setAiTrouble(feature, trouble) {
+      set({ aiTrouble: { ...get().aiTrouble, [feature]: trouble ?? undefined } });
     },
 
     async chooseFolder() {

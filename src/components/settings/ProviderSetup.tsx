@@ -130,14 +130,20 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
   // Fetch the list as soon as the service is reachable in principle (and again when key or address change).
   useEffect(() => {
     setTest({ kind: "idle" });
+    // The old list belongs to the old key or address.
+    setModels(null);
     if (ready) void fetchModels();
-    else setModels(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, hint, baseUrl]);
 
   useEffect(() => {
-    if (missing) useApp.getState().setAiTrouble(feature, setup);
-  }, [missing, feature, setup]);
+    if (!models) return;
+    const { aiTrouble, setAiTrouble } = useApp.getState();
+    const known = aiTrouble[feature];
+    // A failed test stands until the next test; what the list said goes with the list.
+    if (missing && known?.setup !== setup) setAiTrouble(feature, { setup, from: "list" });
+    else if (!missing && known?.from === "list") setAiTrouble(feature, null);
+  }, [models, missing, feature, setup]);
 
   async function runTest() {
     if (!model) return setTest({ kind: "warn", text: t("请先选择一个模型") });
@@ -145,7 +151,7 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
     try {
       const r = await api.ai.test(feature);
       // A real answer counts even when the service doesn't list the model.
-      useApp.getState().setAiTrouble(feature, r.modelFound || r.reply ? null : setup);
+      useApp.getState().setAiTrouble(feature, r.modelFound || r.reply ? null : { setup, from: "test" });
       if (!r.modelFound) setTest({ kind: "warn", text: t("连接成功，但没有找到模型“{model}”，请确认名称", { model }) });
       else
         setTest({
@@ -157,7 +163,7 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
           reply: r.reply,
         });
     } catch (e) {
-      useApp.getState().setAiTrouble(feature, setup);
+      useApp.getState().setAiTrouble(feature, { setup, from: "test" });
       setTest({ kind: "error", text: String(e) });
     }
   }

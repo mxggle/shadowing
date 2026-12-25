@@ -80,7 +80,7 @@ function FeatureBox({ feature, title, description }: { feature: Feature; title: 
   const choice = ai.config[feature];
   const preset = ai.presets.find((p) => p.id === choice.provider);
   const ready = featureReady(feature, ai, local);
-  const trouble = useApp((s) => s.aiTrouble[feature]) === setupKey(feature, ai.config);
+  const trouble = useApp((s) => s.aiTrouble[feature]?.setup) === setupKey(feature, ai.config);
   const [open, setOpen] = useState(() => !!preset && !ready);
   const status = !preset ? t("不使用") : ready ? `${preset.name} · ${choice.model}` : t("{name}，还没设置好", { name: preset.name });
   return (
