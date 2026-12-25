@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.31.0] - 2026-12-25
 
 ### Improved
 - **A quieter interface that leaves the room to the sentences**: we went through every screen, and things you rarely look at no longer take a prominent place.
