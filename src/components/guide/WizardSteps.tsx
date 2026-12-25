@@ -55,7 +55,7 @@ export function TranscribeStep() {
           icon={Cloud}
           title={t("云端服务")}
           selected={mode === "cloud"}
-          onClick={() => mode !== "cloud" && void choose("transcribe", "groq", ai.presets.find((p) => p.id === "groq")?.transcribeModel ?? "")}
+          onClick={() => mode !== "cloud" && void choose("transcribe", "groq", "")}
           points={[t("Groq、OpenAI 等，速度很快"), t("Groq 约 $0.11 / 小时音频"), t("需要注册并填写 API Key，音频会上传")]}
         />
       </div>

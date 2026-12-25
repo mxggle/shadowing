@@ -2,6 +2,7 @@
 import { AlertTriangle, Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type AiConfig, type Preset } from "../../lib/api";
+import { modelChoices } from "../../lib/aiReady";
 import { t } from "../../lib/i18n";
 import { fieldClass, Select } from "../ui";
 
@@ -53,23 +54,35 @@ export function UrlField({ preset, value, onSaved }: { preset: Preset; value: st
 
 const MANUAL = "\u0000manual";
 
-/** A list when the service gave one; typing by hand is always possible. */
-export function ModelPicker({ value, models, onChange }: { value: string; models: string[] | null; onChange: (m: string) => void }) {
+/**
+ * Always a list once the service gave one, even when the model in use isn't on it (it may have been
+ * shut down). Typing by hand is one of the choices, and the only one when there is no list.
+ */
+export function ModelPicker({ value, models, recommended, waiting, onChange }: {
+  value: string;
+  models: string[] | null;
+  /** Suggested out of `models`, marked in the list. */
+  recommended: string | null;
+  /** No list yet: the key or address is missing, or it is being fetched. */
+  waiting: "setup" | "list" | null;
+  onChange: (m: string) => void;
+}) {
   const [manual, setManual] = useState(false);
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
-  const listed = !!models?.length && !manual && (!value || models.includes(value));
 
-  if (listed) {
+  if (!manual && (waiting || models?.length)) {
     return (
       <Select
+        aria-label={t("模型")}
+        disabled={!!waiting}
         value={value}
         onChange={(e) => (e.target.value === MANUAL ? setManual(true) : onChange(e.target.value))}
       >
-        {!value && <option value="">{t("请选择模型")}</option>}
-        {models!.map((m) => (
+        {!value && <option value="">{waiting === "setup" ? t("连上服务后，这里会列出可选的模型") : waiting ? t("正在获取模型列表…") : t("请选择模型")}</option>}
+        {modelChoices(models ?? [], value, recommended).map((m) => (
           <option key={m} value={m}>
-            {m}
+            {m === recommended ? t("{model}（推荐）", { model: m }) : m}
           </option>
         ))}
         <option value={MANUAL}>{t("手动输入…")}</option>

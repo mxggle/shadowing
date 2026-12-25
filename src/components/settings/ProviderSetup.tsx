@@ -4,7 +4,7 @@ import { api, type AiConfig, type Feature, type Preset } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
 import { useApp } from "../../store";
-import { serviceReady } from "../../lib/aiReady";
+import { serviceReady, setupKey } from "../../lib/aiReady";
 import { Button } from "../ui";
 import { Label, ModelPicker, TestResult, UrlField } from "./fields";
 import { KeyField } from "./KeyField";
@@ -36,9 +36,8 @@ export function ProviderSetup({ feature, only, allowNone = true }: {
 
   async function pick(id: string | null) {
     if (id === choice.provider) return;
-    const p = presets.find((x) => x.id === id);
-    const model = (feature === "transcribe" ? p?.transcribeModel : p?.chatModel) ?? "";
-    save(await api.ai.choose(feature, id, model));
+    // The model follows once the service has said which ones it has (Details).
+    save(await api.ai.choose(feature, id, ""));
   }
 
   return (
@@ -91,7 +90,7 @@ type TestState =
   | { kind: "ok" | "warn" | "error"; text: string; sample?: string | null; reply?: string | null };
 
 function Details({ feature, preset, config }: { feature: Feature; preset: Preset; config: AiConfig }) {
-  const model = config[feature].model;
+  const { model, auto } = config[feature];
   const baseUrl = config.baseUrls[preset.id] ?? preset.baseUrl;
   const hint = config.keyHints[preset.id];
   const ready = serviceReady(preset, config);
@@ -99,10 +98,13 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
   const [listError, setListError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [test, setTest] = useState<TestState>({ kind: "idle" });
+  const [recommended, setRecommended] = useState<string | null>(null);
+  const missing = !!model && !!models?.length && !models.includes(model);
+  const setup = setupKey(feature, config);
 
   const chooseModel = useCallback(
-    async (m: string) => {
-      if (m !== model) save(await api.ai.choose(feature, preset.id, m));
+    async (m: string, byApp = false) => {
+      if (m !== model) save(await api.ai.choose(feature, preset.id, m, byApp));
       setTest({ kind: "idle" });
     },
     [feature, preset.id, model],
@@ -111,32 +113,47 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
   const fetchModels = useCallback(async () => {
     setLoading(true);
     try {
-      const list = await api.ai.models(preset.id, feature);
+      const { models: list, recommended: best } = await api.ai.models(preset.id, feature);
       setModels(list);
+      setRecommended(best);
       setListError(null);
-      // A local server's installed models are all fair choices; pick one so it just works.
-      if (!model && preset.local && list[0]) void chooseModel(list[0]);
+      // Fill in a model so it just works, and replace one we filled in that the service has dropped.
+      // A local server's installed models are all fair choices.
+      const pick = best ?? (preset.local ? list[0] : undefined);
+      if (pick && (!model || (auto && !list.includes(model)))) void chooseModel(pick, true);
     } catch (e) {
       setModels(null);
       setListError(String(e));
     } finally {
       setLoading(false);
     }
-  }, [preset, feature, model, chooseModel]);
+  }, [preset, feature, model, auto, chooseModel]);
 
   // Fetch the list as soon as the service is reachable in principle (and again when key or address change).
   useEffect(() => {
     setTest({ kind: "idle" });
+    // The old list belongs to the old key or address.
+    setModels(null);
     if (ready) void fetchModels();
-    else setModels(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, hint, baseUrl]);
+
+  useEffect(() => {
+    if (!models) return;
+    const { aiTrouble, setAiTrouble } = useApp.getState();
+    const known = aiTrouble[feature];
+    // A failed test stands until the next test; what the list said goes with the list.
+    if (missing && known?.setup !== setup) setAiTrouble(feature, { setup, from: "list" });
+    else if (!missing && known?.from === "list") setAiTrouble(feature, null);
+  }, [models, missing, feature, setup]);
 
   async function runTest() {
     if (!model) return setTest({ kind: "warn", text: t("请先选择一个模型") });
     setTest({ kind: "running" });
     try {
       const r = await api.ai.test(feature);
+      // A real answer counts even when the service doesn't list the model.
+      useApp.getState().setAiTrouble(feature, r.modelFound || r.reply ? null : { setup, from: "test" });
       if (!r.modelFound) setTest({ kind: "warn", text: t("连接成功，但没有找到模型“{model}”，请确认名称", { model }) });
       else
         setTest({
@@ -148,6 +165,7 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
           reply: r.reply,
         });
     } catch (e) {
+      useApp.getState().setAiTrouble(feature, { setup, from: "test" });
       setTest({ kind: "error", text: String(e) });
     }
   }
@@ -196,11 +214,14 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
       <Label>{t("模型")}</Label>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex gap-2">
-          <ModelPicker value={model} models={models} onChange={(m) => void chooseModel(m)} />
+          <ModelPicker value={model} models={models} recommended={recommended} waiting={!ready ? "setup" : loading && !models ? "list" : null} onChange={(m) => void chooseModel(m)} />
           <Button title={t("重新获取模型列表")} disabled={!ready || loading} onClick={() => void fetchModels()} className="w-8 px-0">
             <RotateCw size={14} className={loading ? "animate-spin" : ""} />
           </Button>
         </div>
+        {missing && (
+          <p className="text-[12px] text-warn">{t("{name} 的模型列表里没有“{model}”，可能已经停用，请换一个", { name: preset.name, model })}</p>
+        )}
         {listError && <p className="text-[12px] break-words text-danger">{listError}</p>}
       </div>
 

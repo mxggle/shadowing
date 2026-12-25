@@ -6,7 +6,7 @@ import { useApp } from "../store";
 import { Button, IconButton } from "./ui";
 import { useKeys } from "../hooks/useKeys";
 
-/** "ChatGPT · gpt-5-mini", and whether it runs on this Mac. */
+/** "ChatGPT · gpt-6.1-terra", and whether it runs on this Mac. */
 function serviceOf(ai: AiOverview | null) {
   const choice = ai?.config.chat;
   const preset = ai?.presets.find((p) => p.id === choice?.provider);

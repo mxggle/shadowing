@@ -1,8 +1,8 @@
 // The settings pages that are mostly rows: 通用, AI 功能 and 关于 (快捷键 and 插件 have their own files).
 import { getVersion } from "@tauri-apps/api/app";
-import { ChevronDown } from "lucide-react";
+import { AlertTriangle, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
-import { featureReady } from "../../lib/aiReady";
+import { featureReady, setupKey } from "../../lib/aiReady";
 import type { Feature } from "../../lib/api";
 import { t, tk } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
@@ -80,6 +80,7 @@ function FeatureBox({ feature, title, description }: { feature: Feature; title: 
   const choice = ai.config[feature];
   const preset = ai.presets.find((p) => p.id === choice.provider);
   const ready = featureReady(feature, ai, local);
+  const trouble = useApp((s) => s.aiTrouble[feature]?.setup) === setupKey(feature, ai.config);
   const [open, setOpen] = useState(() => !!preset && !ready);
   const status = !preset ? t("不使用") : ready ? `${preset.name} · ${choice.model}` : t("{name}，还没设置好", { name: preset.name });
   return (
@@ -93,8 +94,8 @@ function FeatureBox({ feature, title, description }: { feature: Feature; title: 
           <h4 className="text-[13px] font-medium">{t(title)}</h4>
           <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{t(description)}</p>
         </div>
-        <span className={`flex max-w-[45%] shrink-0 items-center gap-1.5 text-[12px] ${preset && !ready ? "text-warn" : "text-muted"}`}>
-          {ready && <span className="size-1.5 shrink-0 rounded-full bg-ok" />}
+        <span className={`flex max-w-[45%] shrink-0 items-center gap-1.5 text-[12px] ${preset && (!ready || trouble) ? "text-warn" : "text-muted"}`}>
+          {ready && (trouble ? <AlertTriangle size={13} aria-label={t("上次检查没有通过")} className="shrink-0" /> : <span className="size-1.5 shrink-0 rounded-full bg-ok" />)}
           <span className="truncate">{status}</span>
           <ChevronDown size={14} className={`shrink-0 text-faint transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
         </span>

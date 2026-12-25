@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { AiConfig, AiOverview, LocalOverview, Preset } from "./api";
-import { featureReady, firstOpenStep } from "./aiReady";
+import { featureReady, firstOpenStep, modelChoices, setupKey } from "./aiReady";
 
 const preset = (id: string, over: Partial<Preset> = {}): Preset => ({
   id, name: id, api: "openAi", baseUrl: `https://${id}.example/v1`, local: false, key: "required", keyUrl: null,
-  features: ["transcribe", "chat"], transcribeModel: null, transcribePrices: [], chatModel: null, note: "", ...over,
+  features: ["transcribe", "chat"], transcribePrices: [], note: "", ...over,
 });
 const presets = [
   preset("local", { api: "builtin", baseUrl: "", key: "none", local: true }),
@@ -54,5 +54,27 @@ describe("firstOpenStep", () => {
     expect(firstOpenStep(overview({}), local(true))).toBe(0);
     expect(firstOpenStep(overview(transcribe), local(true))).toBe(1);
     expect(firstOpenStep(overview({ ...transcribe, chat: { provider: "ollama", model: "q" } }), local(true))).toBe(2);
+  });
+});
+
+describe("modelChoices", () => {
+  it("puts the recommended model first", () => {
+    expect(modelChoices(["a", "b", "c"], "a", "b")).toEqual(["b", "a", "c"]);
+    expect(modelChoices(["a", "c"], "a", "b")).toEqual(["a", "c"]);
+  });
+  it("keeps the model in use on the list when the service dropped it", () => {
+    expect(modelChoices(["a", "b"], "old", "b")).toEqual(["old", "b", "a"]);
+    expect(modelChoices([], "old", null)).toEqual(["old"]);
+  });
+});
+
+describe("setupKey", () => {
+  it("changes with the model, the key and the address", () => {
+    const config = overview({ chat: { provider: "groq", model: "a" }, keyHints: { groq: "k1" } }).config;
+    const key = setupKey("chat", config);
+    expect(setupKey("chat", { ...config, chat: { provider: "groq", model: "b" } })).not.toBe(key);
+    expect(setupKey("chat", { ...config, keyHints: { groq: "k2" } })).not.toBe(key);
+    expect(setupKey("chat", { ...config, baseUrls: { groq: "http://x" } })).not.toBe(key);
+    expect(setupKey("chat", { ...config, keyHints: { groq: "k1", openai: "k" } })).toBe(key);
   });
 });
