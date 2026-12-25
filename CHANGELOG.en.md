@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.30.0] - 2026-12-25
 
 ### Improved
 - **Plugins follow the interface language**: in Settings → Plugins, the official plugins' names, descriptions, what they do before you install them, and their options were Chinese whatever the interface language. They now come in 简体中文, 繁體中文, English, 日本語 and 한국어, and so do the progress and error messages of YouTube import (0.3.2) and Podcast import (0.1.1). If you write a plugin, you can add translations under `locales` in its manifest.
