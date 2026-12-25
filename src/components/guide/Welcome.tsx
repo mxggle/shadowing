@@ -1,6 +1,7 @@
 import { Folder, FolderOpen, Pause, Pin, Repeat } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { useApp } from "../../store";
+import { WelcomeLanguage } from "../LanguageSelect";
 import { SupportCard } from "../SupportEntry";
 import { TextLink } from "../ui";
 import { Onboarding } from "./Onboarding";
@@ -11,7 +12,12 @@ import { Onboarding } from "./Onboarding";
  */
 export function Welcome() {
   const guide = useApp((s) => s.guide);
-  return guide.welcomed ? <Returning /> : <Onboarding />;
+  return (
+    <div className="relative h-full">
+      {guide.welcomed ? <Returning /> : <Onboarding />}
+      <WelcomeLanguage />
+    </div>
+  );
 }
 
 function Returning() {

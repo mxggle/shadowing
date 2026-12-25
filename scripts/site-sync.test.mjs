@@ -102,8 +102,11 @@ describe("site-sync", () => {
       version: "0.1.0",
       minAppVersion: "0.23.0",
       contributes: { importers: [{ id: "episode", title: "播客", match: ["https://podcasts.apple.com/*", "https://*/*.mp3*"] }] },
+      locales: { en: { 播客: "Podcasts", 播客导入: "Podcast import", 某个选项: "An option" } },
     };
     const out = syncPlugins({ version: 1, plugins: [] }, release, { Podcast: { folder: "podcast", manifest } }, "2026-12-10");
     expect(out.plugins[0]).toMatchObject({ id: "podcast", imports: ["播客"], match: ["https://podcasts.apple.com/*", "https://*/*.mp3*"], minAppVersion: "0.23.0" });
+    // Only the texts the list shows.
+    expect(out.plugins[0].locales).toEqual({ en: { 播客: "Podcasts", 播客导入: "Podcast import" } });
   });
 });

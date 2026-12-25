@@ -15,6 +15,7 @@ pub mod get;
 pub mod import;
 pub mod install;
 mod job;
+mod locales;
 pub mod manifest;
 mod names;
 pub mod options;

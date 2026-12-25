@@ -1,8 +1,11 @@
 //! ISO-BMFF boxes: a cursor over big-endian bytes, the boxes in a slice, and
 //! writing boxes back.
 
+use crate::words::fill;
+
+/// What didn't fit is technical, for a bug report: English in every language.
 pub fn bad(what: &str) -> String {
-    format!("视频文件看不懂（{what}）")
+    fill("视频文件看不懂（{what}）", &[("what", what)])
 }
 
 pub struct Cur<'a> {
@@ -17,7 +20,7 @@ impl<'a> Cur<'a> {
 
     pub fn take(&mut self, n: usize) -> Result<&'a [u8], String> {
         let end = self.p.checked_add(n).filter(|e| *e <= self.b.len());
-        let end = end.ok_or_else(|| bad("盒子比文件短"))?;
+        let end = end.ok_or_else(|| bad("box runs past the end"))?;
         let out = &self.b[self.p..end];
         self.p = end;
         Ok(out)
@@ -81,7 +84,7 @@ pub fn boxes(b: &[u8]) -> Result<Vec<Bx<'_>>, String> {
         };
         let header = c.p - start;
         if size < header as u64 || size > (b.len() - start) as u64 {
-            return Err(bad("盒子的大小不对"));
+            return Err(bad("bad box size"));
         }
         let end = start + size as usize;
         out.push(Bx {
@@ -99,7 +102,7 @@ pub fn find<'a, 'b>(boxes: &'b [Bx<'a>], typ: &[u8; 4]) -> Option<&'b Bx<'a>> {
 }
 
 pub fn need<'a, 'b>(boxes: &'b [Bx<'a>], typ: &[u8; 4]) -> Result<&'b Bx<'a>, String> {
-    find(boxes, typ).ok_or_else(|| bad(&format!("没有 {}", String::from_utf8_lossy(typ))))
+    find(boxes, typ).ok_or_else(|| bad(&format!("no {}", String::from_utf8_lossy(typ))))
 }
 
 /// Big-endian writes onto a byte vector.

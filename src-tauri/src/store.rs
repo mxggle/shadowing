@@ -92,7 +92,7 @@ pub struct Settings {
     /// 媒体键: the keyboard's ⏯ ⏮ ⏭ and a headset's buttons work the player (src/nowplaying).
     pub media_keys: bool,
     /// Interface language: "" follows the Mac, "zh" or "en" (see i18n.rs). Settings saved
-    /// before it existed stay Chinese, the only language those versions had.
+    /// before it existed stay Chinese, the only language those versions had (see `load`).
     #[serde(default = "chinese")]
     pub ui_language: String,
 }
@@ -203,6 +203,10 @@ impl Persisted {
         let Ok(text) = fs::read_to_string(path) else {
             return Self::default();
         };
+        // Saved before the interface had languages: stays Chinese, unless the welcome is still to
+        // come (nothing was ever set up), which follows the system like a first launch.
+        let no_language = serde_json::from_str::<serde_json::Value>(&text)
+            .is_ok_and(|v| v["settings"].is_object() && v["settings"]["uiLanguage"].is_null());
         let mut state: Self = serde_json::from_str(&text).unwrap_or_else(|err| {
             eprintln!("state file unreadable ({err}); starting fresh");
             let _ = fs::rename(path, path.with_extension("corrupt.json"));
@@ -211,6 +215,9 @@ impl Persisted {
         // The old on/off "continuous play" switch: off meant stop after each track.
         if state.settings.auto_advance.take() == Some(false) {
             state.settings.play_mode = PlayMode::Once;
+        }
+        if no_language && !state.guide.welcomed && state.folder.is_none() {
+            state.settings.ui_language = String::new();
         }
         state
     }
@@ -423,8 +430,19 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("state.json");
         assert_eq!(Persisted::load(&path).settings.ui_language, "");
-        fs::write(&path, r#"{"settings":{"rate":0.8}}"#).unwrap();
-        assert_eq!(Persisted::load(&path).settings.ui_language, "zh");
+        let language = |state: &str| {
+            fs::write(&path, state).unwrap();
+            Persisted::load(&path).settings.ui_language
+        };
+        // From before the setting existed: Chinese for people who were using it …
+        assert_eq!(language(r#"{"settings":{"rate":0.8},"folder":"/a"}"#), "zh");
+        assert_eq!(
+            language(r#"{"settings":{"rate":0.8},"guide":{"welcomed":true}}"#),
+            "zh"
+        );
+        // … but the welcome screen follows the system, unless a language was picked.
+        assert_eq!(language(r#"{"settings":{"rate":0.8}}"#), "");
+        assert_eq!(language(r#"{"settings":{"uiLanguage":"zh"}}"#), "zh");
     }
 
     #[test]

@@ -2,6 +2,7 @@
 //! ended at once when the app cancels. (The same as the YouTube plugin's.)
 
 use crate::{platform, Ctx, CANCELLED};
+use shadowing_podcast::words::fill;
 use std::io::{BufRead, BufReader, Read};
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -26,7 +27,12 @@ pub fn run(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|e| format!("无法运行 {program}：{e}"))?;
+        .map_err(|e| {
+            fill(
+                "无法运行 {program}：{e}",
+                &[("program", &program), ("e", &e.to_string())],
+            )
+        })?;
     let (stdout, stderr) = (child.stdout.take(), child.stderr.take());
     let (tx, lines) = mpsc::channel::<String>();
     if let Some(stdout) = stdout {

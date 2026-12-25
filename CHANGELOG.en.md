@@ -4,6 +4,15 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Improved
+- **Plugins follow the interface language**: in Settings → Plugins, the official plugins' names, descriptions, what they do before you install them, and their options were Chinese whatever the interface language. They now come in 简体中文, 繁體中文, English, 日本語 and 한국어, and so do the progress and error messages of YouTube import (0.3.2) and Podcast import (0.1.1). If you write a plugin, you can add translations under `locales` in its manifest.
+- **Pick the interface language on first launch**: the onboarding and the welcome screen have a language menu in the top-right corner, and changing it keeps you on the same step. Before, you had to open a folder first to reach Settings.
+
+### Fixed
+- **Onboarding follows the system language**: with settings left over from a very early version that was never set up, the onboarding was always in Chinese. It now follows the system language, like a new install.
+
 ## [0.29.3] - 2026-12-23
 
 ### Fixed

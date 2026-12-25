@@ -1,6 +1,7 @@
 //! Reading a podcast's RSS feed: the show and its episodes, each with its audio
 //! (`<enclosure>`) and the transcripts it links (`<podcast:transcript>`).
 
+use crate::words::say;
 use roxmltree::{Document, Node, ParsingOptions};
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -136,12 +137,12 @@ pub fn parse(xml: &str) -> Result<Show, String> {
         ..ParsingOptions::default()
     };
     let doc = Document::parse_with_options(xml.trim_start_matches('\u{feff}'), options)
-        .map_err(|_| "这个链接打开的不是播客的 RSS")?;
+        .map_err(|_| say("这个链接打开的不是播客的 RSS"))?;
     let channel = doc
         .root_element()
         .descendants()
         .find(|n| is(n, "channel", None))
-        .ok_or("这个链接打开的不是播客的 RSS")?;
+        .ok_or(say("这个链接打开的不是播客的 RSS"))?;
     let mut author = text(&channel, "author", Some(ITUNES));
     if author.is_empty() {
         author = text(&channel, "author", None);

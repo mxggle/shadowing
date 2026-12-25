@@ -3,6 +3,7 @@
 //! the words without when they are said.
 
 use crate::feed::Transcript;
+use crate::words::say;
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -123,7 +124,7 @@ fn stamp(seconds: f64) -> String {
 /// the words gathered into sentences.
 pub fn json_to_vtt(json: &str) -> Result<String, String> {
     let parsed: JsonTranscript =
-        serde_json::from_str(json).map_err(|_| "节目的字幕文件看不懂".to_string())?;
+        serde_json::from_str(json).map_err(|_| say("节目的字幕文件看不懂").to_string())?;
     let mut out = String::from("WEBVTT\n");
     let mut cue: Option<(f64, f64, String)> = None;
     let mut speaker: Option<String> = None;

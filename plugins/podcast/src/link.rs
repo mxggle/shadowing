@@ -1,5 +1,7 @@
 //! What a pasted link is.
 
+use crate::words::say;
+
 /// Audio a podcast feed can carry and the app can play.
 pub const AUDIO: &[&str] = &["mp3", "m4a", "aac", "mp4", "m4b", "wav", "flac"];
 /// Audio podcasts use sometimes that the app can't play.
@@ -57,10 +59,10 @@ fn apple_id(path: &str) -> Option<u64> {
 pub fn classify(url: &str) -> Result<Link, String> {
     let url = url.trim();
     let Some((host, path, query)) = parts(url) else {
-        return Err("这不是一个网页链接".into());
+        return Err(say("这不是一个网页链接").into());
     };
     if host == "podcasts.apple.com" || host == "itunes.apple.com" {
-        let show = apple_id(path).ok_or("这个 Apple Podcasts 链接里没有节目编号")?;
+        let show = apple_id(path).ok_or(say("这个 Apple Podcasts 链接里没有节目编号"))?;
         let episode = query_value(query, "i").and_then(|i| i.parse().ok());
         return Ok(Link::Apple { show, episode });
     }

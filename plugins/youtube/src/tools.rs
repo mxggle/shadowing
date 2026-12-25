@@ -11,6 +11,7 @@
 use crate::fetch::{curl_run, fetch, last_line, sha256_file};
 use crate::platform::{self, ARCH, OS, OS_NAME};
 use crate::run::run;
+use crate::words::{fill, say};
 use crate::{progress, Ctx};
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -84,8 +85,12 @@ pub fn ensure(ctx: &Ctx) -> Result<Tools, String> {
 }
 
 fn build() -> Result<platform::YtDlp, String> {
-    platform::ytdlp_build(OS, ARCH)
-        .ok_or_else(|| format!("yt-dlp 没有给这台电脑（{OS} {ARCH}）的版本"))
+    platform::ytdlp_build(OS, ARCH).ok_or_else(|| {
+        fill(
+            "yt-dlp 没有给这台电脑（{os} {arch}）的版本",
+            &[("os", OS), ("arch", ARCH)],
+        )
+    })
 }
 
 fn ensure_ytdlp(ctx: &Ctx) -> Result<PathBuf, String> {
@@ -97,9 +102,9 @@ fn ensure_ytdlp(ctx: &Ctx) -> Result<PathBuf, String> {
     }
     progress(
         if installed {
-            "检查 yt-dlp 的新版本"
+            say("检查 yt-dlp 的新版本")
         } else {
-            "准备 yt-dlp"
+            say("准备 yt-dlp")
         },
         0,
         0,
@@ -123,7 +128,7 @@ fn ensure_ytdlp(ctx: &Ctx) -> Result<PathBuf, String> {
             eprintln!("yt-dlp update check failed: {e}");
             Ok(exe)
         }
-        Err(e) => Err(format!("下载 yt-dlp 失败，请检查网络：{e}")),
+        Err(e) => Err(fill("下载 yt-dlp 失败，请检查网络：{e}", &[("e", &e)])),
     }
 }
 
@@ -150,11 +155,11 @@ fn parse_release(body: &str, name: &str) -> Result<Release, String> {
     let asset = v["assets"]
         .as_array()
         .and_then(|a| a.iter().find(|a| a["name"] == name))
-        .ok_or(format!("最新版本里没有 {OS_NAME} 的 yt-dlp"))?;
+        .ok_or_else(|| fill("最新版本里没有 {os} 的 yt-dlp", &[("os", OS_NAME)]))?;
     let sha256 = asset["digest"]
         .as_str()
         .and_then(|d| d.strip_prefix("sha256:"))
-        .ok_or("最新版本没有校验值")?;
+        .ok_or(say("最新版本没有校验值"))?;
     Ok(Release {
         tag: v["tag_name"].as_str().unwrap_or_default().to_string(),
         url: asset["browser_download_url"]
@@ -169,7 +174,7 @@ fn parse_release(body: &str, name: &str) -> Result<Release, String> {
 fn install(ctx: &Ctx, release: &Release) -> Result<(), String> {
     let build = build()?;
     let zip = ctx.data.join(build.asset);
-    let message = format!("下载 yt-dlp {}（只需一次）", release.tag);
+    let message = fill("下载 yt-dlp {tag}（只需一次）", &[("tag", &release.tag)]);
     fetch(
         ctx,
         &release.url,
@@ -180,14 +185,17 @@ fn install(ctx: &Ctx, release: &Release) -> Result<(), String> {
     )?;
     let fresh = ctx.data.join("yt-dlp.new");
     let _ = fs::remove_dir_all(&fresh);
-    progress("解压 yt-dlp", 0, 0);
+    progress(say("解压 yt-dlp"), 0, 0);
     let unzip = platform::unzip(&ctx.data, build.asset, "yt-dlp.new");
     let out = run(ctx, unzip, &mut |_| {}, &mut || {})?;
     let _ = fs::remove_file(&zip);
     let exe = fresh.join(build.exe);
     if !out.ok || !exe.is_file() {
         let _ = fs::remove_dir_all(&fresh);
-        return Err(format!("解压 yt-dlp 失败：{}", last_line(&out.stderr)));
+        return Err(fill(
+            "解压 yt-dlp 失败：{e}",
+            &[("e", &last_line(&out.stderr))],
+        ));
     }
     let dir = ctx.data.join("yt-dlp");
     let _ = fs::remove_dir_all(&dir);
@@ -201,7 +209,7 @@ fn install(ctx: &Ctx, release: &Release) -> Result<(), String> {
     );
     // macOS (and Windows' virus scanner) checks a new program on its first run; get that wait over with here.
     progress(
-        &format!("第一次启动 yt-dlp（{OS_NAME} 会先检查一遍）"),
+        &fill("第一次启动 yt-dlp（{os} 会先检查一遍）", &[("os", OS_NAME)]),
         0,
         0,
     );
@@ -244,7 +252,7 @@ fn js_runtime(ctx: &Ctx) -> Option<String> {
 }
 
 fn quickjs(ctx: &Ctx) -> Result<PathBuf, String> {
-    let build = platform::quickjs_build(OS, ARCH).ok_or("QuickJS 没有这台电脑的版本")?;
+    let build = platform::quickjs_build(OS, ARCH).ok_or(say("QuickJS 没有这台电脑的版本"))?;
     let qjs = ctx.data.join(build.file);
     if qjs.is_file() && sha256_file(&qjs).is_ok_and(|s| s == build.sha256) {
         return Ok(qjs);
@@ -255,7 +263,7 @@ fn quickjs(ctx: &Ctx) -> Result<PathBuf, String> {
         &qjs,
         0,
         build.sha256,
-        "下载 QuickJS（约 1 MB）",
+        say("下载 QuickJS（约 1 MB）"),
     )?;
     platform::make_executable(&qjs)?;
     Ok(qjs)

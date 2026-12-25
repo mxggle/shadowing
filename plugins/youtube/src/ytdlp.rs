@@ -5,6 +5,7 @@
 
 use crate::run::run;
 use crate::tools::{self, Tools};
+use crate::words::say;
 use crate::{progress, video, Ctx};
 use serde_json::{json, Value};
 use std::ffi::OsString;
@@ -58,19 +59,20 @@ fn ytdlp(
 
 pub fn resolve(ctx: &Ctx, url: &str) -> Result<Value, String> {
     let tools = tools::ensure(ctx)?;
-    progress("读取视频信息", 0, 0);
+    progress(say("读取视频信息"), 0, 0);
     let args = ["-J", "--skip-download", "--", url].map(OsString::from);
     // One line of JSON; the last one counts when it took a second try.
     let mut body = String::new();
     ytdlp(ctx, &tools, &args, &mut |l| body = l.to_string())?;
-    let info: Value = serde_json::from_str(&body).map_err(|_| "yt-dlp 的回答看不懂".to_string())?;
+    let info: Value =
+        serde_json::from_str(&body).map_err(|_| say("yt-dlp 的回答看不懂").to_string())?;
     describe(&info)
 }
 
 /// What the app shows before downloading (see `Resolved` in the app's plugins/import.rs).
 fn describe(info: &Value) -> Result<Value, String> {
     if info["is_live"] == true {
-        return Err("直播还没结束，不能下载".into());
+        return Err(say("直播还没结束，不能下载").into());
     }
     let has_m4a = info["formats"].as_array().is_some_and(|formats| {
         formats
@@ -78,7 +80,7 @@ fn describe(info: &Value) -> Result<Value, String> {
             .any(|f| f["ext"] == "m4a" && f["vcodec"] == "none" && f["acodec"] != "none")
     });
     if !has_m4a {
-        return Err(NO_M4A.into());
+        return Err(say(NO_M4A).into());
     }
     let mut subtitles: Vec<Value> = info["subtitles"]
         .as_object()
@@ -96,7 +98,7 @@ fn describe(info: &Value) -> Result<Value, String> {
         .map(str::trim);
     let (videos, audio_size) = video::choices(info);
     Ok(json!({
-        "title": info["title"].as_str().unwrap_or("未命名"),
+        "title": info["title"].as_str().unwrap_or(say("未命名")),
         "duration": info["duration"].as_f64(),
         "uploader": uploader,
         "language": info["language"].as_str(),
@@ -134,7 +136,7 @@ pub fn download(
     height: Option<u64>,
 ) -> Result<Value, String> {
     let tools = tools::ensure(ctx)?;
-    progress("开始下载", 0, 0);
+    progress(say("开始下载"), 0, 0);
     let wanted = height.map_or(AUDIO.to_string(), video::formats);
     let mut args: Vec<OsString> = vec![
         "-f".into(),
@@ -167,7 +169,7 @@ pub fn download(
                 (Some(_), true) => "下载画面",
                 (Some(_), false) => "下载声音",
             };
-            progress(what, done, total);
+            progress(say(what), done, total);
         }
     })?;
 
@@ -175,7 +177,7 @@ pub fn download(
         Some(_) => vec![json!({ "path": video::merge(ctx, out)?, "kind": "video" })],
         None => {
             if !out.join("audio.m4a").is_file() {
-                return Err(NO_M4A.into());
+                return Err(say(NO_M4A).into());
             }
             vec![json!({ "path": "audio.m4a", "kind": "audio" })]
         }
@@ -237,7 +239,7 @@ fn explain(stderr: &[String]) -> (String, bool) {
         "Unsupported URL",
     ]) {
         return (
-            "YouTube 改版了，yt-dlp 需要更新。再试一次会先检查有没有新版本。".into(),
+            say("YouTube 改版了，yt-dlp 需要更新。再试一次会先检查有没有新版本。").into(),
             true,
         );
     } else if has(&[
@@ -258,14 +260,14 @@ fn explain(stderr: &[String]) -> (String, bool) {
             .unwrap_or_default();
         return (
             if last.is_empty() {
-                "下载失败".into()
+                say("下载失败").into()
             } else {
                 format!("yt-dlp：{last}")
             },
             false,
         );
     };
-    (message.into(), false)
+    (say(message).into(), false)
 }
 
 /// "ERROR: [youtube] abc: Something" → "Something"; other lines lose only "ERROR:".

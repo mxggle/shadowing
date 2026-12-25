@@ -5,6 +5,7 @@
 
 use super::bytes::{bad, boxes, find, need, rescale, Bx, Cur};
 use super::samples::{entries, fragment, table};
+use crate::words::fill;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -98,7 +99,7 @@ impl Track {
 }
 
 fn io(e: std::io::Error) -> String {
-    format!("读不了视频文件：{e}")
+    fill("读不了视频文件：{e}", &[("e", &e.to_string())])
 }
 
 pub fn tracks(path: &Path) -> Result<Vec<Track>, String> {
@@ -110,25 +111,25 @@ pub fn tracks(path: &Path) -> Result<Vec<Track>, String> {
         let (typ, header, size) = header_at(&mut file, pos, len)?;
         if &typ == b"moov" || &typ == b"moof" {
             if size - header > MAX_HEADER {
-                return Err(bad("盒子太大"));
+                return Err(bad("box too big"));
             }
             let mut body = vec![0; (size - header) as usize];
             file.read_exact(&mut body).map_err(io)?;
             match (&typ, &mut tracks) {
                 (b"moov", _) => tracks = Some(moov(&body)?),
                 (_, Some(tracks)) => fragment(&body, pos, tracks)?,
-                (_, None) => return Err(bad("moof 在 moov 前面")),
+                (_, None) => return Err(bad("moof before moov")),
             }
         }
         pos += size;
     }
-    let mut tracks = tracks.ok_or_else(|| bad("没有 moov"))?;
+    let mut tracks = tracks.ok_or_else(|| bad("no moov"))?;
     for t in &mut tracks {
         if t.samples
             .iter()
             .any(|s| s.offset.saturating_add(s.size as u64) > len)
         {
-            return Err(bad("文件不完整"));
+            return Err(bad("file cut short"));
         }
         t.finish();
     }
@@ -150,7 +151,7 @@ fn header_at(file: &mut File, pos: u64, len: u64) -> Result<([u8; 4], u64, u64),
         n => (8, n as u64),
     };
     if size < header || size > len - pos {
-        return Err(bad("盒子的大小不对"));
+        return Err(bad("bad box size"));
     }
     file.seek(SeekFrom::Start(pos + header)).map_err(io)?;
     Ok((typ, header, size))
@@ -202,7 +203,7 @@ fn trak(body: &[u8], movie_timescale: u32) -> Result<Track, String> {
     c.sized(v)?;
     let language = c.u16()?;
     if timescale == 0 {
-        return Err(bad("timescale 是 0"));
+        return Err(bad("timescale is 0"));
     }
     let mut c = Cur::new(need(&mdia, b"hdlr")?.body);
     c.skip(8)?;

@@ -8,6 +8,7 @@ mod platform;
 mod run;
 mod tools;
 mod video;
+mod words;
 mod ytdlp;
 
 use serde_json::{json, Value};
@@ -52,11 +53,12 @@ fn handle(
     params: &Value,
 ) -> Result<Value, String> {
     if method == "initialize" {
+        words::set(params["language"].as_str());
         let data = params["dataDir"]
             .as_str()
             .map(PathBuf::from)
             .or_else(|| std::env::current_dir().ok())
-            .ok_or("没有数据文件夹")?;
+            .ok_or("No data folder")?;
         std::fs::create_dir_all(&data).map_err(|e| e.to_string())?;
         *ctx = Some(Ctx {
             data,
@@ -64,18 +66,18 @@ fn handle(
         });
         return Ok(json!({ "name": "YouTube 导入", "version": env!("CARGO_PKG_VERSION") }));
     }
-    let ctx = ctx.as_ref().ok_or("还没有 initialize")?;
+    let ctx = ctx.as_ref().ok_or("Not initialized")?;
     let url = params["url"].as_str().unwrap_or_default();
     match method {
         "import/resolve" => ytdlp::resolve(ctx, url),
         "import/run" => {
-            let out = params["outDir"].as_str().ok_or("没有给下载到哪里")?;
+            let out = params["outDir"].as_str().ok_or("No outDir")?;
             let subtitles = params["subtitles"].as_str();
             // The picture too, at most this tall (apps before it never ask).
             let video = params["video"].as_u64();
             ytdlp::download(ctx, url, &PathBuf::from(out), subtitles, video)
         }
-        other => Err(format!("这个插件不认识 “{other}”")),
+        other => Err(format!("Unknown method “{other}”")),
     }
 }
 

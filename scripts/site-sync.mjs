@@ -103,6 +103,13 @@ function importers(manifest) {
   return { imports: list.map((i) => i.title), match: list.flatMap((i) => i.match ?? []) };
 }
 
+/** The manifest's translations of the texts a listed plugin shows. */
+function locales(entry, manifest) {
+  const shown = new Set([entry.name, entry.description, ...(entry.imports ?? []), entry.permissions?.runs]);
+  const kept = Object.entries(manifest.locales ?? {}).map(([lang, words]) => [lang, Object.fromEntries(Object.entries(words).filter(([text]) => shown.has(text)))]);
+  return kept.length ? { locales: Object.fromEntries(kept) } : {};
+}
+
 const PLUGIN_ZIP = /^Shadowing-(.+)-plugin-(\d+\.\d+\.\d+)-(macos-arm64|windows-x86_64)\.zip$/;
 const PLATFORM = { "macos-arm64": "darwin-arm64", "windows-x86_64": "windows-x86_64" };
 
@@ -135,13 +142,14 @@ export function syncPlugins(list, release, manifests, today) {
       released: today,
       ...(match.length ? { match } : {}),
       packages: z.packages,
+      ...locales(p, z.manifest),
     };
   });
   for (const [id, z] of Object.entries(zips)) {
     if (plugins.some((p) => p.id === id)) continue;
     const m = z.manifest;
     const { imports, match } = importers(m);
-    plugins.push({
+    const entry = {
       id,
       name: m.name,
       author: m.author,
@@ -155,7 +163,8 @@ export function syncPlugins(list, release, manifests, today) {
       released: today,
       permissions: { network: m.permissions?.network ?? [], runs: m.permissions?.runs ?? "", ...(m.contributes?.summarizers?.length ? { ai: true } : {}) },
       packages: z.packages,
-    });
+    };
+    plugins.push({ ...entry, ...locales(entry, m) });
   }
   return { ...list, plugins };
 }

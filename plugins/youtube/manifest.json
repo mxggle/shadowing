@@ -1,7 +1,7 @@
 {
   "id": "youtube",
   "name": "YouTube 导入",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "protocol": 1,
   "minAppVersion": "0.9.0",
   "author": "Shadowing",
@@ -27,5 +27,27 @@
   "permissions": {
     "network": ["youtube.com", "googlevideo.com", "github.com"],
     "runs": "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）"
+  },
+  "locales": {
+    "zh-Hant": {
+      "YouTube 导入": "YouTube 匯入",
+      "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹；也可以连画面一起（H.264 的 mp4，和声音合成一个视频，不转码）。只下载你有权使用的内容。": "貼上 YouTube 連結，把影片的音訊（m4a，不轉碼）和人工字幕匯入到打開的資料夾；也可以連畫面一起（H.264 的 mp4，和聲音合成一部影片，不轉碼）。只下載你有權使用的內容。",
+      "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）": "第一次使用時從 GitHub 下載 yt-dlp（Mac 上約 51 MB，解壓縮後 124 MB；Windows 上約 18 MB）和 QuickJS（約 1–2 MB），用它們下載音訊（和畫面）"
+    },
+    "en": {
+      "YouTube 导入": "YouTube import",
+      "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹；也可以连画面一起（H.264 的 mp4，和声音合成一个视频，不转码）。只下载你有权使用的内容。": "Paste a YouTube link to import the video's audio (m4a, not re-encoded) and human-made subtitles into the open folder, and the picture too if you like (H.264 mp4, joined with the sound, not re-encoded). Only download what you have the right to use.",
+      "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）": "download yt-dlp from GitHub on first use (about 51 MB on a Mac, 124 MB unpacked; about 18 MB on Windows) and QuickJS (about 1–2 MB), and use them to download the audio (and picture)"
+    },
+    "ja": {
+      "YouTube 导入": "YouTube 読み込み",
+      "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹；也可以连画面一起（H.264 的 mp4，和声音合成一个视频，不转码）。只下载你有权使用的内容。": "YouTube のリンクを貼り付けて、動画の音声（m4a、再エンコードなし）と人が作った字幕を、開いているフォルダに読み込みます。映像も一緒に読み込めます（H.264 の mp4、音声と 1 つの動画に合成、再エンコードなし）。利用する権利のあるものだけをダウンロードしてください。",
+      "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）": "初回に GitHub から yt-dlp（Mac では約 51 MB、展開後 124 MB。Windows では約 18 MB）と QuickJS（約 1–2 MB）をダウンロードし、それらで音声（と映像）をダウンロードします"
+    },
+    "ko": {
+      "YouTube 导入": "YouTube 가져오기",
+      "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹；也可以连画面一起（H.264 的 mp4，和声音合成一个视频，不转码）。只下载你有权使用的内容。": "YouTube 링크를 붙여 넣어 동영상의 오디오(m4a, 재인코딩 없음)와 사람이 만든 자막을 열린 폴더로 가져옵니다. 화면도 함께 가져올 수 있습니다(H.264 mp4, 소리와 한 동영상으로 합침, 재인코딩 없음). 사용할 권리가 있는 콘텐츠만 받으세요.",
+      "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）": "처음 쓸 때 GitHub에서 yt-dlp(Mac에서 약 51 MB, 압축을 풀면 124 MB. Windows에서 약 18 MB)와 QuickJS(약 1–2 MB)를 받아 오디오(와 화면)를 내려받는 데 씁니다"
+    }
   }
 }

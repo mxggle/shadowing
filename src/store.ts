@@ -347,6 +347,8 @@ export const useApp = create<AppState>((set, get) => {
       // Explanations are kept per language (src-tauri/src/explain/saved.rs): drop this one's, bring back the other's.
       get().resetExplanations();
       set({ lang, ai, local });
+      // The plugins' names and options too.
+      void get().loadPlugins();
       const { current, transcript } = get();
       // A bilingual subtitle file beside the audio is read afresh, and which of its lines is the
       // translation depends on the language you read (src-tauri/src/bilingual.rs): read it again.

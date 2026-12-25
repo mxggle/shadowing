@@ -10,6 +10,7 @@ mod run;
 use serde_json::{json, Value};
 use shadowing_podcast::episode::{self, Found};
 use shadowing_podcast::transcript::{self, Kind};
+use shadowing_podcast::words::{self, say};
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -44,7 +45,7 @@ impl Ctx {
 }
 
 fn find(ctx: &Ctx, url: &str) -> Result<Found, String> {
-    progress("读取节目", 0, 0);
+    progress(say("读取节目"), 0, 0);
     episode::find(url, &mut |u| net::text(ctx, u))
 }
 
@@ -68,9 +69,9 @@ fn download(ctx: &Ctx, url: &str, out: &Path, subtitles: Option<&str>) -> Result
     }
     let name = format!("episode.{ext}");
     let message = if video {
-        "下载视频"
+        say("下载视频")
     } else {
-        "下载音频"
+        say("下载音频")
     };
     net::file(ctx, &e.audio, &out.join(&name), e.audio_size, message)?;
     files.insert(
@@ -87,7 +88,7 @@ fn fetch_transcript(
     out: &Path,
     lang: &str,
 ) -> Result<String, String> {
-    progress("下载字幕", 0, 0);
+    progress(say("下载字幕"), 0, 0);
     let text = net::text(ctx, url)?;
     let text = match kind {
         Kind::Json => transcript::json_to_vtt(&text)?,
@@ -105,26 +106,27 @@ fn handle(
     params: &Value,
 ) -> Result<Value, String> {
     if method == "initialize" {
+        words::set(params["language"].as_str());
         let data = params["dataDir"]
             .as_str()
             .map(PathBuf::from)
             .or_else(|| std::env::current_dir().ok())
-            .ok_or("没有数据文件夹")?;
+            .ok_or("No data folder")?;
         *ctx = Some(Ctx {
             data,
             cancel: cancel.clone(),
         });
         return Ok(json!({ "name": "播客导入", "version": env!("CARGO_PKG_VERSION") }));
     }
-    let ctx = ctx.as_ref().ok_or("还没有 initialize")?;
+    let ctx = ctx.as_ref().ok_or("Not initialized")?;
     let url = params["url"].as_str().unwrap_or_default();
     match method {
         "import/resolve" => Ok(episode::resolved(&find(ctx, url)?)),
         "import/run" => {
-            let out = params["outDir"].as_str().ok_or("没有给下载到哪里")?;
+            let out = params["outDir"].as_str().ok_or("No outDir")?;
             download(ctx, url, Path::new(out), params["subtitles"].as_str())
         }
-        other => Err(format!("这个插件不认识 “{other}”")),
+        other => Err(format!("Unknown method “{other}”")),
     }
 }
 

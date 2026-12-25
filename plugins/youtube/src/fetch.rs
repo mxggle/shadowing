@@ -3,6 +3,7 @@
 
 use crate::platform;
 use crate::run::{run, Output};
+use crate::words::say;
 use crate::{progress, Ctx};
 use sha2::{Digest, Sha256};
 use std::fs;
@@ -44,7 +45,10 @@ pub fn curl_run(
 }
 
 pub fn last_line(stderr: &[String]) -> String {
-    stderr.last().cloned().unwrap_or_else(|| "没有回应".into())
+    stderr
+        .last()
+        .cloned()
+        .unwrap_or_else(|| say("没有回应").into())
 }
 
 pub fn sha256_file(path: &Path) -> Result<String, String> {
@@ -98,7 +102,7 @@ pub fn fetch(
     }
     if sha256_file(&part)? != sha256 {
         let _ = fs::remove_file(&part);
-        return Err("下载的文件校验不对，已删除，请重试".into());
+        return Err(say("下载的文件校验不对，已删除，请重试").into());
     }
     fs::rename(&part, dest).map_err(|e| e.to_string())
 }

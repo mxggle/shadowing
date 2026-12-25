@@ -39,6 +39,28 @@
           "sha256": "723a51beb2a59036b299bc68b13036532ed65c09082687fbaac86eb3524a23a9",
           "size": 261803
         }
+      },
+      "locales": {
+        "zh-Hant": {
+          "YouTube 导入": "YouTube 匯入",
+          "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹；也可以连画面一起（H.264 的 mp4，和声音合成一个视频，不转码）。只下载你有权使用的内容。": "貼上 YouTube 連結，把影片的音訊（m4a，不轉碼）和人工字幕匯入到打開的資料夾；也可以連畫面一起（H.264 的 mp4，和聲音合成一部影片，不轉碼）。只下載你有權使用的內容。",
+          "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）": "第一次使用時從 GitHub 下載 yt-dlp（Mac 上約 51 MB，解壓縮後 124 MB；Windows 上約 18 MB）和 QuickJS（約 1–2 MB），用它們下載音訊（和畫面）"
+        },
+        "en": {
+          "YouTube 导入": "YouTube import",
+          "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹；也可以连画面一起（H.264 的 mp4，和声音合成一个视频，不转码）。只下载你有权使用的内容。": "Paste a YouTube link to import the video's audio (m4a, not re-encoded) and human-made subtitles into the open folder, and the picture too if you like (H.264 mp4, joined with the sound, not re-encoded). Only download what you have the right to use.",
+          "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）": "download yt-dlp from GitHub on first use (about 51 MB on a Mac, 124 MB unpacked; about 18 MB on Windows) and QuickJS (about 1–2 MB), and use them to download the audio (and picture)"
+        },
+        "ja": {
+          "YouTube 导入": "YouTube 読み込み",
+          "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹；也可以连画面一起（H.264 的 mp4，和声音合成一个视频，不转码）。只下载你有权使用的内容。": "YouTube のリンクを貼り付けて、動画の音声（m4a、再エンコードなし）と人が作った字幕を、開いているフォルダに読み込みます。映像も一緒に読み込めます（H.264 の mp4、音声と 1 つの動画に合成、再エンコードなし）。利用する権利のあるものだけをダウンロードしてください。",
+          "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）": "初回に GitHub から yt-dlp（Mac では約 51 MB、展開後 124 MB。Windows では約 18 MB）と QuickJS（約 1–2 MB）をダウンロードし、それらで音声（と映像）をダウンロードします"
+        },
+        "ko": {
+          "YouTube 导入": "YouTube 가져오기",
+          "粘贴 YouTube 链接，把视频的音频（m4a，不转码）和人工字幕导入到打开的文件夹；也可以连画面一起（H.264 的 mp4，和声音合成一个视频，不转码）。只下载你有权使用的内容。": "YouTube 링크를 붙여 넣어 동영상의 오디오(m4a, 재인코딩 없음)와 사람이 만든 자막을 열린 폴더로 가져옵니다. 화면도 함께 가져올 수 있습니다(H.264 mp4, 소리와 한 동영상으로 합침, 재인코딩 없음). 사용할 권리가 있는 콘텐츠만 받으세요.",
+          "第一次使用时从 GitHub 下载 yt-dlp（Mac 上约 51 MB，解压后 124 MB；Windows 上约 18 MB）和 QuickJS（约 1–2 MB），用它们下载音频（和画面）": "처음 쓸 때 GitHub에서 yt-dlp(Mac에서 약 51 MB, 압축을 풀면 124 MB. Windows에서 약 18 MB)와 QuickJS(약 1–2 MB)를 받아 오디오(와 화면)를 내려받는 데 씁니다"
+        }
       }
     },
     {
@@ -65,6 +87,28 @@
           "url": "https://github.com/mxggle/shadowing/releases/download/v0.14.0/Shadowing-Furigana-plugin-0.1.0-windows-x86_64.zip",
           "sha256": "cc55f38aa002f26079c4826b03bd9560563376082df6c7bf72173979912880ab",
           "size": 10780249
+        }
+      },
+      "locales": {
+        "zh-Hant": {
+          "日语注音": "日語注音",
+          "在日语句子的汉字上方标出读音：平假名、片假名或罗马音。词典（IPADIC）在插件里，不联网。": "在日語句子的漢字上方標出讀音：平假名、片假名或羅馬音。詞典（IPADIC）在外掛裡，不連網。",
+          "只在这台电脑上分词、查读音，不下载、不运行别的程序": "只在這台電腦上斷詞、查讀音，不下載、不執行別的程式"
+        },
+        "en": {
+          "日语注音": "Japanese furigana",
+          "在日语句子的汉字上方标出读音：平假名、片假名或罗马音。词典（IPADIC）在插件里，不联网。": "Shows readings above the kanji in Japanese sentences: hiragana, katakana or romaji. The dictionary (IPADIC) is built in, so it works offline.",
+          "只在这台电脑上分词、查读音，不下载、不运行别的程序": "only split words and look up readings on this computer; it downloads nothing and runs no other programs"
+        },
+        "ja": {
+          "日语注音": "日本語ふりがな",
+          "在日语句子的汉字上方标出读音：平假名、片假名或罗马音。词典（IPADIC）在插件里，不联网。": "日本語の文の漢字の上に読みを表示します：ひらがな、カタカナ、ローマ字。辞書（IPADIC）を内蔵し、ネットには接続しません。",
+          "只在这台电脑上分词、查读音，不下载、不运行别的程序": "このパソコン上で単語を分けて読みを調べるだけで、ダウンロードもほかのプログラムの実行もしません"
+        },
+        "ko": {
+          "日语注音": "일본어 후리가나",
+          "在日语句子的汉字上方标出读音：平假名、片假名或罗马音。词典（IPADIC）在插件里，不联网。": "일본어 문장의 한자 위에 읽는 법을 표시합니다: 히라가나, 가타카나, 로마자. 사전(IPADIC)이 들어 있어 인터넷에 연결하지 않습니다.",
+          "只在这台电脑上分词、查读音，不下载、不运行别的程序": "이 컴퓨터에서 단어를 나누고 읽는 법을 찾기만 하며, 내려받거나 다른 프로그램을 실행하지 않습니다"
         }
       }
     },
@@ -129,6 +173,32 @@
           "sha256": "b94b425e6807777ee275088a7dfd0ce15e063c2318853d5f15357c944bf008d5",
           "size": 247400
         }
+      },
+      "locales": {
+        "zh-Hant": {
+          "播客导入": "Podcast 匯入",
+          "播客": "Podcast",
+          "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。": "貼上 Podcast 單集或節目的連結（Apple Podcasts、RSS 位址、音訊檔案），匯入這一集的原始音訊；節目自帶字幕時一起匯入。只下載你有權使用的內容。",
+          "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序": "讀取節目的 RSS，只下載你選的那一集的音訊和字幕（從 Podcast 所在的網站），不執行別的程式"
+        },
+        "en": {
+          "播客导入": "Podcast import",
+          "播客": "Podcasts",
+          "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。": "Paste a link to a podcast episode or show (Apple Podcasts, an RSS address, an audio file) to import the episode's original audio, with its transcript when the show has one. Only download what you have the right to use.",
+          "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序": "read the show's RSS feed and download only the audio and transcript of the episode you pick (from the podcast's own site); it runs no other programs"
+        },
+        "ja": {
+          "播客导入": "ポッドキャスト読み込み",
+          "播客": "ポッドキャスト",
+          "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。": "ポッドキャストのエピソードや番組のリンク（Apple Podcasts、RSS アドレス、音声ファイル）を貼り付けて、その回の元の音声を読み込みます。番組に字幕があれば一緒に読み込みます。利用する権利のあるものだけをダウンロードしてください。",
+          "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序": "番組の RSS を読み、選んだ回の音声と字幕だけを（ポッドキャストのサイトから）ダウンロードします。ほかのプログラムは実行しません"
+        },
+        "ko": {
+          "播客导入": "팟캐스트 가져오기",
+          "播客": "팟캐스트",
+          "粘贴播客单集或节目的链接（Apple Podcasts、RSS 地址、音频文件），导入这一集的原始音频；节目自带字幕时一起导入。只下载你有权使用的内容。": "팟캐스트 에피소드나 프로그램 링크(Apple Podcasts, RSS 주소, 오디오 파일)를 붙여 넣어 그 회차의 원본 오디오를 가져옵니다. 프로그램에 자막이 있으면 함께 가져옵니다. 사용할 권리가 있는 콘텐츠만 받으세요.",
+          "读取节目的 RSS，只下载你选的那一集的音频和字幕（从播客所在的网站），不运行别的程序": "프로그램의 RSS를 읽고, 고른 회차의 오디오와 자막만 (팟캐스트가 있는 사이트에서) 받습니다. 다른 프로그램은 실행하지 않습니다"
+        }
       }
     },
     {
@@ -156,6 +226,28 @@
           "url": "https://github.com/mxggle/shadowing/releases/download/v0.29.0/Shadowing-Summary-plugin-0.1.0-windows-x86_64.zip",
           "sha256": "2d84fce268af2fc69966d6ba2cdb5ec55db226d4a722f997447ac9ec791452ed",
           "size": 134581
+        }
+      },
+      "locales": {
+        "zh-Hant": {
+          "总结和思维导图": "總結和心智圖",
+          "把一整集播客（或任何有字幕的音频）整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你在设置里为「句子解释」选的 AI 服务。": "把一整集 Podcast（或任何有字幕的音訊）整理成一段總結、幾條要點和一張心智圖，每一項都能點回原文那一句。用你在設定裡為「句子解釋」選的 AI 服務。",
+          "不联网、不运行别的程序；字幕由应用发给你设置的 AI 服务": "不連網、不執行別的程式；字幕由應用程式發給你設定的 AI 服務"
+        },
+        "en": {
+          "总结和思维导图": "Summary and mind map",
+          "把一整集播客（或任何有字幕的音频）整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你在设置里为「句子解释」选的 AI 服务。": "Turns a whole podcast episode (or any audio with subtitles) into a summary, key points and a mind map, each item linked back to its sentence. Uses the AI service you chose for Explanations in Settings.",
+          "不联网、不运行别的程序；字幕由应用发给你设置的 AI 服务": "use no network and run no other programs; the app sends the subtitles to the AI service you set up"
+        },
+        "ja": {
+          "总结和思维导图": "まとめとマインドマップ",
+          "把一整集播客（或任何有字幕的音频）整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你在设置里为「句子解释」选的 AI 服务。": "ポッドキャスト 1 回分（または字幕のある音声）を、まとめ、要点、マインドマップに整理します。どの項目からも元の文に戻れます。設定の「文の解説」で選んだ AI サービスを使います。",
+          "不联网、不运行别的程序；字幕由应用发给你设置的 AI 服务": "ネットに接続せず、ほかのプログラムも実行しません。字幕はアプリが設定済みの AI サービスに送ります"
+        },
+        "ko": {
+          "总结和思维导图": "요약과 마인드맵",
+          "把一整集播客（或任何有字幕的音频）整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你在设置里为「句子解释」选的 AI 服务。": "팟캐스트 한 회차(또는 자막이 있는 오디오)를 요약, 요점, 마인드맵으로 정리합니다. 모든 항목에서 원래 문장으로 돌아갈 수 있습니다. 설정의 「문장 해설」에서 고른 AI 서비스를 씁니다.",
+          "不联网、不运行别的程序；字幕由应用发给你设置的 AI 服务": "인터넷에 연결하지 않고 다른 프로그램도 실행하지 않습니다. 자막은 앱이 설정된 AI 서비스로 보냅니다"
         }
       }
     }
