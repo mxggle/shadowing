@@ -1,5 +1,5 @@
 import { AlertCircle, BookOpenText, LoaderCircle, Pause, Square, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { t, tk } from "../lib/i18n";
 import { readingHow, readingRange, readingsFor, type ReadingHow, type ReadingScope } from "../lib/readings";
@@ -97,11 +97,25 @@ function ReadingMenu({ onClose }: { onClose: () => void }) {
     const list = s.transcript!.sentences;
     return readingsFor(s.readings, list[first].start, list[end - 1].end).at(-1);
   };
+  // Under a video there may be little room below the button: as tall as fits, and it scrolls.
+  const box = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState<number>();
+  useLayoutEffect(() => {
+    const fit = () => {
+      const button = box.current?.parentElement?.getBoundingClientRect();
+      if (button) setRoom(window.innerHeight - button.bottom - 6 - 12);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   return (
     <div
+      ref={box}
       role="dialog"
       aria-label={t("跟读")}
-      className="absolute top-full right-0 z-20 mt-1.5 w-[372px] origin-top-right animate-pop-in rounded-[12px] bg-raised p-3 text-[13px] shadow-lift"
+      style={{ maxHeight: room }}
+      className="absolute top-full right-0 z-20 mt-1.5 w-[372px] origin-top-right animate-pop-in overflow-y-auto overscroll-contain rounded-[12px] bg-raised p-3 text-[13px] shadow-lift"
     >
       <div className="flex items-baseline gap-3">
         <p className="font-heading text-[14px] font-semibold">{t("选一种，点了就开始")}</p>
