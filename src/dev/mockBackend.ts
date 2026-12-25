@@ -88,14 +88,14 @@ const durationOf = (path: string) =>
   path.startsWith("/App/samples/") ? 32.7 : path.endsWith(".mp4") ? VIDEO_SECS : 180 + tracks.findIndex((t) => t.path === path) * 20;
 
 // AI settings: a trimmed copy of the Rust presets; "bad" as a key fails the test, LM Studio is "not running".
-const cloud: Omit<Preset, "id" | "name" | "baseUrl"> = { api: "openAi", local: false, key: "required", keyUrl: "https://example.com", features: ["chat"], transcribeModel: null, transcribePrices: [], chatModel: null, note: "" };
+const cloud: Omit<Preset, "id" | "name" | "baseUrl"> = { api: "openAi", local: false, key: "required", keyUrl: "https://example.com", features: ["chat"], transcribePrices: [], note: "" };
 // ?platform=windows previews Windows: no transcribing on the computer itself there, so no "local" preset.
 const allPresets: Preset[] = [
   { ...cloud, id: "local", name: "本机", api: "builtin", baseUrl: "", local: true, key: "none", keyUrl: null, features: ["transcribe"], note: "在这台 Mac 上用 Whisper 转写：免费、可离线，需要先下载一个模型" },
-  { ...cloud, id: "groq", name: "Groq", baseUrl: "https://api.groq.com/openai/v1", features: ["transcribe"], transcribeModel: "whisper-large-v3", transcribePrices: [["whisper-large-v3", 0.111], ["whisper-large-v3-turbo", 0.04]], note: "Whisper large-v3，约 $0.11 / 小时音频，速度很快" },
-  { ...cloud, id: "openai", name: "OpenAI", baseUrl: "https://api.openai.com/v1", features: ["transcribe", "chat"], transcribeModel: "whisper-1", transcribePrices: [["whisper-1", 0.36]], chatModel: "gpt-6.1-terra", note: "转写用 whisper-1（约 $0.36 / 小时）；解释可选 GPT 系列" },
+  { ...cloud, id: "groq", name: "Groq", baseUrl: "https://api.groq.com/openai/v1", features: ["transcribe"], transcribePrices: [["whisper-large-v3", 0.111], ["whisper-large-v3-turbo", 0.04]], note: "Whisper 转写，约 $0.11 / 小时音频，速度很快" },
+  { ...cloud, id: "openai", name: "OpenAI", baseUrl: "https://api.openai.com/v1", features: ["transcribe", "chat"], transcribePrices: [["whisper-1", 0.36]], note: "转写用 Whisper（约 $0.36 / 小时）；解释可选 GPT 系列" },
   { ...cloud, id: "chatgpt", name: "ChatGPT 账号", api: "responses", baseUrl: "https://api.openai.com/v1", key: "account", keyUrl: null, note: "用 ChatGPT Plus / Pro 套餐的额度，不需要 API Key（OpenAI 的预览功能，可能变化）" },
-  { ...cloud, id: "anthropic", name: "Anthropic", api: "anthropic", baseUrl: "https://api.anthropic.com/v1", chatModel: "claude-haiku-5-5", note: "Claude 系列" },
+  { ...cloud, id: "anthropic", name: "Anthropic", api: "anthropic", baseUrl: "https://api.anthropic.com/v1", note: "Claude 系列" },
   { ...cloud, id: "gemini", name: "Google Gemini", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", note: "Gemini 系列；免费额度的数据可能被 Google 用于改进模型" },
   { ...cloud, id: "deepseek", name: "DeepSeek", baseUrl: "https://api.deepseek.com", note: "价格低，中文好" },
   { ...cloud, id: "openrouter", name: "OpenRouter", baseUrl: "https://openrouter.ai/api/v1", note: "一个 Key 使用多家的模型" },
@@ -109,6 +109,12 @@ const aiConfig: AiConfig = { transcribe: { provider: null, model: "" }, chat: { 
 // ?ai: explanations (and translations) already set up.
 if (new URLSearchParams(location.search).has("ai")) Object.assign(aiConfig, { chat: { provider: "deepseek", model: "deepseek-chat" }, keyHints: { deepseek: "sk-…abcd" } });
 const keys: Record<string, string> = {};
+// ?retired=auto or ?retired=mine: OpenAI has dropped the model in use, which the app (or the user) picked.
+const retired = new URLSearchParams(location.search).get("retired");
+if (retired) {
+  Object.assign(aiConfig, { chat: { provider: "openai", model: "gpt-5-mini", auto: retired === "auto" }, keyHints: { openai: "sk-…abcd" } });
+  keys.openai = "sk-mock00000000abcd";
+}
 const mockModels: Record<string, string[]> = {
   groq: ["whisper-large-v3", "whisper-large-v3-turbo"],
   openai: ["gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra", "whisper-1"],
@@ -443,7 +449,7 @@ export function installMockBackend() {
         case "ai_get":
           return { presets, config: aiConfig };
         case "ai_choose":
-          aiConfig[a.feature as Feature] = { provider: a.provider, model: a.model };
+          aiConfig[a.feature as Feature] = { provider: a.provider, model: a.model, auto: a.auto };
           return aiConfig;
         case "ai_set_base_url":
           if (a.url) aiConfig.baseUrls[a.provider] = a.url;
@@ -459,7 +465,10 @@ export function installMockBackend() {
           }
           return aiConfig;
         case "ai_models":
-          return delay(400).then(() => mockList(a.provider, a.feature));
+          return delay(400).then(() => {
+            const models = mockList(a.provider, a.feature);
+            return { models, recommended: models.find((m) => /terra$|haiku|^whisper-(1|large-v3)$/.test(m)) ?? null };
+          });
         case "ai_test": {
           const choice = aiConfig[a.feature as Feature];
           if (!choice.provider) throw "还没有选择服务";

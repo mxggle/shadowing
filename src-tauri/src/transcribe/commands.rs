@@ -2,8 +2,9 @@
 //! service chosen in settings, then who is speaking (`speakers`).
 
 use super::{chunk, cloud, is_cancelled, run, Job, Status, Step};
+use crate::ai::providers::Feature;
 use crate::ai::secrets::Secrets;
-use crate::ai::Target;
+use crate::ai::{self, Target};
 use crate::transcript::{self, Source, Transcript};
 use crate::{local, AppState};
 use std::path::PathBuf;
@@ -28,17 +29,17 @@ enum Backend {
 /// `language`: ISO-639-1 code, or "" to let the model detect it.
 /// `keep`: save the result as the track's transcript (false for a trial run).
 #[tauri::command]
-pub fn transcribe_start(
+pub async fn transcribe_start(
     app: AppHandle,
-    state: State<AppState>,
-    secrets: State<Secrets>,
-    jobs: State<Jobs>,
+    state: State<'_, AppState>,
+    secrets: State<'_, Secrets>,
+    jobs: State<'_, Jobs>,
     path: String,
     language: String,
     keep: bool,
 ) -> Result<(), String> {
     let audio = state.audio(&path)?;
-    let choice = state.read(|d| d.ai.transcribe.clone());
+    let mut choice = state.read(|d| d.ai.transcribe.clone());
     let provider = choice.provider.ok_or(crate::i18n::pick(
         "还没有设置转写服务",
         "Choose a transcription service first.",
@@ -48,8 +49,8 @@ pub fn transcribe_start(
             crate::i18n::pick("还没有选择转写模型", "Choose a transcription model first.").into(),
         );
     }
-    let model = &choice.model;
     let (backend, origin) = if provider == local::PROVIDER {
+        let model = &choice.model;
         if !local::models::supported() {
             return Err(local::unsupported());
         }
@@ -63,6 +64,8 @@ pub fn transcribe_start(
         )
     } else {
         let target = Target::resolve(&state, &secrets, &provider)?;
+        choice.model = ai::current_model(&state, &target, Feature::Transcribe).await;
+        let model = &choice.model;
         let origin = format!("{} · {model}", target.preset.name.get());
         (Backend::Cloud(target), origin)
     };

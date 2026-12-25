@@ -399,16 +399,22 @@ export interface Preset {
   key: "required" | "optional" | "none" | "account";
   keyUrl: string | null;
   features: Feature[];
-  transcribeModel: string | null;
   /** [model, USD per hour of audio] */
   transcribePrices: [string, number][];
-  chatModel: string | null;
   note: string;
 }
 
 export interface Choice {
   provider: string | null;
   model: string;
+  /** The app picked the model, so it may replace it when the service drops it. */
+  auto?: boolean | null;
+}
+
+/** What a service offers right now; `recommended` is always one of `models`. */
+export interface ModelList {
+  models: string[];
+  recommended: string | null;
 }
 
 export interface AiConfig {
@@ -738,13 +744,14 @@ export const api = {
   savedExplanations: (path: string) => invoke<SavedExplanation[]>("sentence_explanations", { path }),
   ai: {
     get: () => invoke<AiOverview>("ai_get"),
-    choose: (feature: Feature, provider: string | null, model: string) =>
-      invoke<AiConfig>("ai_choose", { feature, provider, model }),
+    /** `auto`: the app picked the model, not the user. */
+    choose: (feature: Feature, provider: string | null, model: string, auto = false) =>
+      invoke<AiConfig>("ai_choose", { feature, provider, model, auto }),
     /** Empty string goes back to the default address. */
     setBaseUrl: (provider: string, url: string) => invoke<AiConfig>("ai_set_base_url", { provider, url }),
     /** Empty string deletes the saved key. */
     setKey: (provider: string, key: string) => invoke<AiConfig>("ai_set_key", { provider, key }),
-    models: (provider: string, feature: Feature) => invoke<string[]>("ai_models", { provider, feature }),
+    models: (provider: string, feature: Feature) => invoke<ModelList>("ai_models", { provider, feature }),
     test: (feature: Feature) => invoke<TestReport>("ai_test", { feature }),
     openKeyPage: (provider: string) => invoke<void>("ai_open_key_page", { provider }),
     /** Ollama / LM Studio servers answering right now. */

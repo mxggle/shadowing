@@ -61,10 +61,10 @@ const MANUAL = "\u0000manual";
 export function ModelPicker({ value, models, recommended, waiting, onChange }: {
   value: string;
   models: string[] | null;
-  /** The app's default for this service, marked in the list. */
+  /** Suggested out of `models`, marked in the list. */
   recommended: string | null;
-  /** No list yet: the key is missing, or it is being fetched. */
-  waiting: boolean;
+  /** No list yet: the key or address is missing, or it is being fetched. */
+  waiting: "setup" | "list" | null;
   onChange: (m: string) => void;
 }) {
   const [manual, setManual] = useState(false);
@@ -75,11 +75,11 @@ export function ModelPicker({ value, models, recommended, waiting, onChange }: {
     return (
       <Select
         aria-label={t("模型")}
-        disabled={waiting}
+        disabled={!!waiting}
         value={value}
         onChange={(e) => (e.target.value === MANUAL ? setManual(true) : onChange(e.target.value))}
       >
-        {!value && <option value="">{t("请选择模型")}</option>}
+        {!value && <option value="">{waiting === "setup" ? t("连上服务后，这里会列出可选的模型") : waiting ? t("正在获取模型列表…") : t("请选择模型")}</option>}
         {modelChoices(models ?? [], value, recommended).map((m) => (
           <option key={m} value={m}>
             {m === recommended ? t("{model}（推荐）", { model: m }) : m}

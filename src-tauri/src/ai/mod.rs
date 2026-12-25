@@ -22,13 +22,21 @@ use providers::{Feature, KeyPolicy, Preset, PRESETS};
 use secrets::Secrets;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::sync::Mutex;
+use std::time::Duration;
 use tauri::State;
+
+/// How long a request waits for the model list before going ahead without it.
+const LIST_WAIT: Duration = Duration::from_secs(8);
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Choice {
     pub provider: Option<String>,
     pub model: String,
+    /// The app picked the model, not the user: it may be swapped when the service drops it.
+    /// `None` in files from before this was noted.
+    pub auto: Option<bool>,
 }
 
 /// Saved in state.json. Holds no secrets: keys are in `secrets`, only a hint is kept here.
@@ -62,13 +70,13 @@ impl AiConfig {
         }
     }
 
-    /// Moves a saved default the service has shut down to today's (see `providers::replacement`).
-    pub fn replace_retired_models(&mut self) {
+    /// Fills in `Choice::auto` for choices saved before it existed.
+    pub fn note_former_defaults(&mut self) {
         for feature in [Feature::Transcribe, Feature::Chat] {
             let choice = self.choice_mut(feature);
-            let id = choice.provider.as_deref().unwrap_or_default();
-            if let Some(model) = providers::replacement(id, &choice.model, feature) {
-                choice.model = model.to_string();
+            if choice.auto.is_none() {
+                let id = choice.provider.as_deref().unwrap_or_default();
+                choice.auto = Some(providers::was_default(id, &choice.model));
             }
         }
     }
@@ -180,7 +188,41 @@ pub async fn chat_target(state: &AppState, secrets: &Secrets) -> Result<(Target,
         .into());
     }
     let target = Target::resolve(state, secrets, &id)?.ready(secrets).await?;
-    Ok((target, choice.model))
+    let model = current_model(state, &target, Feature::Chat).await;
+    Ok((target, model))
+}
+
+/// The chosen model, still offered: when the app picked it and the service has dropped it since,
+/// today's suggestion takes its place (and is saved). Models the user picked are never swapped.
+/// Looks at the list once per model and launch; without a list, the model stays as it is.
+pub async fn current_model(state: &AppState, target: &Target, feature: Feature) -> String {
+    static CHECKED: Mutex<Vec<(&str, String)>> = Mutex::new(Vec::new());
+    let choice = state.read(|d| d.ai.choice(feature).clone());
+    let seen = (target.preset.id, choice.model.clone());
+    if choice.auto != Some(true) || CHECKED.lock().unwrap().contains(&seen) {
+        return choice.model;
+    }
+    let endpoint = target.endpoint();
+    let listing = tokio::time::timeout(LIST_WAIT, endpoint.list_models());
+    let Ok(Ok(ids)) = listing.await else {
+        return choice.model;
+    };
+    CHECKED.lock().unwrap().push(seen);
+    let models = providers::filter_models(target.preset, feature, ids);
+    let Some(model) = providers::successor(target.preset, feature, &choice.model, &models) else {
+        return choice.model;
+    };
+    let saved = state.update(|d| {
+        let now = d.ai.choice_mut(feature);
+        // Unless the user chose something else meanwhile.
+        if *now == choice {
+            now.model = model.clone();
+        }
+    });
+    if let Err(e) = saved {
+        eprintln!("the new model wasn't saved: {e}");
+    }
+    model
 }
 
 #[derive(Serialize)]
@@ -208,6 +250,7 @@ pub fn ai_choose(
     feature: Feature,
     provider: Option<String>,
     model: String,
+    auto: bool,
 ) -> Result<AiConfig, String> {
     if let Some(id) = &provider {
         if !preset(id)?.supports(feature) {
@@ -219,7 +262,13 @@ pub fn ai_choose(
         }
     }
     let model = model.trim().to_string();
-    state.update(|d| *d.ai.choice_mut(feature) = Choice { provider, model })?;
+    state.update(|d| {
+        *d.ai.choice_mut(feature) = Choice {
+            provider,
+            model,
+            auto: Some(auto),
+        }
+    })?;
     Ok(state.read(|d| d.ai.clone()))
 }
 
@@ -271,25 +320,37 @@ pub fn ai_set_key(
     Ok(state.read(|d| d.ai.clone()))
 }
 
-/// Models a provider offers for a feature.
+#[derive(Serialize)]
+pub struct ModelList {
+    models: Vec<String>,
+    /// The one to suggest, always out of `models`.
+    recommended: Option<String>,
+}
+
+/// Models a provider offers for a feature right now, from the provider itself.
 #[tauri::command]
 pub async fn ai_models(
     state: State<'_, AppState>,
     secrets: State<'_, Secrets>,
     provider: String,
     feature: Feature,
-) -> Result<Vec<String>, String> {
+) -> Result<ModelList, String> {
     if provider == local::PROVIDER {
-        return Ok(local::downloaded(&state)
-            .into_iter()
-            .map(String::from)
-            .collect());
+        let models = local::downloaded(&state);
+        return Ok(ModelList {
+            models: models.into_iter().map(String::from).collect(),
+            recommended: None,
+        });
     }
     let target = Target::resolve(&state, &secrets, &provider)?
         .ready(&secrets)
         .await?;
     let ids = target.endpoint().list_models().await?;
-    Ok(providers::filter_models(target.preset, feature, ids))
+    let models = providers::filter_models(target.preset, feature, ids);
+    Ok(ModelList {
+        recommended: providers::recommend(target.preset, feature, &models),
+        models,
+    })
 }
 
 /// Opens the provider's API-key page in the default browser (fixed URLs only).
@@ -344,16 +405,25 @@ mod tests {
     }
 
     #[test]
-    fn a_saved_retired_default_moves_to_the_current_one() {
-        let load = |model: &str| {
-            let json = format!(r#"{{"chat":{{"provider":"openai","model":"{model}"}}}}"#);
-            let mut cfg: AiConfig = serde_json::from_str(&json).unwrap();
-            cfg.replace_retired_models();
-            cfg.chat.model
+    fn older_files_tell_the_apps_picks_from_the_users() {
+        let auto = |chat: &str| {
+            let mut cfg: AiConfig = serde_json::from_str(&format!(r#"{{"chat":{chat}}}"#)).unwrap();
+            cfg.note_former_defaults();
+            cfg.chat.auto
         };
-        assert_eq!(load("gpt-5-mini"), "gpt-6.1-terra");
-        assert_eq!(load("gpt-6-luna"), "gpt-6-luna");
-        assert_eq!(load(""), "");
+        assert_eq!(
+            auto(r#"{"provider":"openai","model":"gpt-5-mini"}"#),
+            Some(true)
+        );
+        assert_eq!(
+            auto(r#"{"provider":"openai","model":"gpt-6-luna"}"#),
+            Some(false)
+        );
+        // Picked by hand since: stays the user's.
+        assert_eq!(
+            auto(r#"{"provider":"anthropic","model":"claude-haiku-5-5","auto":false}"#),
+            Some(false)
+        );
     }
 
     #[test]

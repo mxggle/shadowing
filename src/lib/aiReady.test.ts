@@ -4,7 +4,7 @@ import { featureReady, firstOpenStep, modelChoices, setupKey } from "./aiReady";
 
 const preset = (id: string, over: Partial<Preset> = {}): Preset => ({
   id, name: id, api: "openAi", baseUrl: `https://${id}.example/v1`, local: false, key: "required", keyUrl: null,
-  features: ["transcribe", "chat"], transcribeModel: null, transcribePrices: [], chatModel: null, note: "", ...over,
+  features: ["transcribe", "chat"], transcribePrices: [], note: "", ...over,
 });
 const presets = [
   preset("local", { api: "builtin", baseUrl: "", key: "none", local: true }),

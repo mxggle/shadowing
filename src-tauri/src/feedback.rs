@@ -335,6 +335,7 @@ mod tests {
         let set = |provider: Option<&str>, model: &str| ai::Choice {
             provider: provider.map(String::from),
             model: model.into(),
+            auto: None,
         };
         assert_eq!(
             choice(&set(Some("groq"), "whisper-large-v3")),

@@ -219,7 +219,7 @@ impl Persisted {
         if no_language && !state.guide.welcomed && state.folder.is_none() {
             state.settings.ui_language = String::new();
         }
-        state.ai.replace_retired_models();
+        state.ai.note_former_defaults();
         state
     }
 

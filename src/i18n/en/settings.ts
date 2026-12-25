@@ -67,6 +67,8 @@ export const settings: Record<string, Entry> = {
   "手动输入…": "Enter manually…",
   模型名称: "Model name",
   "{name} 的模型列表里没有“{model}”，可能已经停用，请换一个": "{name} doesn't list “{model}”. It may have been shut down; pick another one.",
+  "连上服务后，这里会列出可选的模型": "Available models show here once the service is connected",
+  "正在获取模型列表…": "Loading models…",
   "{model}（推荐）": "{model} (recommended)",
   上次检查没有通过: "The last check failed",
 

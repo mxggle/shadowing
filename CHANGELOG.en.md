@@ -7,10 +7,10 @@ This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every versio
 ## [Unreleased]
 
 ### Improved
-- **AI models are always picked from a list**: when a service shut down the model you had saved, the model field in settings turned from a list into a text box that didn't look editable. It now stays a list, with the recommended model first, and tells you to pick another when the one in use isn't on it. To type a name yourself, choose “Enter manually…”.
+- **AI models come live from the service, and you pick**: the model field in settings is always a list of what the service offers right now, with the recommended one first. The app no longer has fixed default models built in: once your key is in, it selects the recommended one from that list, and you can change it any time. If a model you picked is no longer on the list, it tells you to pick another. When a service has no list, you can type a name.
 
 ### Fixed
-- **A working default model for OpenAI**: the old default, gpt-5-mini, was shut down by OpenAI on December 11, 2026 and only returned a 404 error. The default is now gpt-6.1-terra, the replacement OpenAI names, and anyone still on the old default moves over automatically, with no need to enter the key again. It costs more per token than gpt-5-mini; to spend less, pick gpt-6-luna from the list.
+- **Retired models are replaced automatically**: OpenAI's old default, gpt-5-mini, was shut down on December 11, 2026 and only returned a 404 error. When a service shuts down a model the app selected for you, the app now moves to the recommended one on the list, with no need to enter the key again. Models you picked yourself are never changed. For OpenAI that is currently gpt-6.1-terra, which costs more per token than gpt-5-mini; to spend less, pick gpt-6-luna.
 - **No green dot after a failed test**: the line for an AI feature showed a green dot as soon as a key and a model were filled in. It now turns into a yellow warning when the test fails or the model isn't on the list.
 
 ## [0.30.0] - 2026-12-25

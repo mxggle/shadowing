@@ -77,10 +77,14 @@ pub struct Preset {
     /// Where to create an API key.
     pub key_url: Option<&'static str>,
     pub features: &'static [Feature],
-    pub transcribe_model: Option<&'static str>,
+    /// Which line of the service's models to suggest, best first ("haiku"). Never a model id: ids
+    /// come and go, so the actual model is always taken from the service's own list (`recommend`).
+    #[serde(skip)]
+    pub transcribe_lines: &'static [&'static str],
     /// USD per hour of audio, per transcription model, for the estimate shown before starting.
     pub transcribe_prices: &'static [(&'static str, f64)],
-    pub chat_model: Option<&'static str>,
+    #[serde(skip)]
+    pub chat_lines: &'static [&'static str],
     /// One line under the choice, in the UI language.
     pub note: Text,
 }
@@ -93,10 +97,10 @@ impl Preset {
         self.key != KeyPolicy::Account && (self.local || self.base_url.is_empty())
     }
 
-    pub fn default_model(&self, feature: Feature) -> Option<&'static str> {
+    fn lines(&self, feature: Feature) -> &'static [&'static str] {
         match feature {
-            Feature::Transcribe => self.transcribe_model,
-            Feature::Chat => self.chat_model,
+            Feature::Transcribe => self.transcribe_lines,
+            Feature::Chat => self.chat_lines,
         }
     }
 
@@ -114,9 +118,9 @@ const CLOUD: Preset = Preset {
     key: KeyPolicy::Required,
     key_url: None,
     features: &[Feature::Chat],
-    transcribe_model: None,
+    transcribe_lines: &[],
     transcribe_prices: &[],
-    chat_model: None,
+    chat_lines: &[],
     note: Text::same(""),
 };
 
@@ -140,14 +144,14 @@ pub const PRESETS: &[Preset] = &[
         base_url: "https://api.groq.com/openai/v1",
         key_url: Some("https://console.groq.com/keys"),
         features: &[Feature::Transcribe],
-        transcribe_model: Some("whisper-large-v3"),
+        transcribe_lines: &["large"],
         transcribe_prices: &[
             ("whisper-large-v3", 0.111),
             ("whisper-large-v3-turbo", 0.04),
         ],
         note: Text::new(
-            "Whisper large-v3，约 $0.11 / 小时音频，速度很快",
-            "Whisper large-v3, about $0.11 per hour of audio, very fast",
+            "Whisper 转写，约 $0.11 / 小时音频，速度很快",
+            "Whisper transcription, about $0.11 per hour of audio, very fast",
         ),
         ..CLOUD
     },
@@ -157,12 +161,12 @@ pub const PRESETS: &[Preset] = &[
         base_url: "https://api.openai.com/v1",
         key_url: Some("https://platform.openai.com/api-keys"),
         features: &[Feature::Transcribe, Feature::Chat],
-        transcribe_model: Some("whisper-1"),
+        transcribe_lines: &["whisper"],
         transcribe_prices: &[("whisper-1", 0.36)],
-        chat_model: Some("gpt-6.1-terra"),
+        chat_lines: &["terra", "luna", "mini"],
         note: Text::new(
-            "转写用 whisper-1（约 $0.36 / 小时）；解释可选 GPT 系列",
-            "Transcription with whisper-1 (about $0.36 per hour); GPT models for explanations",
+            "转写用 Whisper（约 $0.36 / 小时）；解释可选 GPT 系列",
+            "Transcription with Whisper (about $0.36 per hour); GPT models for explanations",
         ),
         ..CLOUD
     },
@@ -184,7 +188,7 @@ pub const PRESETS: &[Preset] = &[
         api: Api::Anthropic,
         base_url: "https://api.anthropic.com/v1",
         key_url: Some("https://console.anthropic.com/settings/keys"),
-        chat_model: Some("claude-haiku-5-5"),
+        chat_lines: &["haiku", "sonnet"],
         note: Text::new("Claude 系列", "Claude models"),
         ..CLOUD
     },
@@ -269,18 +273,56 @@ pub fn find(id: &str) -> Option<&'static Preset> {
     PRESETS.iter().find(|p| p.id == id)
 }
 
-/// Models the app once filled in by default and the service has since shut down (they answer 404).
-const RETIRED_DEFAULTS: &[(&str, &str)] = &[
-    // Shut down 2026-12-11: https://developers.openai.com/api/docs/deprecations
+/// Models that versions up to 0.30 filled in by themselves, without noting that they had.
+const FORMER_DEFAULTS: &[(&str, &str)] = &[
     ("openai", "gpt-5-mini"),
+    ("openai", "whisper-1"),
+    ("anthropic", "claude-haiku-5-5"),
+    ("groq", "whisper-large-v3"),
 ];
 
-/// Today's default in place of a retired one saved earlier. `None` leaves the choice alone:
-/// models people picked themselves are never swapped.
-pub fn replacement(provider: &str, model: &str, feature: Feature) -> Option<&'static str> {
-    RETIRED_DEFAULTS
-        .contains(&(provider, model))
-        .then(|| find(provider)?.default_model(feature))?
+/// Whether a choice saved before `Choice::auto` existed was the app's own pick.
+pub fn was_default(provider: &str, model: &str) -> bool {
+    FORMER_DEFAULTS.contains(&(provider, model))
+}
+
+/// The model to suggest out of the ones the service lists right now: the newest plain one of the
+/// preferred line ("gpt-6.1-terra", not "gpt-6.1-terra-something"). `None` when nothing fits.
+pub fn recommend(preset: &Preset, feature: Feature, models: &[String]) -> Option<String> {
+    let version = |t: &str| {
+        let t = t.strip_prefix('v').unwrap_or(t);
+        !t.is_empty() && t.chars().all(|c| c.is_ascii_digit() || c == '.')
+    };
+    // A dated snapshot ("…-20251001", "…-2025-08-07") only when there is no plain name.
+    let dated = |id: &str| {
+        id.split('-').any(|t| {
+            t.chars().all(|c| c.is_ascii_digit())
+                && (t.len() == 8 || (t.len() == 4 && t.starts_with("20")))
+        })
+    };
+    preset.lines(feature).iter().find_map(|line| {
+        models
+            .iter()
+            .filter(|id| {
+                id.split('-').any(|t| t == *line)
+                    && id.split('-').skip(1).all(|t| t == *line || version(t))
+            })
+            .max_by(|a, b| dated(b).cmp(&dated(a)).then_with(|| natural_cmp(a, b)))
+            .cloned()
+    })
+}
+
+/// What to use instead of a model the app picked that the service no longer lists.
+pub fn successor(
+    preset: &Preset,
+    feature: Feature,
+    model: &str,
+    models: &[String],
+) -> Option<String> {
+    if models.is_empty() || models.iter().any(|m| m == model) {
+        return None;
+    }
+    recommend(preset, feature, models)
 }
 
 const NOT_CHAT: &[&str] = &[
