@@ -15,6 +15,7 @@ export const library: Record<string, Entry> = {
   展开全部: "Expand all",
   折叠全部: "Collapse all",
   重新扫描: "Rescan",
+  往文件夹里放了新音频时: "After adding audio to the folder",
   "这个文件夹里没有可播放的音频。": "No playable audio in this folder.",
   "支持 mp3、m4a、wav、flac 等格式，子文件夹也会扫描。": "mp3, m4a, wav, flac and more are supported; subfolders are scanned too.",
   已暂停: "Paused",

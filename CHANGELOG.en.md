@@ -4,6 +4,16 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Improved
+- **A quieter interface that leaves the room to the sentences**: we went through every screen, and things you rarely look at no longer take a prominent place.
+  - The track's name is now one line in the top bar's path instead of a two-line headline, so the sentences move up and more of them fit. When a name is too long, hover over it for the full name and the time practiced.
+  - The number of sentences, speakers and unsure spots moved from above the list into the “⋯” menu; pick the unsure spots there to play the next one. Unsure words in the sentences keep their dotted underline, a little fainter.
+  - “Rescan” moved from the top of the sidebar into its “＋” menu; “Collapse all” and the folder counts show when the pointer is over the sidebar. A section's sentence count and length show when you hover over its line.
+  - Things said twice are gone: a loop no longer repeats which sentence it is, the Sentence book has no headline, the pause menu no longer lists the shortcuts again (press `?` for all of them), and the plugin list no longer repeats what each one does.
+  - While waiting for an AI explanation it just says “Explaining this sentence…”; the model used is written under the explanation once it's there.
+
 ## [0.30.1] - 2026-12-25
 
 ### Improved

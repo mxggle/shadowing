@@ -9,7 +9,7 @@ import { formatTime } from "../lib/time";
 import { useApp } from "../store";
 import { LoopPanel } from "./Loop";
 import { Picture } from "./Picture";
-import { TrackTitle } from "./TrackTitle";
+import { TrackError } from "./TrackTitle";
 import { TranscribeCard } from "./TranscribeCard";
 import { SentenceList } from "./Transcript";
 import { SaidText, SentenceText, useAnnotation } from "./SentenceText";
@@ -23,7 +23,7 @@ export function SideBySide({ hasTranscript }: { hasTranscript: boolean }) {
   return (
     <div className="flex min-h-0 flex-1">
       <section className="scrollbar-none flex min-w-0 flex-1 flex-col overflow-y-auto pr-6 pb-6 pl-10">
-        <TrackTitle bare />
+        <TrackError bare />
         <Picture layout="side" />
         {hasTranscript && <CurrentLine />}
       </section>

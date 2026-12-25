@@ -23,7 +23,7 @@ import { ReplaceBar } from "./ReplaceBar";
 import { SentenceEditor } from "./SentenceEditor";
 import { SectionHeading, SectionMenu } from "./Sections";
 import { HiddenLine, HideTextButton } from "./HideText";
-import { hasRuby, SaidText, SentenceText, UnsureCount, useAnnotation } from "./SentenceText";
+import { hasRuby, SaidText, SentenceText, useAnnotation } from "./SentenceText";
 import { SentenceActions } from "./SentenceActions";
 import { SummaryView } from "./Summary";
 import { TakePeek } from "./TakePeek";
@@ -151,39 +151,22 @@ function Sentences() {
   );
 }
 
-/** Count, voices and where the text came from; a hairline appears once the list scrolls under it. */
+/** The section you're in and the list's tools; a hairline appears once the list scrolls under it. */
 function Header({ scrolled }: { scrolled: boolean }) {
   const transcript = useApp((s) => s.transcript);
-  const headed = useApp((s) => sectionsOf(s.transcript).length > 1);
   const live = useApp((s) => !!s.live);
   const drilling = useApp((s) => !!s.drill);
   if (!transcript) return null;
   if (live || drilling) {
     return <div className="relative z-10 shrink-0 border-b border-line">{live ? <LiveReadingBar /> : <DrillBar />}</div>;
   }
-  const voices = speakerCount(transcript.sentences);
   // relative z-10: its menus (译文, 整段录音…) must paint over the list. Older WebKit (macOS 13) makes the
   // @container row a stacking context, so the masked list below covered them and took their clicks (feedback #11).
   return (
     <div className={`relative z-10 shrink-0 border-b transition-colors duration-200 ${scrolled ? "border-line" : "border-transparent"}`}>
       <div className="@container mx-auto flex h-10 w-full max-w-[760px] items-center gap-2 pr-8 pl-10">
-        {/* Left: where you are. What the subtitles are (count, origin) is at the top of ⋯. */}
-        <p className="flex min-w-0 items-center gap-1.5 text-[12px] text-faint" title={t("[ ] 换句，S 循环本句 · {origin}", { origin: transcript.origin })}>
-          {headed ? (
-            <SectionMenu />
-          ) : (
-            <span className="shrink-0">
-              <span className="tabular font-mono text-muted">{transcript.sentences.length}</span> {t("句", { n: transcript.sentences.length })}
-              {voices > 1 && (
-                <>
-                  {" "}
-                  · <span className="tabular font-mono text-muted">{voices}</span> {t("人", { n: voices })}
-                </>
-              )}
-            </span>
-          )}
-          <UnsureCount />
-        </p>
+        {/* Left: the section you're in. What the subtitles are (count, voices, origin, unsure spots) is in ⋯. */}
+        <SectionMenu />
         {/* Right: how the list looks (H, T) | the one practice action | everything else. */}
         <span className="ml-auto flex shrink-0 items-center gap-0.5">
           <HideTextButton />

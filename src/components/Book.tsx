@@ -70,17 +70,8 @@ export function BookView() {
 
   return (
     <div className="scrollbar-none flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="mx-auto w-full max-w-[760px] px-8 pt-6 pb-12">
-        <header className="flex items-start gap-3 pl-2">
-          <div className="min-w-0 flex-1">
-            <h1 className="font-heading text-[26px] leading-tight font-semibold">{t("句子本")}</h1>
-            <p className="mt-1.5 text-[12px] text-muted">{t("卡住过的句子，明天、7 天后、30 天后各再跟读一遍。")}</p>
-          </div>
-          <IconButton title={t("回到原文")} onClick={() => setBookOpen(false)}>
-            <X />
-          </IconButton>
-        </header>
-        <div className="mt-4 flex items-center justify-between gap-3 border-b border-line pb-3 pl-2">
+      <div className="mx-auto w-full max-w-[760px] px-8 pt-2 pb-12">
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-3 pl-2">
           <div role="radiogroup" aria-label={t("哪些句子")} className="tint flex rounded-[10px] p-[3px]">
             {[false, true].map((v) => (
               <button
@@ -101,10 +92,15 @@ export function BookView() {
               </Button>
             )}
             <HideTextButton />
+            <IconButton title={t("回到原文")} onClick={() => setBookOpen(false)}>
+              <X />
+            </IconButton>
           </span>
         </div>
         {shown.length === 0 ? (
           <p className="mt-8 pl-2 text-[13px] leading-relaxed text-muted">
+            {t("卡住过的句子，明天、7 天后、30 天后各再跟读一遍。")}
+            <br />
             {all ? t("还没有句子。") : t("今天没有要再跟读的句子。")}
             <br />
             <span className="text-faint">{t("在原文里点一句右边的「…」，选「加进句子本」（或按 B），第二天它就会出现在这里。")}</span>

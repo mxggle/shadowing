@@ -89,8 +89,6 @@ export const player: Record<string, Entry> = {
   "放慢 / 加快": "Slower / faster",
   "选一段音频，开始跟读。": "Pick a track and start shadowing.",
   "从左边的列表点一个，或者直接按空格播放第一个。": "Click one in the list on the left, or just press Space to play the first.",
-  "练这段音频的时间（播放和中间的跟读），详见学习记录":
-    "Time spent practicing this track (playing it and shadowing in between). More in the Practice log",
   已练: "Practiced",
 
   // A video's picture; a video that can't play
@@ -98,7 +96,6 @@ export const player: Record<string, Entry> = {
   视频画面: "Video picture",
   画面高度: "Picture height",
   拖动调整画面大小: "Drag to resize the picture",
-  "{format} 视频": "{format} video",
   这个视频放不了: "This video can't play",
   "这种视频里的声音多半是 Opus 格式，应用的播放器还解不了。能放的视频是 mp4、m4v、mov（画面 H.264，声音 AAC）。":
     "The sound in videos like this is usually Opus, which the player can't decode yet. Videos that play are mp4, m4v and mov (H.264 picture, AAC sound).",
@@ -176,7 +173,6 @@ export const player: Record<string, Entry> = {
   "译文：不显示": "Translation: off",
 
   // Sentence list
-  "[ ] 换句，S 循环本句 · {origin}": "[ ] previous / next sentence, S loops it · {origin}",
   句: noun("sentence"),
   人: noun("speaker"),
   已修改: "edited",
@@ -219,6 +215,7 @@ export const player: Record<string, Entry> = {
   "并入下一句（光标在句尾时按 {key}）": "Merge with the next sentence ({key} with the cursor at the end)",
   "转写时没把握，可能听错了。按 E 改正；没错的话按 E 再按 {key}，虚线就会去掉":
     "The transcription wasn't sure here and may have misheard. Press E to fix it; if it's right, press E, then {key}, and the dotted line goes away",
+  播放下一处画虚线的地方: "Play the next underlined spot",
   "转写时没把握的地方画了虚线，点一下播放下一处": "Spots the transcription wasn't sure of have a dotted underline. Click to play the next one",
   处没把握: noun("unsure spot"),
   "其他句子里也有：": "Also in other sentences:",
@@ -235,7 +232,7 @@ export const player: Record<string, Entry> = {
   // Explanations
   "解释用「句子解释」的服务，还没有设置好。": "The service for Explanations isn't set up yet.",
   去设置: "Open Settings",
-  "正在请 {service} 解释这一句…": "Asking {service} to explain this sentence…",
+  "正在解释这一句…": "Explaining this sentence…",
   重试: "Try again",
   "收起 ({key})": "Hide ({key})",
   "语气：{tone}": "Tone: {tone}",

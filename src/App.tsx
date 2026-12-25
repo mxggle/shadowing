@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { ChevronRight } from "lucide-react";
 import { AnkiHelpDialog } from "./components/AnkiHelp";
 import { FeedbackDialog } from "./components/Feedback";
 import { AiWizard } from "./components/guide/AiWizard";
@@ -15,6 +14,7 @@ import { SettingsButton, SettingsDialog } from "./components/settings/Settings";
 import { ShortcutHelp } from "./components/ShortcutHelp";
 import { Stage } from "./components/Stage";
 import { SupportButton, SupportSheetHost } from "./components/SupportEntry";
+import { TrackTitle } from "./components/TrackTitle";
 import { UpdateNotice } from "./components/UpdateNotice";
 import { WhatsNewDialog } from "./components/WhatsNew";
 import { fillNodes } from "./components/ui";
@@ -25,7 +25,6 @@ import { usePracticePing } from "./hooks/usePracticePing";
 import { useShortcuts } from "./hooks/useShortcuts";
 import { api, isTauri } from "./lib/api";
 import { t } from "./lib/i18n";
-import { pathParts } from "./lib/paths";
 import { isWindows } from "./lib/platform";
 import { useApp } from "./store";
 
@@ -110,7 +109,7 @@ function Shell() {
               <span className="w-2" />
             </>
           )}
-          <Breadcrumb />
+          <TrackTitle />
           <SupportButton />
           <PracticeButton />
           <ShortcutHelp />
@@ -130,25 +129,6 @@ function Shell() {
       <SupportSheetHost />
       <UpdateNotice />
       <AskCard />
-    </div>
-  );
-}
-
-/** Where the current track lives: folder › subfolder. Kept out of the title so the title is just the name. */
-function Breadcrumb() {
-  const folderName = useApp((s) => s.folder?.name);
-  const relDir = useApp((s) => s.current?.relDir);
-  const onSample = useApp((s) => !!s.current && s.current.path === s.sample?.path);
-  const parts = onSample ? [t("示例")] : [folderName, ...(relDir ? pathParts(relDir) : [])].filter(Boolean);
-  return (
-    // pointer-events-none: drags on the text still reach the bar's drag region.
-    <div className="pointer-events-none mr-auto flex min-w-0 items-center gap-1 text-[12px] text-faint">
-      {parts.map((p, i) => (
-        <span key={i} className="flex min-w-0 items-center gap-1 last:text-muted">
-          {i > 0 && <ChevronRight size={12} strokeWidth={2} className="shrink-0 opacity-60" />}
-          <span className="truncate">{p}</span>
-        </span>
-      ))}
     </div>
   );
 }

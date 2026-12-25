@@ -44,7 +44,9 @@ export function PaceMenu() {
     >
       <div className="flex items-center justify-between gap-3 px-2.5 py-2.5">
         <div className="min-w-0">
-          <div className="text-[13px] font-medium">{t("跟读停顿")}</div>
+          <div className="flex items-center gap-2 text-[13px] font-medium">
+            {t("跟读停顿")} <Kbd>{key("pace")}</Kbd>
+          </div>
           <div className="mt-px text-[11px] text-faint">{t("每句放完停一下，留时间给你说")}</div>
         </div>
         <Segmented
@@ -150,15 +152,6 @@ export function PaceMenu() {
             <span className="tabular text-[12px] font-medium">{t("{n} 遍", { n: repeats })}</span>
           </Stepper>
         </div>
-      </div>
-
-      <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1.5 px-2.5 py-2.5 text-[11px] text-faint">
-        <Kbd className="justify-self-start">{key("pace")}</Kbd>
-        <span>{t("开 / 关")}</span>
-        <Kbd className="justify-self-start">{key("toggle")}</Kbd>
-        <span>{t("停顿时：马上继续")}</span>
-        <Kbd className="justify-self-start">Esc</Kbd>
-        <span>{t("停顿时：一直等我")}</span>
       </div>
     </div>
   );
