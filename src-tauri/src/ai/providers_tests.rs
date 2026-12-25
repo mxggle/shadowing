@@ -58,6 +58,7 @@ fn chat_lists_drop_audio_image_and_embedding_models() {
             "whisper-1",
             "text-embedding-3-small",
             "gpt-4o-mini-transcribe",
+            "gpt-live-1.2",
             "dall-e-3",
             "gpt-5",
             "tts-1",
@@ -75,4 +76,20 @@ fn gemini_ids_lose_their_prefix() {
         ids(&["models/gemini-3-flash", "models/gemini-3-flash"]),
     );
     assert_eq!(got, ["gemini-3-flash"]);
+}
+
+#[test]
+fn a_retired_default_is_replaced_and_other_choices_are_kept() {
+    assert_eq!(
+        replacement("openai", "gpt-5-mini", Feature::Chat),
+        find("openai").unwrap().chat_model
+    );
+    assert_eq!(replacement("openai", "gpt-5", Feature::Chat), None);
+    assert_eq!(replacement("openrouter", "gpt-5-mini", Feature::Chat), None);
+    for (id, model) in RETIRED_DEFAULTS {
+        let preset = find(id).unwrap();
+        for f in preset.features {
+            assert_ne!(preset.default_model(*f), Some(*model), "{id}");
+        }
+    }
 }

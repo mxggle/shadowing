@@ -4,6 +4,15 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Improved
+- **AI models are always picked from a list**: when a service shut down the model you had saved, the model field in settings turned from a list into a text box that didn't look editable. It now stays a list, with the recommended model first, and tells you to pick another when the one in use isn't on it. To type a name yourself, choose “Enter manually…”.
+
+### Fixed
+- **A working default model for OpenAI**: the old default, gpt-5-mini, was shut down by OpenAI on December 11, 2026 and only returned a 404 error. The default is now gpt-6.1-terra, the replacement OpenAI names, and anyone still on the old default moves over automatically, with no need to enter the key again. It costs more per token than gpt-5-mini; to spend less, pick gpt-6-luna from the list.
+- **No green dot after a failed test**: the line for an AI feature showed a green dot as soon as a key and a model were filled in. It now turns into a yellow warning when the test fails or the model isn't on the list.
+
 ## [0.30.0] - 2026-12-25
 
 ### Improved

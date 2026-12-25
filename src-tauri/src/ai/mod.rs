@@ -62,6 +62,17 @@ impl AiConfig {
         }
     }
 
+    /// Moves a saved default the service has shut down to today's (see `providers::replacement`).
+    pub fn replace_retired_models(&mut self) {
+        for feature in [Feature::Transcribe, Feature::Chat] {
+            let choice = self.choice_mut(feature);
+            let id = choice.provider.as_deref().unwrap_or_default();
+            if let Some(model) = providers::replacement(id, &choice.model, feature) {
+                choice.model = model.to_string();
+            }
+        }
+    }
+
     pub fn base_url(&self, preset: &Preset) -> String {
         self.base_urls
             .get(preset.id)
@@ -330,6 +341,19 @@ mod tests {
         }
         assert!(providers::find("custom-chat").unwrap().url_editable());
         assert!(providers::find("ollama").unwrap().url_editable());
+    }
+
+    #[test]
+    fn a_saved_retired_default_moves_to_the_current_one() {
+        let load = |model: &str| {
+            let json = format!(r#"{{"chat":{{"provider":"openai","model":"{model}"}}}}"#);
+            let mut cfg: AiConfig = serde_json::from_str(&json).unwrap();
+            cfg.replace_retired_models();
+            cfg.chat.model
+        };
+        assert_eq!(load("gpt-5-mini"), "gpt-6.1-terra");
+        assert_eq!(load("gpt-6-luna"), "gpt-6-luna");
+        assert_eq!(load(""), "");
     }
 
     #[test]

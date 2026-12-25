@@ -4,7 +4,7 @@ import { api, type AiConfig, type Feature, type Preset } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
 import { useApp } from "../../store";
-import { serviceReady } from "../../lib/aiReady";
+import { serviceReady, setupKey } from "../../lib/aiReady";
 import { Button } from "../ui";
 import { Label, ModelPicker, TestResult, UrlField } from "./fields";
 import { KeyField } from "./KeyField";
@@ -99,6 +99,9 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
   const [listError, setListError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [test, setTest] = useState<TestState>({ kind: "idle" });
+  const recommended = feature === "transcribe" ? preset.transcribeModel : preset.chatModel;
+  const missing = !!model && !!models?.length && !models.includes(model);
+  const setup = setupKey(feature, config);
 
   const chooseModel = useCallback(
     async (m: string) => {
@@ -132,11 +135,17 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, hint, baseUrl]);
 
+  useEffect(() => {
+    if (missing) useApp.getState().setAiTrouble(feature, setup);
+  }, [missing, feature, setup]);
+
   async function runTest() {
     if (!model) return setTest({ kind: "warn", text: t("请先选择一个模型") });
     setTest({ kind: "running" });
     try {
       const r = await api.ai.test(feature);
+      // A real answer counts even when the service doesn't list the model.
+      useApp.getState().setAiTrouble(feature, r.modelFound || r.reply ? null : setup);
       if (!r.modelFound) setTest({ kind: "warn", text: t("连接成功，但没有找到模型“{model}”，请确认名称", { model }) });
       else
         setTest({
@@ -148,6 +157,7 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
           reply: r.reply,
         });
     } catch (e) {
+      useApp.getState().setAiTrouble(feature, setup);
       setTest({ kind: "error", text: String(e) });
     }
   }
@@ -196,11 +206,14 @@ function Details({ feature, preset, config }: { feature: Feature; preset: Preset
       <Label>{t("模型")}</Label>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex gap-2">
-          <ModelPicker value={model} models={models} onChange={(m) => void chooseModel(m)} />
+          <ModelPicker value={model} models={models} recommended={recommended} waiting={!ready || (loading && !models)} onChange={(m) => void chooseModel(m)} />
           <Button title={t("重新获取模型列表")} disabled={!ready || loading} onClick={() => void fetchModels()} className="w-8 px-0">
             <RotateCw size={14} className={loading ? "animate-spin" : ""} />
           </Button>
         </div>
+        {missing && (
+          <p className="text-[12px] text-warn">{t("{name} 的模型列表里没有“{model}”，可能已经停用，请换一个", { name: preset.name, model })}</p>
+        )}
         {listError && <p className="text-[12px] break-words text-danger">{listError}</p>}
       </div>
 

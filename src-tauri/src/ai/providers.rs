@@ -159,7 +159,7 @@ pub const PRESETS: &[Preset] = &[
         features: &[Feature::Transcribe, Feature::Chat],
         transcribe_model: Some("whisper-1"),
         transcribe_prices: &[("whisper-1", 0.36)],
-        chat_model: Some("gpt-5-mini"),
+        chat_model: Some("gpt-6.1-terra"),
         note: Text::new(
             "转写用 whisper-1（约 $0.36 / 小时）；解释可选 GPT 系列",
             "Transcription with whisper-1 (about $0.36 per hour); GPT models for explanations",
@@ -269,6 +269,20 @@ pub fn find(id: &str) -> Option<&'static Preset> {
     PRESETS.iter().find(|p| p.id == id)
 }
 
+/// Models the app once filled in by default and the service has since shut down (they answer 404).
+const RETIRED_DEFAULTS: &[(&str, &str)] = &[
+    // Shut down 2026-12-11: https://developers.openai.com/api/docs/deprecations
+    ("openai", "gpt-5-mini"),
+];
+
+/// Today's default in place of a retired one saved earlier. `None` leaves the choice alone:
+/// models people picked themselves are never swapped.
+pub fn replacement(provider: &str, model: &str, feature: Feature) -> Option<&'static str> {
+    RETIRED_DEFAULTS
+        .contains(&(provider, model))
+        .then(|| find(provider)?.default_model(feature))?
+}
+
 const NOT_CHAT: &[&str] = &[
     "whisper",
     "tts",
@@ -277,6 +291,7 @@ const NOT_CHAT: &[&str] = &[
     "image",
     "audio",
     "realtime",
+    "gpt-live",
     "moderation",
     "transcribe",
     "search",

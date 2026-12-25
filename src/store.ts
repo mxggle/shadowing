@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { AudioEngine } from "./audio/engine";
 import { clampRate, clampSeekStep, cycleLoop, NO_LOOP, nudgeLoop, resumePosition, SEEK_STEP_DEFAULT, trackAfter, type Loop, type PlayMode } from "./audio/logic";
 import { listen } from "@tauri-apps/api/event";
-import { api, setMediaBase, type AiConfig, type AiOverview, type DownloadStatus, type FolderListing, type LocalOverview, type OpenedFolder, type Progress, type Settings, type Track } from "./lib/api";
+import { api, setMediaBase, type AiConfig, type Feature, type AiOverview, type DownloadStatus, type FolderListing, type LocalOverview, type OpenedFolder, type Progress, type Settings, type Track } from "./lib/api";
 import { setLang, t, type Lang, type LangSetting } from "./lib/i18n";
 import { keymap, keyName } from "./lib/keymap";
 import { justAfterSentence, migratePace, paceActive, withPause } from "./lib/pace";
@@ -52,6 +52,8 @@ export interface AppState extends TranscriptState, CorrectState, ReshapeState, P
   error: string | null;
   /** AI services and the choices made; loaded at start, never contains keys. */
   ai: AiOverview | null;
+  /** Setups (setupKey) that last failed in settings, so they don't show as fine. Not saved. */
+  aiTrouble: Partial<Record<Feature, string>>;
   /** Whisper models for transcribing on this Mac. */
   local: LocalOverview | null;
   /** Latest model download update. */
@@ -70,6 +72,8 @@ export interface AppState extends TranscriptState, CorrectState, ReshapeState, P
   setUiLanguage(language: LangSetting): Promise<void>;
   toggleShelf(): void;
   setAiConfig(config: AiConfig): void;
+  /** Notes that a setup (setupKey) doesn't work, or with null that it does. */
+  setAiTrouble(feature: Feature, setup: string | null): void;
   setLocal(local: LocalOverview): void;
   chooseFolder(): Promise<void>;
   rescan(): Promise<void>;
@@ -276,6 +280,7 @@ export const useApp = create<AppState>((set, get) => {
     repeats: 0,
     error: null,
     ai: null,
+    aiTrouble: {},
     local: null,
     download: null,
     settingsOpen: false,
@@ -372,6 +377,10 @@ export const useApp = create<AppState>((set, get) => {
     setAiConfig(config) {
       const ai = get().ai;
       if (ai) set({ ai: { ...ai, config } });
+    },
+
+    setAiTrouble(feature, setup) {
+      set({ aiTrouble: { ...get().aiTrouble, [feature]: setup ?? undefined } });
     },
 
     async chooseFolder() {

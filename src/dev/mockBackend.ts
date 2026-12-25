@@ -93,7 +93,7 @@ const cloud: Omit<Preset, "id" | "name" | "baseUrl"> = { api: "openAi", local: f
 const allPresets: Preset[] = [
   { ...cloud, id: "local", name: "本机", api: "builtin", baseUrl: "", local: true, key: "none", keyUrl: null, features: ["transcribe"], note: "在这台 Mac 上用 Whisper 转写：免费、可离线，需要先下载一个模型" },
   { ...cloud, id: "groq", name: "Groq", baseUrl: "https://api.groq.com/openai/v1", features: ["transcribe"], transcribeModel: "whisper-large-v3", transcribePrices: [["whisper-large-v3", 0.111], ["whisper-large-v3-turbo", 0.04]], note: "Whisper large-v3，约 $0.11 / 小时音频，速度很快" },
-  { ...cloud, id: "openai", name: "OpenAI", baseUrl: "https://api.openai.com/v1", features: ["transcribe", "chat"], transcribeModel: "whisper-1", transcribePrices: [["whisper-1", 0.36]], chatModel: "gpt-5-mini", note: "转写用 whisper-1（约 $0.36 / 小时）；解释可选 GPT 系列" },
+  { ...cloud, id: "openai", name: "OpenAI", baseUrl: "https://api.openai.com/v1", features: ["transcribe", "chat"], transcribeModel: "whisper-1", transcribePrices: [["whisper-1", 0.36]], chatModel: "gpt-6.1-terra", note: "转写用 whisper-1（约 $0.36 / 小时）；解释可选 GPT 系列" },
   { ...cloud, id: "chatgpt", name: "ChatGPT 账号", api: "responses", baseUrl: "https://api.openai.com/v1", key: "account", keyUrl: null, note: "用 ChatGPT Plus / Pro 套餐的额度，不需要 API Key（OpenAI 的预览功能，可能变化）" },
   { ...cloud, id: "anthropic", name: "Anthropic", api: "anthropic", baseUrl: "https://api.anthropic.com/v1", chatModel: "claude-haiku-5-5", note: "Claude 系列" },
   { ...cloud, id: "gemini", name: "Google Gemini", baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", note: "Gemini 系列；免费额度的数据可能被 Google 用于改进模型" },
@@ -111,7 +111,7 @@ if (new URLSearchParams(location.search).has("ai")) Object.assign(aiConfig, { ch
 const keys: Record<string, string> = {};
 const mockModels: Record<string, string[]> = {
   groq: ["whisper-large-v3", "whisper-large-v3-turbo"],
-  openai: ["gpt-5", "gpt-5-mini", "gpt-5-nano", "whisper-1"],
+  openai: ["gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra", "whisper-1"],
   anthropic: ["claude-haiku-5-5", "claude-sonnet-5-5"],
   chatgpt: ["gpt-6.1-luna", "gpt-6.1-sol"],
   ollama: ["gemma4:12b", "qwen3.5:9b"],
@@ -466,6 +466,7 @@ export function installMockBackend() {
           return delay(600).then(() => {
             const list = mockList(choice.provider!, a.feature);
             const chat = a.feature === "chat";
+            if (chat && !list.includes(choice.model)) throw `这个地址或模型不存在（404）：The model \`${choice.model}\` has been deprecated`;
             return {
               models: list.length,
               modelFound: list.includes(choice.model),

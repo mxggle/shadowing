@@ -23,3 +23,17 @@ export function firstOpenStep(ai: AiOverview | null, local: LocalOverview | null
   if (!featureReady("chat", ai, local)) return 1;
   return 2;
 }
+
+/** One exact setup of a feature: a problem found with it says nothing about another key or model. */
+export function setupKey(feature: Feature, config: AiConfig): string {
+  const { provider, model } = config[feature];
+  const id = provider ?? "";
+  return JSON.stringify([id, model, config.keyHints[id] ?? "", config.baseUrls[id] ?? ""]);
+}
+
+/** Model names for the picker: the recommended one first, and the one in use even when the service doesn't list it. */
+export function modelChoices(models: string[], value: string, recommended: string | null): string[] {
+  const first = recommended && models.includes(recommended) ? [recommended] : [];
+  const missing = value && !models.includes(value) ? [value] : [];
+  return [...missing, ...first, ...models.filter((m) => m !== first[0])];
+}

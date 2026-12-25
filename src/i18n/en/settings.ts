@@ -66,6 +66,9 @@ export const settings: Record<string, Entry> = {
   请选择模型: "Choose a model",
   "手动输入…": "Enter manually…",
   模型名称: "Model name",
+  "{name} 的模型列表里没有“{model}”，可能已经停用，请换一个": "{name} doesn't list “{model}”. It may have been shut down; pick another one.",
+  "{model}（推荐）": "{model} (recommended)",
+  上次检查没有通过: "The last check failed",
 
   // API key
   "已保存在这台 Mac 上": "Saved on this Mac",
