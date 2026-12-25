@@ -122,7 +122,8 @@ impl Default for Settings {
             record_replay: true,
             take_chain: true,
             paragraph_mode: crate::record::Mode::Read,
-            paragraph_drill: false,
+            // 听一句说一句 is the easiest to start with.
+            paragraph_drill: true,
             drill_rounds: 3,
             word_highlight: true,
             record_dub: false,
