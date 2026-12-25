@@ -168,13 +168,10 @@ export function LoopStrip() {
 
   return (
     <div className="tint mb-2.5 flex h-9 animate-fade-in items-center gap-3 rounded-[10px] pr-1 pl-3.5">
-      {/* On a sentence, the deck's key right below says which one. */}
-      {loopSentence === null && (
-        <>
-          <span className="max-w-[10rem] shrink-0 truncate text-[12px] font-medium whitespace-nowrap text-loop-text">{loopSection ?? "A–B"}</span>
-          <span className="h-3.5 w-px shrink-0 bg-line-strong" />
-        </>
-      )}
+      <span className="max-w-[10rem] shrink-0 truncate text-[12px] font-medium whitespace-nowrap text-loop-text">
+        {loopSection ?? (loopSentence !== null ? t("第 {n} 句", { n: loopSentence + 1 }) : "A–B")}
+      </span>
+      <span className="h-3.5 w-px shrink-0 bg-line-strong" />
       <Boundary label="A" value={loop.a!} onNudge={phase === "active" ? (d) => nudgeLoop("a", d) : undefined} />
       {phase === "active" ? (
         <Boundary label="B" value={loop.b!} onNudge={(d) => nudgeLoop("b", d)} />

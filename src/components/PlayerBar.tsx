@@ -4,7 +4,6 @@ import { useFlash } from "../hooks/useFlash";
 import { t } from "../lib/i18n";
 import { formatHundredths, formatTime } from "../lib/time";
 import { playKeyTitle } from "../lib/playKey";
-import { sectionName, sectionsOf } from "../lib/sections";
 import { playable, playKeyOf, useApp } from "../store";
 import { LoopStrip, useLoopPhase } from "./Loop";
 import { PaceKey } from "./Pace";
@@ -94,20 +93,14 @@ function Timeline() {
  */
 function LoopKey() {
   const phase = useLoopPhase();
-  const loopSentence = useApp((s) => s.loopSentence);
-  const loopSection = useApp((s) => (s.loopSection === null ? null : sectionName(sectionsOf(s.transcript), s.loopSection)));
   const hasTrack = useApp((s) => !!s.current && playable(s.current));
   const flashing = useFlash("loop");
   const k = { key: useKeys()("loop") };
-  const stop = t("取消循环 ({key})", k);
   const look = {
     idle: { label: t("A–B 循环"), short: "A–B", title: t("听到句首按一下设起点 A ({key})", k) },
     armed: { label: t("设终点 B"), short: t("设 B"), title: t("听到句尾按一下设终点 B ({key})", k) },
-    active: loopSection !== null
-      ? { label: t("循环{name}", { name: loopSection }), short: loopSection, title: stop }
-      : loopSentence === null
-        ? { label: t("循环中"), short: t("循环中"), title: stop }
-        : { label: t("循环第 {n} 句", { n: loopSentence + 1 }), short: t("第 {n} 句", { n: loopSentence + 1 }), title: stop },
+    // Which sentence or section is on the loop strip above, where any language has room for it.
+    active: { label: t("循环中"), short: "A–B", title: t("取消循环 ({key})", k) },
   }[phase];
   return (
     <button
