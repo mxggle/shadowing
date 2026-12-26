@@ -13,9 +13,9 @@ Site in Simplified Chinese (default), Traditional Chinese, English, Japanese and
 - Player: open a folder of audio (mp3, m4a and more) or video (mp4, mov); loop a sentence or an A–B range; change speed 0.5–2.0× without changing pitch.
 - Subtitles: SRT, VTT and LRC files with the same name are picked up; audio without subtitles can be transcribed (on the Mac with Whisper, or with a cloud service). Edit, split and merge sentences.
 - Optional AI: explain a sentence (translation, chunk-by-chunk meaning and grammar, tone), per-sentence translations, proofreading. Uses the user's own AI service (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Ollama, LM Studio, compatible servers) or a ChatGPT sign-in.
-- Practice offline with role-play, three English dialogues with synthetic voices, pitch comparison and phrase listening across tracks.
+- Core practice, recording and replay work without plugins. No plugins are installed by default at setup, startup or upgrade. From 0.34.1, install role-play, pitch comparison and listening across tracks individually in Settings → Plugins. Existing installations and recording history are preserved.
 - Plugins import YouTube and podcast audio, add Japanese furigana and expand common Japanese and English contractions. The summary plugin uses the configured AI service to summarize transcripts or select up to five useful expressions with links to the original audio.
-- Plugins are regular programs that run with the user's permissions (not sandboxed). Install only plugins you trust.
+- Exercise plans are data interpreted by the app. Plugins with executables run with the user's permissions. Install only plugins you trust.
 - Extras: add a sentence to Anki (via AnkiConnect), practice log with daily goal and streak, media keys.
 - Privacy: no telemetry; only folders you choose are accessed; recordings stay on your computer; API keys stay on your computer (on Mac in a file only your user account can read, on Windows in Credential Manager).
 
