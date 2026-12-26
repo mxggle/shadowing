@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Sets the app version everywhere it is written (checked by scripts/check-version.sh): package.json,
-# package-lock.json, src-tauri/tauri.conf.json, src-tauri/Cargo.toml, src-tauri/Cargo.lock and the version shown
-# on the landing page (site/index.html), and the landing page's 更新 list from CHANGELOG.md (scripts/site-sync.mjs;
-# rename CHANGELOG's 「未发布」 to the version first).
+# Set the version being built after renaming the unreleased CHANGELOG entry.
+# The website keeps showing the last published version until site-after-release.sh runs.
 # Usage: scripts/bump-version.sh <X.Y.Z>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,9 +18,5 @@ NEW="$new" node -e '
   edit("src-tauri/tauri.conf.json", (s) => s.replace(/"version": "[^"]*"/, `"version": "${v}"`));
   edit("src-tauri/Cargo.toml", (s) => s.replace(/^version = "[^"]*"/m, `version = "${v}"`));
   edit("src-tauri/Cargo.lock", (s) => s.replace(/(name = "shadowing"\nversion = )"[^"]*"/, `$1"${v}"`));
-  for (const f of ["site/index.html", "site/en.html", "site/ja.html", "site/zh-tw.html", "site/ko.html"]) {
-    if (fs.existsSync(f)) edit(f, (s) => s.replace(/(<span data-app-version>v)[0-9.]+/, `$1${v}`));
-  }
 '
-node scripts/site-sync.mjs changelog
 echo "$old → $(scripts/check-version.sh)"

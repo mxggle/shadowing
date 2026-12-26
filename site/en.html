@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Shadowing · Free shadowing practice app for Mac & Windows</title>
-<meta name="description" content="Free shadowing app for Mac and Windows: record yourself and compare your waveform side by side with native speech, no headphones needed. Loop, slow down, open source.">
+<meta name="description" content="Try a sentence in your browser. Listen, record and compare your timing with the original. Practice any language with your own audio in the free, open-source app for Mac and Windows.">
 <link rel="canonical" href="https://shadowing.nihongo.day/en">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://shadowing.nihongo.day/en">
 <meta property="og:title" content="Shadowing · Put your voice side by side with native speech">
-<meta property="og:description" content="Transcribe audio into sentences, loop, slow down without changing pitch, see AI explanations, and compare your voice side by side with the original. Free and open source for macOS and Windows.">
+<meta property="og:description" content="Try a sentence in your browser. Listen, record and compare your timing with the original. Practice any language with your own audio in the free, open-source app for Mac and Windows.">
 <meta property="og:image" content="https://shadowing.nihongo.day/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -518,6 +518,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="quick/practice.css">
+<script defer src="quick/practice.js"></script>
 </head>
 <body>
 
@@ -530,8 +532,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
     <div class="nav-links">
       <a href="#try">Try it</a>
       <a href="#listen">Features</a>
-      <a href="#speak">Shadow recording</a>
-      <a href="#practice">Practice log</a>
+      <a href="#speak">Record</a>
+      <a href="#practice">Progress</a>
       <a href="#plugins">Plugins</a>
       <a href="#updates">Updates</a>
       <a href="#install">Install</a>
@@ -556,9 +558,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>New in 0.28</b>Japanese, Korean and Traditional Chinese<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#updates"><b>v0.32.0</b>Three ways to practise<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">Put your voice</span> <span class="ph">side by side with native speech.</span></h1>
-      <p class="lede">Shadowing is a shadow recording app for Mac and Windows. Drop in any audio and it transcribes it into timed sentences—running locally on your Mac. Loop any sentence, slow down without changing pitch, and expand AI explanations when you're stuck. Then speak along: your recording aligns side by side with the original waveform, showing how close you are in timing and pace at a glance.</p>
+      <p class="lede">Practice any language with your favorite podcasts, videos or recordings. Listen to a sentence, say it back, then compare your rhythm and pauses with the original.</p>
       <div class="actions">
         <a class="btn btn-ink" data-os="mac" href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
@@ -568,7 +570,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
           Download for Windows <small>x64</small>
         </a>
-        <a class="btn btn-quiet" href="#try">Try shadowing in your browser</a>
+        <a class="btn btn-quiet" href="#try">Explore the full player</a>
       </div>
       <p class="win-note">The Windows installer isn't code-signed yet. If SmartScreen appears, click “More info” and then “Run anyway” (<a href="#windows">install guide</a>).</p>
       <div class="meta">
@@ -591,7 +593,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="demo" id="try" aria-labelledby="try-title">
       <div class="head">
-        <h2 id="try-title"><span class="ph">No install required.</span> <span class="ph">Try a sentence right here.</span></h2>
+        <h2 id="try-title"><span class="ph">Practice with a story,</span> <span class="ph">one sentence at a time.</span></h2>
         <p>The built-in sample story, <i>Gon, the Little Fox</i> (ごんぎつね). Click any sentence to loop it, slow down without changing pitch, or hit <b>Shadow</b> to hear the original first, speak when it's your turn, and compare.</p>
       </div>
       <div class="try">
@@ -788,10 +790,12 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="chapter" id="updates" aria-labelledby="updates-title">
       <div class="head">
-        <h2 id="updates-title"><span class="ph">47 releases in 78 days.</span> <span class="ph">Evolving fast.</span></h2>
+        <h2 id="updates-title"><span class="ph">49 releases in 79 days.</span> <span class="ph">Evolving fast.</span></h2>
         <p>When a new version lands, the app lets you know on launch. One click on “Update and reopen” installs it smoothly, preserving all your settings, subtitles, and practice takes.</p>
       </div>
       <ol class="log">
+        <li><span class="v">0.32.0</span><time datetime="2026-12-26">Dec 26</time><p><b>Three ways to practise.</b> Open Shadow to see how sentence drills, reading along and reading on your own work. Choose one to start.</p></li>
+        <li><span class="v">0.31.0</span><time datetime="2026-12-25">Dec 25</time><p><b>More room for sentences.</b> The track name now fits in the title bar. Less frequently used controls are tucked into menus.</p></li>
         <li><span class="v">0.30.1</span><time datetime="2026-12-25">Dec 25</time><p><b>AI models straight from the service.</b> The model list in settings always shows what the service offers right now, with a recommended one first. If a model the app selected for you is shut down, it switches to one that works.</p></li>
         <li><span class="v">0.30</span><time datetime="2026-12-25">Dec 25</time><p><b>Plugins in your language.</b> The official plugins now follow the interface language, and you can pick the language right on the first-launch screens.</p></li>
         <li><span class="v">0.28.1</span><time datetime="2026-12-19">Dec 19</time><p><b>Clicking a sentence keeps your own A–B loop.</b> With an A–B loop set, clicking a sentence just plays from there; the loop stays.</p></li>

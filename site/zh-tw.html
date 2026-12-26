@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Shadowing 跟讀：把你的聲音，放在母語者身旁聽 · Mac / Windows 跟讀軟體</title>
-<meta name="description" content="Shadowing：專為 Mac 和 Windows 設計的跟讀軟體。將音訊轉寫成逐句字幕，循環練習、放慢不變調、即時看解釋，再錄下自己的聲音與原聲對比。免費開源。">
+<meta name="description" content="選一句，聽原音，錄下自己的聲音，再比較節奏和停頓。網頁免安裝試用，Mac 和 Windows 版可用自己的 Podcast、影片和錄音練任何語言。免費開源。">
 <link rel="canonical" href="https://shadowing.nihongo.day/zh-tw">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://shadowing.nihongo.day/zh-tw">
 <meta property="og:title" content="Shadowing 跟讀：把你的聲音，放在母語者身旁聽">
-<meta property="og:description" content="將音訊轉寫成逐句字幕，循環練習、放慢、看解釋，再錄下自己的聲音與原聲對比。免費開源，提供 macOS 與 Windows 版。">
+<meta property="og:description" content="選一句，聽原音，錄下自己的聲音，再比較節奏和停頓。網頁免安裝試用，Mac 和 Windows 版可用自己的 Podcast、影片和錄音練任何語言。免費開源。">
 <meta property="og:image" content="https://shadowing.nihongo.day/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -518,6 +518,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="quick/practice.css">
+<script defer src="quick/practice.js"></script>
 </head>
 <body>
 
@@ -556,9 +558,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>0.28 新增</b>介面支援繁體中文<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#updates"><b>v0.32.0</b>三種跟讀方式，一看就懂<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">把你的聲音，</span><span class="ph">放在母語者身旁聽。</span></h1>
-      <p class="lede">Shadowing 是專為 Mac 和 Windows 設計的跟讀應用程式。拖入你手邊的日語音訊，自動轉寫成逐句字幕（在 Mac 上直接於本機轉寫）：循環練習這一句、放慢也不變調、聽不懂隨時展開詳細解釋。接著開口跟讀，你的錄音與母語原聲上下對齊，慢了多少、晚了幾秒，一眼就能看清。</p>
+      <p class="lede">用喜歡的 Podcast、影片或錄音，練習任何語言。聽一句，跟著說，再和原音比較，聽聽節奏和停頓差在哪裡。</p>
       <div class="actions">
         <a class="btn btn-ink" data-os="mac" href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
@@ -568,7 +570,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
           下載 Windows 版 <small>x64</small>
         </a>
-        <a class="btn btn-quiet" href="#try">先在網頁上跟讀一句</a>
+        <a class="btn btn-quiet" href="#try">體驗完整播放器</a>
       </div>
       <p class="win-note">Windows 安裝檔尚未加入代碼簽名，若遭 SmartScreen 攔截，請按「其他資訊」，再按「仍要執行」（<a href="#windows">安裝說明</a>）。</p>
       <div class="meta">
@@ -591,7 +593,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="demo" id="try" aria-labelledby="try-title">
       <div class="head">
-        <h2 id="try-title"><span class="ph">無需安裝，</span><span class="ph">先在這裡跟讀一句。</span></h2>
+        <h2 id="try-title"><span class="ph">跟著一段故事，</span><span class="ph">逐句練習。</span></h2>
         <p>應用程式內建的範例《ごんぎつね》。點選任一句即可單句循環，放慢也不變調；按<b>跟讀</b>，先聽原句，接著換你說，隨時與原聲對比。</p>
       </div>
       <div class="try">
@@ -788,10 +790,12 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="chapter" id="updates" aria-labelledby="updates-title">
       <div class="head">
-        <h2 id="updates-title"><span class="ph">七十八天推出四十七個版本，</span><span class="ph">持續高速迭代。</span></h2>
+        <h2 id="updates-title"><span class="ph">七十九天推出四十九個版本，</span><span class="ph">持續高速迭代。</span></h2>
         <p>新版本發布時，應用程式啟動時會主動通知，點擊「更新並重新開啟」即可一鍵完成安裝，所有偏好設定、字幕與錄音資料均完整保留。</p>
       </div>
       <ol class="log">
+        <li><span class="v">0.32.0</span><time datetime="2026-12-26">12 月 26 日</time><p><b>三種跟讀方式，一看就懂。</b>打開「跟讀」，就能從動畫看出什麼時候聽、什麼時候開口。選好逐句跟讀、跟著原音讀或自己讀，就能直接開始。</p></li>
+        <li><span class="v">0.31.0</span><time datetime="2026-12-25">12 月 25 日</time><p><b>把更多空間留給句子。</b>音檔名稱移到頂端，較少用到的功能收進選單，一次能看到更多句子。</p></li>
         <li><span class="v">0.30.1</span><time datetime="2026-12-25">12 月 25 日</time><p><b>AI 模型都從服務商即時取得，自己選。</b>設定裡的模型欄始終是下拉選單，列出這個服務現在提供的模型，推薦的排在最前面。應用幫你選的模型停用後，會自動換到還能用的。</p></li>
         <li><span class="v">0.30</span><time datetime="2026-12-25">12 月 25 日</time><p><b>外掛跟著介面語言顯示。</b>官方外掛的名稱和說明會跟著介面語言切換；第一次打開應用程式時，也能直接選擇介面語言。</p></li>
         <li><span class="v">0.28.1</span><time datetime="2026-12-19">12 月 19 日</time><p><b>點句子不再取消自己設的 A–B 循環。</b>設好 A–B 循環以後，點句子只會從那一句開始播放，循環還在。</p></li>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110" preserveAspectRatio="xMidYMax meet" fill="none">
+  <style>
+    svg{--paper:#f4f4f1;--ink:#615d54;--tile:#99978c;--light:#d6d3c8;--far:#dddad1;--sun:#f29964;--red:#c2653e}
+    @media(prefers-color-scheme:dark){
+      svg{--paper:#181817;--ink:#bbb6aa;--tile:#7c7870;--light:#494740;--far:#32302c;--sun:#ef9c69;--red:#ed9a6f}
+    }
+  </style>
+  <defs>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".11" stop-color="white"/><stop offset=".9" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="edges"><path fill="url(#fade)" d="M0 0h360v110H0z"/></mask>
+    <pattern id="windows" width="5" height="6" patternUnits="userSpaceOnUse"><path d="M1 2h2v2H1z" fill="var(--ink)" opacity=".55"/></pattern>
+    <g id="house" stroke="var(--ink)" stroke-linejoin="round" stroke-width=".9">
+      <path fill="var(--paper)" d="M2 10h44v25H2z"/>
+      <path fill="var(--tile)" d="M0 11 10 0h28l11 11z"/>
+      <path fill="var(--paper)" d="m0 11 10-11 10 11v24H2V11z"/>
+      <path fill="var(--light)" d="M7 15h7v9H7zm17 0h8v8h-8zm11 0h8v8h-8z"/>
+      <path d="M10 15v9m18-9v8m11-8v8m-19 2h26M0 12h18"/>
+    </g>
+  </defs>
+  <g mask="url(#edges)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="206" cy="61" r="29" fill="var(--sun)"/>
+    <path d="M174 53h25m-15-3h22m7 16h32m-24-3h15" stroke="var(--paper)" stroke-width="1.5"/>
+    <path d="M45 91q38-7 69-27l17-14 4 1 6-1 4 3q21 21 65 35v17H45Z" fill="var(--far)"/>
+    <path fill="var(--paper)" d="m114 64 17-14 4 1 6-1 4 3 13 12-15-7 1 5-6-6-6 8 1-8-13 10 4-6z"/>
+    <path d="M48 91q32-5 66-27l17-14 4 1 6-1 4 3q19 18 52 30" stroke="var(--tile)" stroke-width=".85"/>
+    <path d="m120 33 3 1 3 3q1-4 7-5m11-8 3 2 5-3m-57 9 4 2 4-3" stroke="var(--ink)" stroke-width="1.15"/>
+    <path fill="var(--far)" d="M0 98h28V74h11v8h13V69h13v14h12V61h7v-3h8v3h4v24h18v-8h11v-4h5v11h10v-6h13v10h10V72h8v4h8v5h10v-9h18v6h10v6h7V73h16v7h14V64h13v13h13V55h20v27h6V70h18v13h31v22H0z"/>
+    <g fill="var(--light)">
+      <path d="M0 110V85h17V72h11v15h28v-6h17v11h12v-6h12V72h18v25h22V86h15v9h35V82h8v-5h6v5h5v16h5V87h16v4h20v-7h29V72h13V61h20v26h30v23z"/>
+      <path fill="url(#windows)" d="M99 75h15v21H99zm-20-9h14v17H79zm212-2h17v24h-17zm-102 21h15v10h-15z"/>
+    </g>
+    <g stroke="var(--red)">
+      <path d="M239 100q19-27 20-65h3q1 38 20 65m-36-3q15-34 29 0M260.5 35V7m-2 25h4m-4 3h5m-5 5h5" stroke-width="1.6"/>
+      <path d="M251 79h19l-16-10h13l-11-8h9l-8-9 7-7h-7l7 7h-7l8 9-11 8 16 10m-18 3 13-22m-9 0 13 22M255 64l-7 22m18-22 7 22M259 33l1-16m2 16-1-16"/>
+      <path d="M254 55h13l-1 5h-11zM252 78h17v3h-17zM258 30h5v4h-5z" fill="var(--red)"/>
+      <path d="M255 57h11m-7-25h3m-2-9h1m-1-5h1" stroke="var(--paper)"/>
+    </g>
+    <g stroke="var(--ink)" stroke-width=".95">
+      <path fill="var(--paper)" d="M77 110V89h23v21m4 0V94h27v16m9-1V98h28v12m0 0V88h18v22m17-1V93h31v17m40 0V85h20v25"/>
+      <path d="M74 89h28m-26 4h24m70-1h15m-15 4h15m-15 4h15m21-3h25m-25 4h25m45-11h14m-14 4h14m-14 4h14"/>
+      <path d="M83 89v-9m-3 0h7m-5 3h4m135 10V81m-4 1h8m-5 3h4M322 80V57m-6 1h12m-9 4h7"/>
+    </g>
+    <use href="#house" x="6" y="84"/>
+    <use href="#house" x="50" y="76"/>
+    <use href="#house" x="115" y="93"/>
+    <use href="#house" x="229" y="86"/>
+    <use href="#house" x="297" y="76"/>
+    <g stroke="var(--ink)">
+      <path d="M43 110 45 34m-8 6h17m-14 8h12m-18 6h21M304 111l-1-43m-6 4h13" stroke-width="2.1"/>
+      <path d="M39 40v-5m11 4v-4M36 54v-4m12 4v-4M0 19q16 11 39 17 70 40 160 53M0 25q18 9 49 10 70 40 150 54M0 47l36 4q38 18 83 30M308 72l52-29m-62 29q34-9 62-20M321 64l39-28" stroke-width=".7"/>
+      <path d="M38 45h5v7h-5zM46 43h5v7h-5z" fill="var(--tile)"/>
+    </g>
+    <path d="M0 107q22-20 46-4 12-5 26 2 30-4 57 4h73q23-11 37-3 18-5 30-3 35-5 59-2 15-9 32 1v8H0z" fill="var(--tile)"/>
+  </g>
+</svg>

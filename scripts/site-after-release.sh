@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# After a release is published: the landing page's parts that need the published files (the download size and
-# site/plugins.json's plugin zips with their SHA-256, scripts/site-sync.mjs) are updated on main, committed and
-# pushed, so the site (Vercel deploys main) shows the new version as soon as it can be downloaded. Before publishing
-# they would point at files that don't exist yet. The version number and the 更新 list went in with the release PR
-# (scripts/bump-version.sh).
+# Refresh the static pages and plugin downloads on main only after the stable release
+# is available via the same GitHub latest-release alias used by the download buttons.
 # Works in a throwaway worktree of origin/main, so the checkout it runs from (often a tag) is left alone.
 # Run by scripts/release-local.sh after it publishes; after publishing an Actions draft, run it yourself.
 # Usage: scripts/site-after-release.sh vX.Y.Z
@@ -14,8 +11,9 @@ repo="${GITHUB_REPOSITORY:-mxggle/shadowing}"
 
 work=$(mktemp -d)
 assets="$work/assets.json"
-gh release view "$tag" -R "$repo" --json tagName,assets,isDraft > "$assets"
-[ "$(node -p "require('$assets').isDraft")" = false ] || { echo "$tag is still a draft: publish it first" >&2; exit 1; }
+gh release view -R "$repo" --json tagName,assets,isDraft,isPrerelease > "$assets"
+latest=$(node -p "require('$assets').tagName")
+[ "$latest" = "$tag" ] || { echo "$tag is not the latest published release ($latest)" >&2; exit 1; }
 
 git fetch -q origin main
 git worktree add -q --detach "$work/main" origin/main

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chineseNumber, changelogInSync, syncChangelog, syncPlugins, syncSize, updateLine, versions } from "./site-sync.mjs";
+import { readFileSync } from "node:fs";
+import { chineseNumber, publishedInfo, syncChangelog, syncPlugins, updateLine, versions } from "./site-sync.mjs";
 
 const changelog = `# 更新日志
 
@@ -25,6 +26,11 @@ const changelog = `# 更新日志
 - 第一个公开版本。
 `;
 
+const release = {
+  tagName: "v0.14.0", isDraft: false, isPrerelease: false,
+  assets: [{ name: "Shadowing-macos-arm64.dmg", size: 12_200_000 }],
+};
+const info = publishedInfo(release, changelog);
 const html = `<a class="news" href="#windows"><b>0.11 新增</b>Windows 版<svg class="i"></svg></a>
 <h2 id="updates-title"><span class="ph">十九天发了十六个版本，</span><span class="ph">还在快速长大。</span></h2>
       <ol class="log">
@@ -40,19 +46,76 @@ describe("site-sync", () => {
   it("makes a line from the first bullet", () => {
     const [v14, v131] = versions(changelog);
     expect(updateLine(v14)).toBe(
-      '<li><span class="v">0.14</span><time datetime="2026-10-28">10 月 28 日</time><p><b>插件标注。</b>插件能在句子上标注了。</p></li>',
+      '<li><span class="v">0.14.0</span><time datetime="2026-10-28">10 月 28 日</time><p><b>插件标注。</b>插件能在句子上标注了。</p></li>',
     );
     expect(updateLine(v131)).toContain('<span class="v">0.13.1</span>');
     expect(updateLine(v131)).toContain("<p>修好了 latest.json 的问题。</p>");
   });
 
   it("adds the versions the list doesn't have, and counts again", () => {
-    const out = syncChangelog(html, changelog);
-    expect(out.match(/class="v">([^<]+)/g)).toEqual(['class="v">0.14', 'class="v">0.13.1', 'class="v">0.13']);
+    const out = syncChangelog(html, info, "index", changelog);
+    expect(out.match(/class="v">([^<]+)/g)).toEqual(['class="v">0.14.0', 'class="v">0.13.1', 'class="v">0.13']);
     expect(out).toContain("二十天发了四个版本，");
-    expect(out).toContain('<a class="news" href="#updates"><b>0.14 新增</b>插件标注<svg class="i">');
-    expect(changelogInSync(out, changelog)).toBe(true);
-    expect(changelogInSync(html, changelog)).toBe(false);
+    expect(out).toContain('<a class="news" href="#updates"><b>v0.14.0</b>插件标注<svg class="i">');
+    expect(out).toContain("v0.14.0 · 约 12 MB");
+    expect(syncChangelog(out, info, "index", changelog)).toBe(out);
+  });
+
+  it("shows a fix even without a bold title, and excludes versions still in preparation", () => {
+    const fix = publishedInfo({ ...release, tagName: "v0.13.1" }, changelog);
+    expect(fix).toMatchObject({ version: "0.13.1", date: "2026-10-27", count: 3, days: 19 });
+    const out = syncChangelog(html, fix, "index", changelog);
+    expect(out).toContain("<b>v0.13.1</b>查看更新内容");
+    expect(out).toContain("v0.13.1 · 约 12 MB");
+    expect(out).not.toContain("0.14");
+    expect(out).not.toContain("插件标注");
+  });
+
+  it("uses the latest improvement even if the preceding release added a feature", () => {
+    const improved = changelog.replace("### 新增", "### 改进");
+    const out = syncChangelog(html, info, "index", improved);
+    expect(out).toContain("<b>v0.14.0</b>插件标注");
+    const manual = out.replace('<span class="v">0.14.0', '<span class="v">0.14')
+      .replace("<b>插件标注。</b>", "<b>手写介绍。</b>");
+    const normalized = syncChangelog(manual, info, "index", improved);
+    expect(normalized).toContain("<b>v0.14.0</b>手写介绍");
+    expect(normalized.match(/class="v">0.14.0</g)).toHaveLength(1);
+  });
+
+  it("localizes new entries or links to the exact published notes until translated", () => {
+    const english = changelog.replace("- **插件标注**：插件能在句子上标注了。日语注音插件在汉字上方标出读音。",
+      "- **Annotations**: read along. This sentence is omitted.");
+    const en = syncChangelog(html.replace("约 ", "~"), info, "en", english);
+    expect(en).toContain("<b>v0.14.0</b>Annotations");
+    expect(en).toContain("v0.14.0 · ~12 MB");
+    expect(en).toContain("4 releases in 20 days.");
+    expect(en).toContain("Oct 28</time><p><b>Annotations.</b> read along.");
+    expect(en).not.toContain("omitted");
+    for (const lang of ["ja", "ko", "zh-tw"]) {
+      const out = syncChangelog(html, info, lang, changelog);
+      expect(out).toContain("https://github.com/mxggle/shadowing/releases/tag/v0.14.0");
+      expect(out).not.toContain("插件标注");
+      expect(syncChangelog(out, info, lang, changelog)).toBe(out);
+    }
+  });
+
+  it("rejects drafts, prereleases, missing downloads, unknown versions and older tags", () => {
+    for (const change of [{ isDraft: true }, { isPrerelease: true }, { assets: [] }, { tagName: "v0.15.0" }]) {
+      expect(() => publishedInfo({ ...release, ...change }, changelog)).toThrow();
+    }
+    expect(() => syncChangelog(html, { ...info, version: "0.12.0" }, "index", changelog)).toThrow();
+    expect(() => syncChangelog(html.replace("data-app-version", ""), info, "index", changelog)).toThrow();
+  });
+
+  it.each(["index", "en", "zh-tw", "ja", "ko"])("keeps %s in sync with the published website snapshot", (lang) => {
+    const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+    const current = JSON.parse(read("site/release.json"));
+    const page = read("site/" + lang + ".html");
+    const log = read(lang === "en" ? "CHANGELOG.en.md" : "CHANGELOG.md");
+    expect(syncChangelog(page, current, lang, log)).toBe(page);
+    expect(page).toContain('<b>v' + current.version + '</b>');
+    expect(page).toContain('<span data-app-version>v' + current.version + ' · ');
+    expect(page).toContain('<span class="v">' + current.version + '</span><time datetime="' + current.date + '">');
   });
 
   it("counts in Chinese", () => {
@@ -89,7 +152,6 @@ describe("site-sync", () => {
       sha256: "a".repeat(64),
       size: 12_000_000,
     });
-    expect(syncSize(html, release)).toContain("v0.14.0 · 约 11 MB");
   });
 
   it("lists what a new importer plugin imports and the links it takes", () => {

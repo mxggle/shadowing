@@ -1,13 +1,9 @@
 #!/usr/bin/env node
-// Keeps the landing page (site/) in step with releases, so nobody has to remember to:
-//   changelog          — site/index.html's 更新 list gets a line for every CHANGELOG version newer than its top one
-//                        (the first bullet's bold title and its first sentence), the headline counts days and
-//                        versions again, and the badge at the top names the newest version with something new. Run by scripts/bump-version.sh; scripts/check-version.sh checks it was.
-//   release <file>     — after a release is published (<file>: `gh release view vX.Y.Z --json tagName,assets`):
-//                        the download size shown on the page, and site/plugins.json's entry for each plugin zip in the
-//                        release whose version isn't listed yet (new plugins get an entry from their manifest).
-//                        Run by scripts/site-after-release.sh.
-// Usage: node scripts/site-sync.mjs changelog | release <assets.json>
+// The landing pages describe the latest public release, even while the next one is being built.
+//   release <assets.json>  — gh release view --json tagName,assets,isDraft,isPrerelease
+//                            (scripts/site-after-release.sh). Also updates the plugin catalog.
+//   changelog              — regenerate all five pages from the pinned release in site/release.json.
+//   check                  — verify the same pages offline without writing files.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -37,22 +33,32 @@ function firstBullet(body) {
   return titled ? { title: titled[1], rest: titled[2] } : { title: "", rest: bullet };
 }
 
-const label = (version) => (version.endsWith(".0") ? version.slice(0, -2) : version);
+const pages = {
+  index: { more: "查看更新内容", count: (n, d) => `${chineseNumber(d)}天发了${chineseNumber(n)}个版本，` },
+  "zh-tw": { more: "查看更新內容", count: (n, d) => `${chineseNumber(d)}天推出${chineseNumber(n)}個版本，` },
+  en: { more: "What’s new", count: (n, d) => `${n} releases in ${d} days.` },
+  ja: { more: "更新内容を見る", count: (n, d) => `${d}日間で${n}バージョン。` },
+  ko: { more: "업데이트 내용", count: (n, d) => `${d}일 동안 ${n}번 출시.` },
+};
 
-/** The badge at the top of the page: the newest version with a 新增 section and a titled first bullet, linking to the 更新 list. */
-export function newsBadge(all) {
-  const v = all.find((x) => /^### 新增/m.test(x.body) && firstBullet(x.body).title);
-  if (!v) return null;
-  return `<a class="news" href="#updates"><b>${label(v.version)} 新增</b>${prose(firstBullet(v.body).title)}<svg`;
+function shortDate(date, lang) {
+  const [, m, d] = date.split("-").map(Number);
+  if (lang === "en") return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date));
+  if (lang === "ja") return `${m}月${d}日`;
+  if (lang === "ko") return `${m}월 ${d}일`;
+  return `${m} 月 ${d} 日`;
 }
 
-/** One line of the 更新 list: "0.14" (patches in full), the date, the first bullet's title and first sentence. */
-export function updateLine({ version, date, body }) {
+/** Keep existing translations. For a missing translation, link to this release, never to a different version. */
+export function updateLine({ version, date, body }, lang = "index") {
   const { title, rest } = firstBullet(body);
-  const sentence = rest.match(/^.*?[。！？](?=\s|$|[^）」』])/)?.[0] ?? rest;
-  const [, m, d] = date.split("-").map(Number);
-  const text = `${title ? `<b>${prose(title)}。</b>` : ""}${prose(sentence)}`;
-  return `<li><span class="v">${label(version)}</span><time datetime="${date}">${m} 月 ${d} 日</time><p>${text}</p></li>`;
+  const english = lang === "en";
+  const sentence = rest.match(english ? /^.*?[.!?](?=\s|$)/ : /^.*?[。！？](?=\s|$|[^）」』])/)?.[0] ?? rest;
+  let text = `${title ? `<b>${prose(title)}${english ? "." : "。"}</b>${english ? " " : ""}` : ""}${prose(sentence)}`;
+  if (!text || (lang !== "index" && !english)) {
+    text = `<a href="${REPO}/releases/tag/v${version}">${pages[lang].more}</a>`;
+  }
+  return `<li><span class="v">${version}</span><time datetime="${date}">${shortDate(date, lang)}</time><p>${text}</p></li>`;
 }
 
 const CHINESE_NUMBERS = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
@@ -64,24 +70,55 @@ export function chineseNumber(n) {
   return `${tens === 1 ? "" : CHINESE_NUMBERS[tens]}十${ones ? CHINESE_NUMBERS[ones] : ""}`;
 }
 
-/** index.html with a line for each version newer than the list's top one, and the headline counted again. */
-export function syncChangelog(html, changelog) {
-  const all = versions(changelog);
-  const top = html.match(/<ol class="log">\s*<li><span class="v">([^<]+)<\/span>/);
-  if (!top || !all.length) throw new Error("index.html has no 更新 list, or CHANGELOG.md no versions");
-  const newer = all.filter((v) => newerThan(v.version, top[1]));
-  let out = html;
-  if (newer.length) {
-    const lines = newer.map((v) => `        ${updateLine(v)}\n`).join("");
-    out = out.replace(/(<ol class="log">\n)/, `$1${lines}`);
+/** Freeze the release facts at publication time. A newer CHANGELOG entry can still be a draft. */
+export function publishedInfo(release, changelog) {
+  if (release.isDraft !== false || release.isPrerelease !== false || !/^v\d+\.\d+\.\d+$/.test(release.tagName)) {
+    throw new Error("Expected a published stable release");
   }
-  const badge = newsBadge(all);
-  if (badge) out = out.replace(/<a class="news" href="[^"]*"><b>[^<]*<\/b>[^<]*<svg/, badge);
-  const days = Math.round((Date.parse(all[0].date) - Date.parse(all[all.length - 1].date)) / 86_400_000) + 1;
-  return out.replace(
-    /(<h2 id="updates-title"><span class="ph">)[^<]*(，<\/span>)/,
-    `$1${chineseNumber(days)}天发了${chineseNumber(all.length)}个版本$2`,
-  );
+  const all = versions(changelog);
+  const at = all.findIndex((v) => `v${v.version}` === release.tagName);
+  if (at < 0) throw new Error(`Missing CHANGELOG entry for ${release.tagName}`);
+  const { version, date } = all[at];
+  const days = Math.round((Date.parse(date) - Date.parse(all.at(-1).date)) / 86_400_000) + 1;
+  const dmg = release.assets.find((a) => a.name === "Shadowing-macos-arm64.dmg");
+  if (!dmg?.size) throw new Error("Missing release download");
+  return { version, date, days, count: all.length - at, macOSBytes: dmg.size };
+}
+
+const topRow = /(<ol class="log">\s*<li><span class="v">)(\d+\.\d+(?:\.\d+)?)<\/span><time datetime="[\d-]+">[^<]*<\/time><p>/;
+
+/** Match each slot exactly once so a layout edit cannot quietly break release sync. */
+function replaceOne(html, pattern, render) {
+  if (html.match(new RegExp(pattern, "g"))?.length !== 1) throw new Error(`Missing or duplicate landing page field: ${pattern}`);
+  return html.replace(pattern, render);
+}
+
+export function syncChangelog(html, info, lang, changelog) {
+  const { version, date, days, count, macOSBytes } = info;
+  const top = html.match(topRow)?.[2];
+  if (!top || newerThan(top, version)) throw new Error(`Invalid or newer release list: ${top}`);
+  const copy = pages[lang];
+  let out = html;
+  if (newerThan(version, top)) {
+    const newer = versions(changelog).filter((v) => !newerThan(v.version, version) && newerThan(v.version, top));
+    if (newer[0]?.version !== version) throw new Error(`Missing changelog entry for ${lang} ${version}`);
+    const lines = newer.map((v) => `        ${updateLine(v, lang)}\n`).join("");
+    out = out.replace(/(<ol class="log">\r?\n)/, (open) => open + lines);
+  }
+  out = replaceOne(out, topRow, (_, start, old) => {
+    if (newerThan(version, old)) throw new Error(`Could not insert ${version}`);
+    return `${start}${version}</span><time datetime="${date}">${shortDate(date, lang)}</time><p>`;
+  });
+  // Use the current row's short title for any kind of release, including fixes.
+  const row = out.match(topRow);
+  const title = out.slice(row.index + row[0].length).match(/^<b>([^<]+)<\/b>/)?.[1].replace(/[。.]+$/, "");
+  const summary = title && title.length <= 42 ? title : copy.more;
+  out = replaceOne(out, /<a class="news" href="[^"]*"><b>[^<]*<\/b>[^<]*<svg/,
+    () => `<a class="news" href="#updates"><b>v${version}</b>${summary}<svg`);
+  out = replaceOne(out, /(<h2 id="updates-title"><span class="ph">)[^<]*(<\/span>)/,
+    (_, start, end) => start + copy.count(count, days) + end);
+  return replaceOne(out, /(<span data-app-version>v)[\d.]+( · [^<\d]*)\d+( MB<\/span>)/,
+    (_, start, middle, end) => start + version + middle + Math.round(macOSBytes / 1e6) + end);
 }
 
 /** "0.14.0" vs the list's "0.13" (a label: patch 0 left out). */
@@ -90,11 +127,6 @@ function newerThan(version, label) {
   const [a, b] = [parts(version), parts(label)];
   for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
   return false;
-}
-
-/** Whether the list's top line is CHANGELOG's newest version (checked by scripts/check-version.sh). */
-export function changelogInSync(html, changelog) {
-  return syncChangelog(html, changelog) === html;
 }
 
 /** What a manifest's importers import from (their titles) and the link patterns they take (the app suggests the plugin for those). */
@@ -169,17 +201,27 @@ export function syncPlugins(list, release, manifests, today) {
   return { ...list, plugins };
 }
 
-/** index.html showing the dmg's size ("v0.14.0 · 约 11 MB"). */
-export function syncSize(html, release) {
-  const dmg = release.assets.find((a) => a.name === "Shadowing-macos-arm64.dmg");
-  if (!dmg) return html;
-  return html.replace(/(<span data-app-version>v[0-9.]+ · 约 )\d+( MB)/, `$1${Math.round(dmg.size / 1e6)}$2`);
+function syncPages(release, check) {
+  const current = JSON.parse(read("site/release.json"));
+  const zh = read("CHANGELOG.md");
+  const info = release ? publishedInfo(release, zh) : current;
+  if (newerThan(current.version, info.version)) throw new Error("Refusing to roll back the website");
+  const edits = [];
+  for (const lang of Object.keys(pages)) {
+    const path = `site/${lang}.html`;
+    const html = read(path);
+    const result = syncChangelog(html, info, lang, lang === "en" ? read("CHANGELOG.en.md") : zh);
+    if (html !== result) edits.push([path, result]);
+  }
+  if (check && edits.length) throw new Error(`Out of sync with site/release.json: ${edits.map(([path]) => path).join(", ")}`);
+  if (release) write("site/release.json", JSON.stringify(info, null, 2) + "\n");
+  for (const [path, result] of edits) write(path, result);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [mode, file] = process.argv.slice(2);
-  if (mode === "changelog") {
-    write("site/index.html", syncChangelog(read("site/index.html"), read("CHANGELOG.md")));
+  if (mode === "changelog" || mode === "check") {
+    syncPages(null, mode === "check");
   } else if (mode === "release" && file) {
     const release = JSON.parse(readFileSync(file, "utf8"));
     // The zip's name part for each plugin folder, as scripts/release-plugins.sh names them.
@@ -192,10 +234,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
     const today = new Date().toISOString().slice(0, 10);
     const list = syncPlugins(JSON.parse(read("site/plugins.json")), release, manifests, today);
+    syncPages(release, false);
     write("site/plugins.json", `${JSON.stringify(list, null, 2)}\n`);
-    write("site/index.html", syncSize(read("site/index.html"), release));
   } else {
-    console.error("usage: node scripts/site-sync.mjs changelog | release <assets.json>");
+    console.error("usage: node scripts/site-sync.mjs check | changelog | release <assets.json>");
     process.exit(1);
   }
 }

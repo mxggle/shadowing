@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Shadowing 跟读：把你的声音放在母语者旁边听 · Mac / Windows 跟读软件</title>
-<meta name="description" content="Shadowing：给 Mac 和 Windows 的免费跟读软件。录下你的跟读，和母语原声的波形上下对齐对比，不戴耳机也行；音频分成一句一句，循环、放慢不变调、看解释。MIT 开源。">
+<meta name="description" content="选一句，听原声，录下自己的声音，再对比节奏和停顿。网页免安装试练，Mac 和 Windows 版可用自己的播客、视频和录音练任何语言。免费开源。">
 <link rel="canonical" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://shadowing.nihongo.day/">
 <meta property="og:title" content="Shadowing 跟读：把你的声音，放在母语者旁边听">
-<meta property="og:description" content="把音频转写成一句一句，循环、放慢、看解释，再录下自己和原声对比。免费开源，有 macOS 版和 Windows 版。">
+<meta property="og:description" content="选一句，听原声，录下自己的声音，再对比节奏和停顿。网页免安装试练，Mac 和 Windows 版可用自己的播客、视频和录音练任何语言。免费开源。">
 <meta property="og:image" content="https://shadowing.nihongo.day/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -518,6 +518,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="quick/practice.css">
+<script defer src="quick/practice.js"></script>
 </head>
 <body>
 
@@ -556,9 +558,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>0.29 新增</b>播客总结和思维导图（插件）<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#updates"><b>v0.32.0</b>跟读一看就知道怎么用<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">把你的声音，</span><span class="ph">放在母语者旁边听。</span></h1>
-      <p class="lede">Shadowing 是给 Mac 和 Windows 的跟读应用。拖进你手里的日语音频，它转写成一句一句（在 Mac 上直接在本机转写）：循环这一句、放慢也不变调、听不懂就展开解释。然后跟着说，你的录音和原声上下对齐，慢了多少、晚了几秒，一眼就看出来。</p>
+      <p class="lede">用喜欢的播客、视频或录音，练习任何语言。听一句，跟着说，再和原声对比，听听节奏和停顿差在哪儿。</p>
       <div class="actions">
         <a class="btn btn-ink" data-os="mac" href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
@@ -568,7 +570,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
           下载 Windows 版 <small>x64</small>
         </a>
-        <a class="btn btn-quiet" href="#try">先在网页上跟读一句</a>
+        <a class="btn btn-quiet" href="#try">试试完整播放器</a>
       </div>
       <p class="win-note">Windows 安装包还没有代码签名，SmartScreen 拦下时点“更多信息”，再点“仍要运行”（<a href="#windows">安装说明</a>）。</p>
       <div class="meta">
@@ -591,7 +593,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="demo" id="try" aria-labelledby="try-title">
       <div class="head">
-        <h2 id="try-title"><span class="ph">不用安装，</span><span class="ph">先在这里跟读一句。</span></h2>
+        <h2 id="try-title"><span class="ph">跟着一段故事，</span><span class="ph">逐句练习。</span></h2>
         <p>应用自带的示例《ごんぎつね》。点一句就循环这一句，放慢也不变调；点<b>跟读</b>，先听原句，再轮到你说，和原声比一比。</p>
       </div>
       <div class="try">
@@ -792,7 +794,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <p>新版本发布后，应用打开时会提示，点“更新并重新打开”就装好，设置、字幕和录音都保留。</p>
       </div>
       <ol class="log">
-        <li><span class="v">0.32</span><time datetime="2026-12-26">12 月 26 日</time><p><b>跟读一看就知道怎么用。</b>句子列表上方的「整段录音」改叫「跟读」，打开就是三种练法，每种配一幅小动画，画出原句和你各在什么时候出声：「逐句跟读」听一句说一句，「跟着原文读」和原文同时说，「自己读」不放原文。</p></li>
+        <li><span class="v">0.32.0</span><time datetime="2026-12-26">12 月 26 日</time><p><b>跟读一看就知道怎么用。</b>句子列表上方的「整段录音」改叫「跟读」，打开就是三种练法，每种配一幅小动画，画出原句和你各在什么时候出声：「逐句跟读」听一句说一句，「跟着原文读」和原文同时说，「自己读」不放原文。</p></li>
         <li><span class="v">0.31</span><time datetime="2026-12-25">12 月 25 日</time><p><b>界面精简，把地方让给句子。</b>把应用的每个界面审了一遍，很少看的信息不再占显眼的位置。</p></li>
         <li><span class="v">0.30.1</span><time datetime="2026-12-25">12 月 25 日</time><p><b>AI 模型都从服务商实时获取，自己选。</b>设置里的模型栏始终是下拉列表，列出的是这个服务现在提供的模型，推荐的排在最前面。</p></li>
         <li><span class="v">0.30</span><time datetime="2026-12-25">12 月 25 日</time><p><b>插件跟着界面语言显示。</b>设置 → 插件里，官方插件的名称、说明、安装前的说明和选项，以前不管界面是什么语言都是中文，现在有简体中文、繁體中文、English、日本語和한국어。</p></li>
@@ -1430,10 +1432,10 @@ if (picker) {
   const saved = localStorage.getItem("shadowing-lang");
   if (!saved && (location.pathname === "/" || location.pathname === "/index.html" || location.pathname === "")) {
     const l = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
-    if (l.startsWith("ja")) location.replace("/ja");
-    else if (l.startsWith("ko")) location.replace("/ko");
-    else if (l.startsWith("zh-tw") || l.startsWith("zh-hk") || l.startsWith("zh-hant") || l.startsWith("zh-mo")) location.replace("/zh-tw");
-    else if (l.startsWith("en")) location.replace("/en");
+    if (l.startsWith("ja")) location.replace("/ja" + location.search + location.hash);
+    else if (l.startsWith("ko")) location.replace("/ko" + location.search + location.hash);
+    else if (l.startsWith("zh-tw") || l.startsWith("zh-hk") || l.startsWith("zh-hant") || l.startsWith("zh-mo")) location.replace("/zh-tw" + location.search + location.hash);
+    else if (l.startsWith("en")) location.replace("/en" + location.search + location.hash);
   }
 })();
 </script>

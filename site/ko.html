@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Shadowing · Mac·Windows용 무료 섀도잉 연습 앱</title>
-<meta name="description" content="Mac과 Windows용 무료 섀도잉 앱. 내 목소리를 녹음해 원어민 음성과 파형을 나란히 비교하세요. 이어폰 없이도 녹음되고, 문장 반복·음 높이 그대로 느리게 듣기를 지원하는 오픈 소스 앱입니다.">
+<meta name="description" content="브라우저에서 한 문장을 듣고 따라 말한 뒤 녹음한 목소리와 원음을 비교해 보세요. Mac과 Windows용 무료 오픈 소스 앱에서는 원하는 오디오로 어떤 언어든 연습할 수 있어요.">
 <link rel="canonical" href="https://shadowing.nihongo.day/ko">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://shadowing.nihongo.day/ko">
 <meta property="og:title" content="Shadowing · 내 목소리를 원어민 옆에 두고 들어 보세요">
-<meta property="og:description" content="오디오를 문장 단위로 받아쓰고, 반복하고, 음 높이 그대로 느리게 듣고, AI 해설을 보고, 내 목소리를 원문과 나란히 비교합니다. macOS와 Windows용 무료 오픈 소스.">
+<meta property="og:description" content="브라우저에서 한 문장을 듣고 따라 말한 뒤 녹음한 목소리와 원음을 비교해 보세요. Mac과 Windows용 무료 오픈 소스 앱에서는 원하는 오디오로 어떤 언어든 연습할 수 있어요.">
 <meta property="og:image" content="https://shadowing.nihongo.day/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -519,6 +519,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="quick/practice.css">
+<script defer src="quick/practice.js"></script>
 </head>
 <body>
 
@@ -557,9 +559,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>0.28 신기능</b>한국어 화면 지원<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#updates"><b>v0.32.0</b>세 가지 섀도잉 연습 방식<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">내 목소리를</span> <span class="ph">원어민 옆에 두고 들어 보세요.</span></h1>
-      <p class="lede">Shadowing은 Mac과 Windows용 섀도잉 녹음 앱입니다. 가지고 있는 오디오를 넣으면 시간이 맞춰진 문장 단위로 받아써 줍니다(Mac에서는 내 컴퓨터에서 바로). 한 문장을 반복하고, 음 높이 그대로 느리게 듣고, 막히면 AI 해설을 펼쳐 보세요. 그리고 따라 말하면 내 녹음이 원문 파형과 나란히 맞춰져, 타이밍과 속도가 얼마나 비슷한지 한눈에 보입니다.</p>
+      <p class="lede">좋아하는 팟캐스트나 영상, 직접 녹음한 음성으로 어떤 언어든 연습할 수 있어요. 한 문장씩 듣고 따라 한 뒤 원음과 내 목소리를 비교하며 리듬과 쉬는 지점의 차이를 들어 보세요.</p>
       <div class="actions">
         <a class="btn btn-ink" data-os="mac" href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
@@ -569,7 +571,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
           Windows용 다운로드 <small>x64</small>
         </a>
-        <a class="btn btn-quiet" href="#try">브라우저에서 섀도잉 체험</a>
+        <a class="btn btn-quiet" href="#try">전체 플레이어 체험하기</a>
       </div>
       <p class="win-note">Windows 설치 프로그램은 아직 코드 서명이 없습니다. SmartScreen이 뜨면 “추가 정보”를 누른 뒤 “실행”을 누르세요(<a href="#windows">설치 방법</a>).</p>
       <div class="meta">
@@ -592,7 +594,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="demo" id="try" aria-labelledby="try-title">
       <div class="head">
-        <h2 id="try-title"><span class="ph">설치하지 않아도</span> <span class="ph">여기서 한 문장 해 볼 수 있습니다.</span></h2>
+        <h2 id="try-title"><span class="ph">이야기를 들으며</span> <span class="ph">한 문장씩 연습하세요.</span></h2>
         <p>앱에 들어 있는 샘플 이야기 <i>여우 곤</i>(ごんぎつね)입니다. 문장을 클릭해 반복하거나 음 높이 그대로 느리게 듣고, <b>따라 하기</b>를 누르면 원문을 먼저 들은 뒤 내 차례에 말하고 비교할 수 있습니다.</p>
       </div>
       <div class="try">
@@ -789,10 +791,12 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
     <section class="chapter" id="updates" aria-labelledby="updates-title">
       <div class="head">
-        <h2 id="updates-title"><span class="ph">78일 동안 47번 출시.</span> <span class="ph">빠르게 자라는 중입니다.</span></h2>
+        <h2 id="updates-title"><span class="ph">79일 동안 49번 출시.</span> <span class="ph">빠르게 자라는 중입니다.</span></h2>
         <p>새 버전이 나오면 앱을 열 때 알려 줍니다. “업데이트 후 다시 열기”를 한 번 누르면 설치되고, 설정, 자막, 녹음은 모두 그대로 남습니다.</p>
       </div>
       <ol class="log">
+        <li><span class="v">0.32.0</span><time datetime="2026-12-26">12월 26일</time><p><b>세 가지 섀도잉 연습 방식.</b> 각 방식에서 언제 듣고 언제 말하는지 애니메이션으로 확인하고 원하는 방식을 누르면 바로 시작할 수 있어요.</p></li>
+        <li><span class="v">0.31.0</span><time datetime="2026-12-25">12월 25일</time><p><b>한 화면에 더 많은 문장을.</b> 오디오 제목을 상단 표시줄로 옮기고 자주 쓰지 않는 항목은 메뉴에 모았어요.</p></li>
         <li><span class="v">0.30.1</span><time datetime="2026-12-25">12월 25일</time><p><b>AI 모델 목록을 서비스에서 바로 가져옵니다.</b> 설정의 모델 칸에는 지금 그 서비스에서 쓸 수 있는 모델이 나오고, 추천 모델이 맨 위에 있습니다. 앱이 골라 준 모델이 종료되면 쓸 수 있는 모델로 자동으로 바뀝니다.</p></li>
         <li><span class="v">0.30</span><time datetime="2026-12-25">12월 25일</time><p><b>플러그인도 화면 언어에 맞게.</b> 공식 플러그인의 이름과 설명이 앱의 화면 언어를 따릅니다. 처음 실행할 때 나오는 화면에서도 언어를 바로 고를 수 있습니다.</p></li>
         <li><span class="v">0.28.1</span><time datetime="2026-12-19">12월 19일</time><p><b>문장을 클릭해도 직접 정한 A–B 반복이 유지됩니다.</b> A–B 반복을 정한 뒤 문장을 클릭하면 그 문장부터 재생만 하고, 반복 구간은 그대로입니다.</p></li>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Shadowing · お手本の声と自分の声を並べて聴くシャドーイングアプリ（Mac / Windows）</title>
-<meta name="description" content="Shadowing：Mac と Windows のためのシャドーイングアプリ。音声を一文ずつ書き起こし、ループ再生、音程を変えずにスロー再生、AI解説、そしてお手本と自分の声を波形で並べて比較。完全無料・オープンソース。">
+<meta name="description" content="ブラウザで一文聞いて、声に出して録音。お手本とリズムや間を聞き比べてみましょう。Mac・Windows 版なら、好きな音声でどんな言語でも練習できます。無料・オープンソース。">
 <link rel="canonical" href="https://shadowing.nihongo.day/ja">
 <link rel="alternate" hreflang="zh-CN" href="https://shadowing.nihongo.day/">
 <link rel="alternate" hreflang="zh-TW" href="https://shadowing.nihongo.day/zh-tw">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="ja_JP">
 <meta property="og:url" content="https://shadowing.nihongo.day/ja">
 <meta property="og:title" content="Shadowing · お手本の声と、自分の声を並べて聴くシャドーイングアプリ">
-<meta property="og:description" content="音声を一文ずつ書き起こし、ループ再生、音程を変えずにスロー再生、AI解説、そしてお手本と自分の声を波形で並べて比較。完全無料・オープンソース、macOS & Windows 対応。">
+<meta property="og:description" content="ブラウザで一文聞いて、声に出して録音。お手本とリズムや間を聞き比べてみましょう。Mac・Windows 版なら、好きな音声でどんな言語でも練習できます。無料・オープンソース。">
 <meta property="og:image" content="https://shadowing.nihongo.day/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -730,6 +730,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="quick/practice.css">
+<script defer src="quick/practice.js"></script>
 </head>
 <body>
 
@@ -768,19 +770,19 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>0.28 新機能</b>日本語で使えるように<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#updates"><b>v0.32.0</b>3つの練習方法を選びやすく<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">お手本の声と、</span><span class="ph">自分の声を並べて聴く。</span></h1>
-      <p class="lede">Shadowing（シャドーイング）は、Mac と Windows のためのシャドーイングアプリです。手元の音声ファイルをドラッグ＆ドロップするだけで、一文ずつ自動で文字起こし（Mac なら完全ローカルで処理）。この一文をループ再生したり、音程を変えずにスロー再生したり、聞き取れない箇所は AI 解説を展開。そしてお手本に続いて声に出せば、あなたの録音とお手本の波形が上下に並び、テンポやタイミングのズレが一目で分かります。</p>
+      <p class="lede">好きなポッドキャストや動画、手元の録音で、どんな言語でも練習できます。一文ずつ聞いて声に出し、お手本と聞き比べて、リズムや間の違いを確かめましょう。</p>
       <div class="actions">
         <a class="btn btn-ink" data-os="mac" href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
-          macOS 版をダウンロード <small>Apple Silicon</small>
+          macOS 版を入手 <small>Apple Silicon</small>
         </a>
         <a class="btn btn-quiet" data-os="windows" href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-windows-x64-setup.exe">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
-          Windows 版をダウンロード <small>x64</small>
+          Windows 版を入手 <small>x64</small>
         </a>
-        <a class="btn btn-quiet" href="#try">ブラウザで一文試してみる</a>
+        <a class="btn btn-quiet" href="#try">プレーヤーを試す</a>
       </div>
       <p class="win-note">Windows 版インストーラーはコード署名前のため、SmartScreen が表示された場合は「詳細情報」をクリックしてから「実行」を選択してください（<a href="#windows">インストール手順</a>）。</p>
       <div class="meta">
@@ -803,7 +805,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
 
     <section class="demo" id="try" aria-labelledby="try-title">
       <div class="head">
-        <h2 id="try-title"><span class="ph">インストール不要。</span><span class="ph">まずはここで一文、声に出してみる。</span></h2>
+        <h2 id="try-title"><span class="ph">物語を聞きながら、</span><span class="ph">一文ずつ練習。</span></h2>
         <p>アプリ付属のサンプル作品《ごんぎつね》。文をクリックするとその文をループ再生し、音程を変えずにテンポを落とせます。「<b>シャドーイング</b>」を押せば、まずお手本が流れ、続いてあなたの番。お手本と吹き込みを聴き比べられます。</p>
       </div>
       <div class="try">
@@ -1000,10 +1002,12 @@ footer nav { display: flex; flex-wrap: wrap; gap: 16px 22px; }
 
     <section class="chapter" id="updates" aria-labelledby="updates-title">
       <div class="head">
-        <h2 id="updates-title"><span class="ph">78日間で47バージョン。</span><span class="ph">ハイペースで進化中。</span></h2>
+        <h2 id="updates-title"><span class="ph">79日間で49バージョン。</span><span class="ph">ハイペースで進化中。</span></h2>
         <p>新バージョンが公開されると起動時にお知らせします。「更新して再起動」を1クリックするだけで完了。設定や字幕、録音データもすべてそのまま引き継がれます。</p>
       </div>
       <ol class="log">
+        <li><span class="v">0.32.0</span><time datetime="2026-12-26">12月26日</time><p><b>3つの練習方法を選びやすく。</b>「シャドーイング」を開くと、お手本と自分が声を出すタイミングがアニメーションでわかります。練習方法を選ぶとすぐに始まります。</p></li>
+        <li><span class="v">0.31.0</span><time datetime="2026-12-25">12月25日</time><p><b>例文をもっと見やすく。</b>音声のタイトルを上部のバーに移し、使用頻度の低い項目はメニューにまとめました。</p></li>
         <li><span class="v">0.30.1</span><time datetime="2026-12-25">12月25日</time><p><b>AI モデルはサービスから最新の一覧を取得。</b>設定のモデル欄には、そのサービスで今使えるモデルが並び、おすすめが先頭に表示されます。アプリが選んだモデルの提供が終了したときは、使えるモデルに自動で切り替わります。</p></li>
         <li><span class="v">0.30</span><time datetime="2026-12-25">12月25日</time><p><b>プラグインも表示言語に対応。</b>公式プラグインの名前や説明がアプリの表示言語に合わせて切り替わります。初回起動の画面でも言語を選べるようになりました。</p></li>
         <li><span class="v">0.28.1</span><time datetime="2026-12-19">12月19日</time><p><b>文をクリックしても自分で設定した A–B ループが消えないように。</b>A–B ループを設定したあとに文をクリックすると、その文から再生するだけでループはそのままです。</p></li>

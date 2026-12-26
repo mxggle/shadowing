@@ -3,11 +3,12 @@
 `site/` 是 Shadowing 的落地页：一个静态页面，不需要构建。支持五种语言：简体中文（`index.html`）、繁体中文（`zh-tw.html`，线上 `/zh-tw` / `/zh-hant`）、英文（`en.html`，线上 `/en`）、日文（`ja.html`，线上 `/ja`）、韩文（`ko.html`，线上 `/ko`），并在导航栏与页脚提供语言切换菜单，初次访问根据浏览器偏好自动推荐。
 
 - `index.html`：简体中文主页（样式和脚本都内联）。「试一句」的示例播放器用 `gongitsune.mp3`，它是 `src-tauri/samples/ja/ごんぎつね.mp3` 的副本（公有领域，出处见 `src-tauri/samples/README.md`）。示例里的「跟读」按钮在浏览器里录一句、和原句并排画两条波形，录音只留在访客的浏览器里，不上传。
-- `zh-tw.html` / `en.html` / `ja.html` / `ko.html`：繁体中文、英文、日文与韩文落地页，采用地道自然的本地化文案和符合目标语言习惯的字型与排版。它们的「更新」列表和标题里的版本数不会自动同步，发版后要手动补。
+- `zh-tw.html` / `en.html` / `ja.html` / `ko.html`：繁体中文、英文、日文与韩文落地页，采用地道自然的本地化文案和符合目标语言习惯的字型与排版。五个首页共用同一份正式版信息。
 - `shots/`：页面上的应用截图，浅色和深色各一套（`*-light.webp` / `*-dark.webp`，无损 WebP，2× 像素），`*-crop-*` 是手机宽度用的裁切版。这些是真实界面，取自宣传视频工程（本地 `video/`）的舞台画面：去掉字幕层、相机复位、2× 渲染后导出。界面改版后要重新导出一套，文件名不变就不用改页面。
 - `og.png`：分享到社交平台时的预览图（1200×630），用浅色首屏截图拼的。
-- 「更新」一节的版本列表和标题里的天数、版本数由 `scripts/site-sync.mjs changelog` 从 `CHANGELOG.md` 生成（`scripts/bump-version.sh` 会运行它，
-  `scripts/check-version.sh` 检查没落下）。首屏顶上的小标签（「0.14 新增 插件标注」）也是它生成的：最新的、有「新增」的版本，第一条的粗体标题。「更新」列表每个版本一行，用 CHANGELOG 里这个版本第一条的粗体标题和第一句话。旧的几行是手写的，改了也不会被覆盖。
+- 官网版本以 GitHub 上可下载的最新正式版为准。打包时 `scripts/bump-version.sh` 只改应用版本。正式发布后，原有的 `scripts/site-after-release.sh` 从 GitHub 读取最新正式版，核对发布标签，调用 `scripts/site-sync.mjs release` 更新 `site/release.json` 和五个首页。通过 Actions 发布草稿时，仍需在正式发布后按原流程运行 `scripts/site-after-release.sh vX.Y.Z`。
+- 五个首页的首屏标签、下载版本、安装包大小、更新列表首项和版本统计随正式版一起更新。中英文更新说明取自对应的 CHANGELOG。其他语言尚未翻译时会先链接到该版发布说明，后续可直接改该条的正文。首屏标签优先取本版简短的粗体标题，缺省时显示「查看更新内容」。旧条目的手写文案不会被替换。
+- 用 `node scripts/site-sync.mjs check` 离线检查五个首页是否与 `site/release.json` 一致，`scripts/check-version.sh` 也会运行这项检查。用 `node scripts/site-sync.mjs changelog` 按已记录的正式版重新生成页面，不会把准备中的版本提前展示出来。
 - 下载按钮指向 `releases/latest/download/Shadowing-macos-arm64.dmg` 和 `…/Shadowing-windows-x64-setup.exe`，发布流程每次都会上传这两个固定名字的安装包，
   所以发版后不用改页面（Windows 的要仓库变量 `WINDOWS_RELEASE` 开着）。在 Windows 电脑上打开时，页面末尾的脚本把 Windows 版的按钮放到前面、
   导航的“下载”换成安装包。
@@ -33,6 +34,5 @@
 - `blog/`（线上 `/blog`）：文章栏目，简体中文。`blog/index.html` 是列表，每篇一个 `blog/<slug>.html`（复制已有的一篇改：标题、描述、canonical、`BlogPosting` 结构化数据、日期），样式在 `blog/blog.css`（颜色和首页一样）。新文章要加进列表和 `sitemap.xml`（带 `lastmod`），测试会查。文章只写一手内容（开发记录、真实测量、用户反馈改出来的功能），不编造 harry 的个人经历；稿件在项目文件的 `seo/drafts/`，note / Zenn（日文）和知乎的版本也放在那里，由 harry 用自己的账号发，文末链回官网。目前没有自动写文章的定时任务。
 - 部署：Vercel 导入本仓库，Root Directory 填 `site`，Framework Preset 选 Other，不需要 Build Command。合并到 `main` 就自动上线。
 - 访问统计：Vercel Web Analytics（项目的 Analytics 页里已开启）。`index.html` 的 `<head>` 末尾加载 `/_vercel/insights/script.js`，这个地址只在 Vercel 部署上有，本地预览时 404 是正常的。
-- 页面上显示的版本号（`data-app-version`）在发版时由 `scripts/bump-version.sh` 一起改，`scripts/check-version.sh` 会检查它和应用版本一致。
 
 本地预览：`npx serve site`（和 Vercel 一样，`/plugins` 能打开 `plugins.html`）。跟读按钮要用麦克风，只能在 `localhost` 或 https 下用，直接双击打开 `index.html` 不行。

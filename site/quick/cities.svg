@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110" fill="none">
+  <style>
+    svg{--paper:#f5f4f1;--ink:#615d54;--tile:#99978c;--light:#d6d3c8;--far:#dddad1;--sun:#f29964;--red:#ba6638}
+    @media(prefers-color-scheme:dark){
+      svg{--paper:#181817;--ink:#bbb6aa;--tile:#7c7870;--light:#494740;--far:#32302c;--sun:#ef9c69;--red:#ed9a6f}
+    }
+    #berlin,#paris {display:none}
+    #berlin:target,#paris:target {display:inline}
+    #berlin:target ~ #london,#paris:target ~ #london {display:none}
+  </style>
+  <defs>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".1" stop-color="white"/><stop offset=".89" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="edges"><path fill="url(#fade)" d="M0 0h360v110H0z"/></mask>
+    <pattern id="win" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M1 1h3v5H1z" fill="var(--ink)" opacity=".65"/></pattern>
+    <pattern id="slits" width="4" height="8" patternUnits="userSpaceOnUse"><path d="M1 0h2v6H1z" fill="var(--ink)"/></pattern>
+    <g id="roof" stroke="var(--ink)" stroke-width=".9">
+      <path d="M1 11h32v25H1z" fill="var(--paper)"/>
+      <path d="M0 10 4 1h23l7 9z" fill="var(--tile)"/>
+      <path d="M4 14h26v19H4z" stroke="none" fill="url(#win)"/>
+      <path d="M9 3v-6h3v6M22 7V3h4v4M1 13h32M1 24h32" fill="var(--light)"/>
+    </g>
+    <g id="spoke" stroke="var(--ink)" stroke-width=".55"><path d="M0 0V-31"/><ellipse cy="-31" rx="2.2" ry="1.2" fill="var(--light)"/></g>
+    <g id="quarter">
+      <use href="#spoke"/><use href="#spoke" transform="rotate(15)"/><use href="#spoke" transform="rotate(30)"/><use href="#spoke" transform="rotate(45)"/><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(75)"/>
+    </g>
+    <g id="spire" stroke="var(--ink)"><path d="M1 15V6L3-2l2 8v9" fill="var(--paper)"/><path d="M3-2v-3M0 6h6m-3 2v5" stroke-width=".75"/></g>
+    <g id="tree" fill="var(--tile)"><circle cx="6" cy="6" r="6"/><circle cx="0" cy="9" r="4"/><circle cx="11" cy="8" r="5"/><path d="M6 6v14" stroke="var(--ink)"/></g>
+  </defs>
+  <g mask="url(#edges)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="189" cy="57" r="30" fill="var(--sun)"/>
+    <path d="M135 52h38m-26-3h22m25 13h38m-28-3h16" stroke="var(--paper)" stroke-width="1.35"/>
+    <path d="m106 25 5 2 2 2q3-5 9-5m7-8 4 2 5-3m-1 21 3 2 4-3m153 17 5 2 4-4" stroke="var(--ink)" stroke-width="1.15"/>
+    <path fill="var(--far)" d="M0 100q35-19 66-16l15-9h29v5h13V66h10v8h7v9h8v-6h8V65h4v-5h4v5h4v16h7V72h8v-4h6v12h11V74h11v5h5V66h9v6h12v9h5v-7h28v-7h13V57h11v18h6V53h8v18h6V59h6v19h14v10h26v21H0z"/>
+    <path fill="var(--light)" d="M0 110V88h17V71h10v16h25v-9h15v17h22v-9h10V72h19v25h22V86h19v5h11V80h10v-6h7v6h10v12h9V80h17v4h11v12h14V80h29v8h10V74h24v12h41v24z"/>
+    <path fill="url(#win)" opacity=".7" d="M101 75h15v22h-15zm71 6h21v16h-21zm37 2h11v12h-11zm80-6h18v16h-18z"/>
+    <g id="berlin" stroke="var(--ink)">
+      <path d="M249 103 252 43h3l3 60z" fill="var(--tile)"/>
+      <path d="M253.5 44V7m-2 21h4m-5 3h6" stroke="var(--red)" stroke-width="1.8"/>
+      <circle cx="253.5" cy="39" r="8" fill="var(--paper)"/>
+      <path d="M246 37h15m-15 3h15m-13 3h11M252 18h3m-3 5h3"/>
+      <path d="M65 108V75h90v33M60 74h100l-5 4H65zM67 70h86v4H67z" fill="var(--paper)"/>
+      <path d="M67 81h86m-79 3v24m15-24v24m14-24v24m14-24v24m14-24v24m15-24v24" stroke-width="5"/>
+      <path d="M98 70v-5h24v5m-22-6-2-8 7 8 2-10 4 10 3-10 3 10 5-8-2 8z" fill="var(--red)"/>
+      <path d="M110 61V47m-3 2h6"/>
+    </g>
+    <g id="paris" stroke="var(--red)" stroke-width="1.35">
+      <path d="M221 104q29-34 30-86h3q3 54 30 86l-11-1q-19-39-41 0z" fill="var(--paper)"/>
+      <path d="M252.5 19V7m-3 11h6m-9 33h13l-14 11h16l-22 14h27m-30 9 14-37m20 37-16-37m-8 3 15 11m-15 0 20 14m-16-44 7 19m-2-18-7 18" stroke-width="1"/>
+      <path d="M244 57h17v3h-17zm-7 19h31v4h-31z" fill="var(--red)"/>
+      <path d="M63 92V69l4-4 5 4v-6q12-23 24 0v6l4-4 5 4v23zM69 58q15-20 30 0z" fill="var(--paper)" stroke="var(--ink)"/>
+      <path d="M84 49v-9m-3 3h6m-16 18h25m-30 13h37m-24-10v7m5-7v7m5-7v7" stroke="var(--ink)"/>
+      <use href="#roof" x="122" y="82"/>
+    </g>
+    <g id="london">
+      <g transform="translate(84 72)">
+        <circle r="31" stroke="var(--tile)" stroke-width="1.6"/>
+        <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+        <path d="M-11 33 0 0l12 33" stroke="var(--ink)" stroke-width="2.6"/>
+        <circle r="3.3" fill="var(--paper)" stroke="var(--ink)"/>
+      </g>
+      <g stroke="var(--ink)" stroke-width=".9">
+        <path d="M239 109V34h19v75z" fill="var(--light)"/>
+        <path d="M237 36 241 27h15l4 9zM243 24l5.5-17 5.5 17z" fill="var(--tile)"/>
+        <path d="M248.5 12V3m-8 29V18m16 14V18m-14 7h12m-16 13h21m-21 4h21m-21 20h21m-20 4h19"/>
+        <circle cx="248.5" cy="52" r="8.3" stroke="var(--red)" stroke-width="1.7" fill="var(--paper)"/>
+        <path d="M248.5 46v6l4 2m-10 15v22m4-22v22m4-22v22m4-22v22"/>
+        <path d="M153 111V91h86v20m19-20h37v20" fill="var(--paper)"/>
+        <path d="M154 94h84v15h-84zm106 0h34v15h-34z" fill="url(#slits)" stroke="none"/>
+        <path d="M160 91v-6h75v6zm99-6h33v6h-33z" fill="var(--tile)"/>
+        <use href="#spire" x="157" y="76"/><use href="#spire" x="174" y="75"/><use href="#spire" x="191" y="76"/><use href="#spire" x="211" y="74"/><use href="#spire" x="228" y="76"/><use href="#spire" x="270" y="74"/>
+      </g>
+    </g>
+    <use href="#roof" x="4" y="72"/><use href="#roof" x="32" y="82"/>
+    <use href="#roof" x="286" y="82"/><use href="#roof" x="318" y="69"/>
+    <use href="#tree" x="92" y="95"/><use href="#tree" x="113" y="93"/>
+    <use href="#tree" x="270" y="96"/><use href="#tree" x="290" y="92"/>
+    <path d="M0 106q19-13 40-2 14-6 38 1 24-5 49 0 40-9 65 2l60-3q33 4 66-5 17-6 42-2v13H0Z" fill="var(--tile)"/>
+  </g>
+</svg>
