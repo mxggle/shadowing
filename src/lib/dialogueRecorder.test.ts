@@ -1,3 +1,4 @@
+import dialogue from "../../plugins/dialogue/exercise.json";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AudioEngine } from "../audio/engine";
 import { createRecordSlice, type Set } from "../recordSlice";
@@ -22,6 +23,7 @@ function recorder() {
   const get = () => state;
   state = {
     ...createRecordSlice(set, get, engine as unknown as AudioEngine, persist),
+    plugins: [{ exercise: dialogue }],
     current: { path: "track", kind: "audio" },
     transcript: { sentences: [{ start: 0, end: 1, text: "Hi" }, { start: 1, end: 3, text: "Hello" }] },
     settings: { recordMode: "listen", recordReplay: true, rate: 1 },
@@ -38,6 +40,16 @@ function recorder() {
 
 describe("dialogue in the recorder", () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it("refuses dialogue without a plugin while core recording remains available", async () => {
+    const { get } = recorder();
+    get().plugins = [];
+    expect(get().openDialogue()).toBe(false);
+    await get().startTake(1, { dialogue: true });
+    expect(api.record.begin).not.toHaveBeenCalled();
+    await get().startTake(1);
+    expect(api.record.begin).toHaveBeenCalledOnce();
+  });
 
   it("uses silent dubbing, never auto-replays a reply and leaves regular recordings alone", async () => {
     const { get, engine, persist } = recorder();

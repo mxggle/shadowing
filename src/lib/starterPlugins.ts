@@ -1,8 +1,8 @@
-// 新手引导的「插件」一步：哪些插件给第一次打开的人看、哪些默认勾上、怎么介绍它们。
+// 新手引导的「插件」一步：哪些插件给第一次打开的人看、怎么介绍它们。
 import type { CatalogPlugin } from "./api";
 import { t, tk } from "./i18n";
 
-/** Plugins that only help with one language (ISO code), checked only when that's the language learnt. */
+/** Plugins that only help with one language (ISO code), offered only when that's the language learnt. */
 const ONLY_FOR: Record<string, string> = { furigana: "ja" };
 
 /**
@@ -27,13 +27,6 @@ export function starterPlugins(list: CatalogPlugin[], language: string): Catalog
     .map((p, i) => [p, i] as const)
     .sort(([a, i], [b, j]) => mine(a) - mine(b) || i - j)
     .map(([p]) => p);
-}
-
-/** Checked at first: everything that imports, and what is made for the language learnt. */
-export function suggested(p: CatalogPlugin, language: string): boolean {
-  if (p.installed) return false;
-  const only = ONLY_FOR[p.id];
-  return only ? only === language : p.imports.length > 0;
 }
 
 /** A plugin's name in the interface language (an official one), else the name it gave. */

@@ -84,11 +84,23 @@ fn scenes_in(samples: &Path) -> Option<Vec<Track>> {
 
 #[tauri::command]
 pub fn scene_tracks(state: State<AppState>) -> Vec<Track> {
-    state
-        .samples
-        .as_deref()
-        .and_then(scenes_in)
-        .unwrap_or_default()
+    let Some(plugin) = crate::plugins::installed(&state).into_iter().find(|p| {
+        matches!(
+            p.manifest.exercise,
+            Some(crate::plugins::exercise::Exercise::Scenes { .. })
+        )
+    }) else {
+        return vec![];
+    };
+    let Some(crate::plugins::exercise::Exercise::Scenes { lessons }) = plugin.manifest.exercise
+    else {
+        return vec![];
+    };
+    let tracks = scenes_in(&plugin.dir).unwrap_or_default();
+    lessons
+        .iter()
+        .filter_map(|name| tracks.iter().find(|t| &t.name == name).cloned())
+        .collect()
 }
 
 #[tauri::command]
@@ -112,8 +124,10 @@ mod tests {
 
     #[test]
     fn scene_subtitles_cover_the_decoded_audio_in_order() {
-        let dir =
-            library::canonical(&Path::new(env!("CARGO_MANIFEST_DIR")).join("samples")).unwrap();
+        let dir = library::canonical(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("../plugins/candidates/scenes"),
+        )
+        .unwrap();
         let tracks = scenes_in(&dir).unwrap();
         assert_eq!(tracks.len(), 3);
         for track in tracks {

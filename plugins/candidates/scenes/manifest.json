@@ -1,0 +1,34 @@
+{
+  "id": "shadowing-scenes",
+  "name": "情景课",
+  "description": "从侧栏打开自带的英语短对话，离线练习点单、改约和问路。",
+  "version": "1.0.0",
+  "author": "Shadowing",
+  "protocol": 1,
+  "minAppVersion": "0.34.1",
+  "contributes": {
+    "exercise": "exercise.json"
+  },
+  "permissions": {
+    "network": [],
+    "runs": ""
+  },
+  "locales": {
+    "en": {
+      "情景课": "Scene lessons",
+      "从侧栏打开自带的英语短对话，离线练习点单、改约和问路。": "Open short English dialogues in the sidebar. Practice ordering, changing plans and asking for directions offline."
+    },
+    "zh-Hant": {
+      "情景课": "情境課",
+      "从侧栏打开自带的英语短对话，离线练习点单、改约和问路。": "從側邊欄開啟內建的英語短對話，離線練習點餐、改約和問路。"
+    },
+    "ja": {
+      "情景课": "場面別レッスン",
+      "从侧栏打开自带的英语短对话，离线练习点单、改约和问路。": "サイドバーから英会話を開き、注文や予定の変更、道の尋ね方をオフラインで練習します。"
+    },
+    "ko": {
+      "情景课": "상황별 수업",
+      "从侧栏打开自带的英语短对话，离线练习点单、改约和问路。": "사이드바에서 영어 대화를 열어 주문, 약속 변경, 길 묻기를 오프라인으로 연습하세요."
+    }
+  }
+}

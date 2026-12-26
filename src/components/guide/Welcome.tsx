@@ -2,7 +2,7 @@ import { Folder, FolderOpen, Pause, Pin, Repeat } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { useApp } from "../../store";
 import { WelcomeLanguage } from "../LanguageSelect";
-import { SceneButton } from "../Scenes";
+import { SceneButton } from "../ExerciseEntries";
 import { SupportCard } from "../SupportEntry";
 import { TextLink } from "../ui";
 import { Onboarding } from "./Onboarding";

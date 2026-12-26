@@ -2,7 +2,7 @@ import { LoaderCircle } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, type Sentence, type Take } from "../lib/api";
 import { t, tk } from "../lib/i18n";
-import { differences, differenceTitle, heard, HEARD_ENOUGH, level, pieces, stretchOf, type Piece, type TakePitch as Pitch } from "../lib/pitch";
+import { differences, differenceTitle, heard, level, pieces, stretchOf, type Piece, type TakePitch as Pitch } from "../lib/pitch";
 import { sentenceOf } from "../lib/takes";
 import { useApp } from "../store";
 
@@ -35,7 +35,7 @@ function load(path: string, id: string): Promise<Pitch> {
  * a click plays that bit of the original and then yours. `note`: the card's
  * line about pace or lag, kept with this one.
  */
-export function TakePitch({ take, note }: { take: Take; note: string }) {
+export function TakePitch({ plan, take, note }: { plan: import("../lib/exercises").Plan<"pitch">; take: Take; note: string }) {
   const path = useApp((s) => s.current?.path);
   const sentence = useApp((s) => {
     const list = s.transcript?.sentences ?? [];
@@ -66,7 +66,7 @@ export function TakePitch({ take, note }: { take: Take; note: string }) {
       </p>
     );
   }
-  return <Drawn take={take} pitch={pitch} sentence={sentence} note={note} />;
+  return <Drawn plan={plan} take={take} pitch={pitch} sentence={sentence} note={note} />;
 }
 
 interface Box {
@@ -75,14 +75,14 @@ interface Box {
   width: number;
 }
 
-function Drawn({ take, pitch, sentence, note }: { take: Take; pitch: Pitch; sentence: Sentence | undefined; note: string }) {
+function Drawn({ plan, take, pitch, sentence, note }: { plan: import("../lib/exercises").Plan<"pitch">; take: Take; pitch: Pitch; sentence: Sentence | undefined; note: string }) {
   const { pieces: list, guessed } = useMemo(() => pieces(take, sentence, pitch), [take, sentence, pitch]);
   const levels = useMemo(
     () => ({ original: list.map((p) => level(pitch.original, pitch.hop, p)), mine: list.map((p) => level(pitch.mine, pitch.hop, p)) }),
     [list, pitch],
   );
-  const enough = heard(pitch) >= HEARD_ENOUGH;
-  const marks = useMemo(() => new Map(enough ? differences(list, levels.original, levels.mine).map((d) => [d.index, d]) : []), [enough, list, levels]);
+  const enough = heard(pitch) >= plan.minCoverage;
+  const marks = useMemo(() => new Map(enough ? differences(plan.rules, list, levels.original, levels.mine).map((d) => [d.index, d]) : []), [enough, list, levels, plan]);
   const text = useRef<HTMLDivElement>(null);
   const boxes = useBoxes(text, list);
   const [asked, setAsked] = useState<number | null>(null);

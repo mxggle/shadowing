@@ -1,11 +1,11 @@
 import type { PluginInfo } from "./api";
 import { t } from "./i18n";
 
-type Plugin = Pick<PluginInfo, "id" | "problem">;
+type Plugin = Pick<PluginInfo, "id" | "problem" | "disabled">;
 
 /** A folder install returns the whole list. Replacements, broken installs and updates don't open a guide. */
 export function addedPlugin(before: Plugin[], after: Plugin[], requested?: string) {
-  return after.find((p) => !p.problem && (!requested || p.id === requested) && !before.some((old) => old.id === p.id))?.id;
+  return after.find((p) => !p.disabled && !p.problem && (!requested || p.id === requested) && !before.some((old) => old.id === p.id))?.id;
 }
 
 export function importAction(id: string) {

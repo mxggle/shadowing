@@ -1,9 +1,9 @@
 //! Plugins (docs/plugin-plan.md): folders in app data, each with a
-//! `manifest.json` and a program the app runs as a child process (rpc.rs).
+//! `manifest.json` and either a program (rpc.rs) or a bounded plan (exercise.rs).
 //! Extension points: 从链接导入 (import.rs, accept.rs), 标注 (annotate.rs) and
 //! 总结 (summarize.rs, summary.rs: the plugin asks the app's AI service through the app);
 //! a plugin's own options are in options.rs.
-//! A plugin's own lasting files go in its `data/` folder, kept across updates.
+//! A plugin's lasting files live in `data/`, kept across updates and removal.
 //! Installing: from the plugin list on the website (catalog.rs, get.rs), or the
 //! native folder picker, then 安装 in settings (plugins_pick, plugins_install).
 
@@ -11,6 +11,7 @@ pub mod accept;
 pub mod annotate;
 pub mod catalog;
 mod clipboard;
+pub mod exercise;
 pub mod get;
 pub mod import;
 pub mod install;
@@ -66,7 +67,7 @@ pub(super) fn scan(root: &Path) -> Vec<(String, PathBuf, Result<Manifest, String
             (!name.starts_with('.')).then(|| (name, e.path()))
         })
         .map(|(name, dir)| {
-            let manifest = Manifest::read(&dir).and_then(|m| {
+            let manifest = install::installable(&dir).and_then(|m| {
                 if m.id == name {
                     Ok(m)
                 } else {
@@ -87,6 +88,7 @@ pub(super) fn scan(root: &Path) -> Vec<(String, PathBuf, Result<Manifest, String
 pub fn installed(state: &AppState) -> Vec<Installed> {
     scan(&root(state))
         .into_iter()
+        .filter(|(_, dir, _)| !install::disabled(dir))
         .filter_map(|(_, dir, m)| m.ok().map(|manifest| Installed { dir, manifest }))
         .collect()
 }
@@ -115,6 +117,8 @@ pub fn importer_for(state: &AppState, url: &str) -> Option<(Installed, Importer)
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PluginInfo {
+    disabled: bool,
+    exercise: Option<exercise::Exercise>,
     id: String,
     name: String,
     version: String,
@@ -161,6 +165,8 @@ pub(super) fn list(state: &AppState) -> Vec<PluginInfo> {
             let bytes = size(&dir);
             match manifest {
                 Ok(m) => PluginInfo {
+                    disabled: install::disabled(&dir),
+                    exercise: m.exercise.clone(),
                     problem: (!m.contributes.usable()).then(|| manifest::unusable().to_string()),
                     id,
                     importers: m
@@ -190,6 +196,8 @@ pub(super) fn list(state: &AppState) -> Vec<PluginInfo> {
                     bytes,
                 },
                 Err(problem) => PluginInfo {
+                    disabled: true,
+                    exercise: None,
                     name: id.clone(),
                     id,
                     version: String::new(),
@@ -213,20 +221,42 @@ pub fn plugins_list(state: State<AppState>) -> Vec<PluginInfo> {
     list(&state)
 }
 
-/// Deletes a plugin with everything it downloaded (asked in the settings row first).
+/// The same lifecycle applies to all plugins, including folder installations.
+#[tauri::command(async)]
+pub fn plugins_set_enabled(
+    state: State<AppState>,
+    id: String,
+    enabled: bool,
+) -> Result<Vec<PluginInfo>, String> {
+    install::set_enabled(&root(&state), &id, enabled)?;
+    Ok(list(&state))
+}
+
 #[tauri::command(async)]
 pub fn plugins_remove(state: State<AppState>, id: String) -> Result<Vec<PluginInfo>, String> {
-    let dir = scan(&root(&state))
-        .into_iter()
-        .find(|(name, _, _)| *name == id)
-        .map(|(_, dir, _)| dir)
-        .ok_or(crate::i18n::pick(
-            "这个插件已经不在了",
-            "This plugin is no longer installed",
-        ))?;
-    fs::remove_dir_all(dir)
-        .map_err(|e| tr!("无法删除插件：{e}", "Couldn't delete the plugin: {e}"))?;
+    install::remove(&root(&state), &id)?;
     Ok(list(&state))
+}
+
+/// Nothing is enumerated on the core audio path. Called only for an explicit
+/// exercise operation, or for a file inside an installed exercise.
+pub fn exercise_dir(state: &AppState, kind: &str) -> Result<PathBuf, String> {
+    installed(state)
+        .into_iter()
+        .find(|p| {
+            p.manifest
+                .exercise
+                .as_ref()
+                .is_some_and(|e| e.kind() == kind)
+        })
+        .map(|p| p.dir)
+        .ok_or_else(|| {
+            crate::i18n::pick(
+                "请先安装并启用这个插件。",
+                "Install and enable this plugin first.",
+            )
+            .to_string()
+        })
 }
 
 #[cfg(test)]

@@ -9,7 +9,3 @@
 
 处理：ffmpeg 截取，开头 0.05 s、结尾 0.3 s 淡入淡出，单声道 22.05 kHz 64 kbps MP3，去掉元数据。
 字幕：先用本机 large-v3-turbo 转写得到时间，再按静音位置调整边界，文字换成原文。
-
-## 英语情景对话
-
-`scenes/` 中的 Coffee to go、A change of plans 和 The airport train 是为本项目编写的原创对话，使用 OpenAI Sound 的两个合成声音。每段 6 句，A、B 交替，配同名 SRT。音频逐句剪去首尾空白，调整音量后按字幕顺序拼接，导出为单声道 24 kHz MP3。上面两段 LibriVox 示例的公有领域说明仅适用于表中的录音和文字。

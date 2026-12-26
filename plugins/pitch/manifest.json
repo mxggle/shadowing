@@ -1,0 +1,34 @@
+{
+  "id": "shadowing-pitch",
+  "name": "音高对照",
+  "description": "录完一句，在录音卡片切到「音高」，点字听两种读法。",
+  "version": "1.0.0",
+  "author": "Shadowing",
+  "protocol": 1,
+  "minAppVersion": "0.34.1",
+  "contributes": {
+    "exercise": "exercise.json"
+  },
+  "permissions": {
+    "network": [],
+    "runs": ""
+  },
+  "locales": {
+    "en": {
+      "音高对照": "Pitch comparison",
+      "录完一句，在录音卡片切到「音高」，点字听两种读法。": "After recording, switch to Pitch. Click a word to hear it in both voices."
+    },
+    "zh-Hant": {
+      "音高对照": "音高對照",
+      "录完一句，在录音卡片切到「音高」，点字听两种读法。": "錄完一句，在錄音卡片切到「音高」，點字聽兩種讀法。"
+    },
+    "ja": {
+      "音高对照": "音の高さを比較",
+      "录完一句，在录音卡片切到「音高」，点字听两种读法。": "録音後に「音の高さ」に切り替え、文字をクリックして両方の声を聞き比べます。"
+    },
+    "ko": {
+      "音高对照": "음높이 비교",
+      "录完一句，在录音卡片切到「音高」，点字听两种读法。": "녹음 후 음높이로 전환하고 단어를 눌러 두 목소리를 비교하세요."
+    }
+  }
+}

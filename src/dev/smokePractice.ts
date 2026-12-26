@@ -13,8 +13,12 @@ export async function practiceScenario({ check, waitFor }: Kit) {
   const engine = debugEngine!;
   const folder = app().folder?.root;
   const scenes = await api.sceneTracks();
+  if (!scenes.length) {
+    check("no scenes without an installed package", !document.querySelector('[aria-labelledby="scene-title"]') && !app().scenes.length);
+    return;
+  }
   const paths = scenes.map((s) => s.path);
-  check("three separate bundled scenes", scenes.length === 3 && new Set(paths).size === 3 && scenes.every((s) => s.scene && s.kind === "audio"), paths.join(" | "));
+  check("three candidate scenes", scenes.length === 3 && new Set(paths).size === 3 && scenes.every((s) => s.scene && s.kind === "audio"), paths.join(" | "));
   const coffee = scenes.find((s) => s.name.includes("Coffee"));
   const train = scenes.find((s) => s.name.includes("airport"));
   if (!coffee || !train) return check("coffee and airport scenes present", false);
@@ -60,10 +64,10 @@ export async function practiceScenario({ check, waitFor }: Kit) {
   modal.querySelector<HTMLButtonElement>('button[title="关闭"]')?.click();
   check("closing the dialog releases the player", await waitFor(() => !app().dialoguePath && !modal.isConnected, 1500));
 
-  app().setPracticePlugin("phrases", false);
-  check("listening switch hides the entry and persists", await waitFor(async () =>
-    !button(document, "跨节目听辨") && !!(await api.getSnapshot()).settings.disabledPracticePlugins?.includes("phrases"), 1800));
-  app().setPracticePlugin("phrases", true);
+  app().setPlugins(await api.plugins.setEnabled("shadowing-phrases", false));
+  check("disabled package hides the entry and persists", await waitFor(async () =>
+    !button(document, "跨节目听辨") && !!(await api.plugins.list()).find((p) => p.id === "shadowing-phrases")?.disabled, 1800));
+  app().setPlugins(await api.plugins.setEnabled("shadowing-phrases", true));
   check("listening switch restores the entry", await waitFor(() => !!button(document, "跨节目听辨"), 1500));
 
   // Use a nonzero start so playing from the start of the track would fail.

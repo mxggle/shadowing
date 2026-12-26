@@ -13,10 +13,134 @@ use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 use walkdir::WalkDir;
 
+// Serialize mutations, including folder installs and verified catalog updates.
+// The marker belongs to the installed folder, never a downloaded archive.
+static CHANGE: Mutex<()> = Mutex::new(());
+pub(super) fn disabled(dir: &Path) -> bool {
+    dir.join(".disabled").try_exists().unwrap_or(true)
+}
+
+fn existing(root: &Path, id: &str) -> Result<PathBuf, String> {
+    super::scan(root)
+        .into_iter()
+        .find(|(name, _, _)| name == id)
+        .map(|(_, dir, _)| dir)
+        .ok_or_else(|| {
+            crate::i18n::pick("这个插件已经不在了", "This plugin is no longer installed")
+                .to_string()
+        })
+}
+
+pub(super) fn set_enabled(root: &Path, id: &str, enabled: bool) -> Result<(), String> {
+    let _lock = CHANGE.lock().unwrap();
+    let dir = existing(root, id)?;
+    let marker = dir.join(".disabled");
+    if enabled {
+        let m = installable(&dir)?;
+        if m.id != id || !m.contributes.usable() {
+            return Err(super::manifest::unusable().into());
+        }
+        if disabled(&dir) {
+            fs::remove_file(marker).map_err(|e| e.to_string())?;
+        }
+    } else if !disabled(&dir) {
+        fs::File::create_new(marker).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+// On interruption the old folder still owns its data until commit. A leftover
+// backup beside a new complete package is finished before scanning on startup.
+fn recover(root: &Path, id: &str) -> Result<(), String> {
+    let old = root.join(format!(".previous-{id}"));
+    let target = root.join(id);
+    // A crash between moving retained data and removing (or reinstalling)
+    // the package leaves one valid target and one retained-data directory.
+    if target.is_dir() && !target.join("data").exists() {
+        transfer_data(&root.join(format!(".kept-{id}")), &target)?;
+    }
+    if !old.is_dir() {
+        return Ok(());
+    }
+    if !target.exists() {
+        return fs::rename(old, target).map_err(|e| e.to_string());
+    }
+    transfer_data(&old, &target)?;
+    fs::remove_dir_all(old).map_err(|e| e.to_string())
+}
+
+fn transfer_data(from: &Path, to: &Path) -> Result<(), String> {
+    let data = from.join("data");
+    if data.try_exists().map_err(|e| e.to_string())? {
+        if to.join("data").exists() || !data.symlink_metadata().is_ok_and(|m| m.is_dir()) {
+            return Err(crate::i18n::pick(
+                "无法安全迁移插件数据，请检查文件夹后重试。",
+                "Cannot move plugin data safely",
+            )
+            .into());
+        }
+        fs::rename(data, to.join("data")).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+pub(crate) fn recover_all(root: &Path) {
+    let Ok(entries) = fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(id) = name.to_str().and_then(|s| {
+            s.strip_prefix(".previous-")
+                .or_else(|| s.strip_prefix(".kept-"))
+        }) else {
+            continue;
+        };
+        if (1..=40).contains(&id.len())
+            && id.starts_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit())
+            && id
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            && entry.file_type().is_ok_and(|f| f.is_dir())
+        {
+            if let Err(e) = recover(root, id) {
+                eprintln!("[plugin {id}] {e}");
+            }
+        }
+    }
+}
+
+/// Remove the package, preserving data independently of the installation.
+/// Options are keyed by plugin id in state.json and are never discarded here.
+pub(super) fn remove(root: &Path, id: &str) -> Result<(), String> {
+    let _lock = CHANGE.lock().unwrap();
+    let dir = existing(root, id)?;
+    recover(root, id)?;
+    let kept = root.join(format!(".kept-{id}"));
+    fs::create_dir_all(&kept).map_err(|e| e.to_string())?;
+    let trash = tempfile::Builder::new()
+        .prefix(".remove-")
+        .tempdir_in(root)
+        .map_err(|e| e.to_string())?;
+    let package = trash.path().join("package");
+    // Move user data out before anything enters the disposable directory.
+    transfer_data(&dir, &kept)?;
+    if let Err(e) = fs::rename(&dir, &package) {
+        transfer_data(&kept, &dir)?;
+        return Err(e.to_string());
+    }
+    Ok(())
+}
+
 /// Copies a plugin folder into app data, keeping the `data/` of the version it replaces.
 /// The source's own `data/` and hidden files (`.git`) are left behind.
 pub fn copy_in(source: &Path, root: &Path, manifest: &Manifest) -> Result<(), String> {
-    let target = root.join(&manifest.id);
+    let _lock = CHANGE.lock().unwrap();
+    let id = &manifest.id;
+    let target = root.join(id);
+    recover(root, id)?;
+    let old = root.join(format!(".previous-{id}"));
+    let kept = root.join(format!(".kept-{id}"));
     if source.canonicalize().ok() == target.canonicalize().ok() {
         return Err(crate::i18n::pick(
             "这个文件夹就是已安装的插件",
@@ -24,9 +148,23 @@ pub fn copy_in(source: &Path, root: &Path, manifest: &Manifest) -> Result<(), St
         )
         .into());
     }
-    let staging = root.join(format!(".install-{}", manifest.id));
-    let _ = fs::remove_dir_all(&staging);
-    fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
+    fs::create_dir_all(root).map_err(|e| e.to_string())?;
+    if root
+        .canonicalize()
+        .map_err(|e| e.to_string())?
+        .starts_with(source.canonicalize().map_err(|e| e.to_string())?)
+    {
+        return Err(crate::i18n::pick(
+            "请选择单独的插件文件夹。",
+            "Choose a separate plugin folder",
+        )
+        .into());
+    }
+    let stage = tempfile::Builder::new()
+        .prefix(".install-")
+        .tempdir_in(root)
+        .map_err(|e| e.to_string())?;
+    let staging = stage.path();
     let walk = WalkDir::new(source).min_depth(1).follow_links(false);
     let skip = |e: &walkdir::DirEntry| {
         let name = e.file_name().to_string_lossy();
@@ -49,31 +187,64 @@ pub fn copy_in(source: &Path, root: &Path, manifest: &Manifest) -> Result<(), St
                     "Couldn't copy the plugin's files: {e}"
                 )
             })?;
-            os::clear_download_mark(&to);
+            if manifest.exercise.is_none() {
+                os::clear_download_mark(&to);
+            }
         }
     }
-    let program = staging.join(manifest.program_path()?);
-    os::make_executable(&program).map_err(|_| {
-        crate::i18n::pick(
-            "插件文件夹里没有它的程序",
-            "The plugin folder doesn't contain its program",
+    // Validate the actual copy, before touching an existing installation.
+    let staged = installable(staging)?;
+    if staged.id != *id
+        || staged.version != manifest.version
+        || staged.exercise.is_some() != manifest.exercise.is_some()
+    {
+        return Err(crate::i18n::pick(
+            "复制时插件发生了变化，请重新选择文件夹。",
+            "Plugin changed while copying. Choose the folder again.",
         )
-        .to_string()
-    })?;
-
-    if target.exists() {
-        let data = target.join("data");
-        if data.is_dir() {
-            fs::rename(&data, staging.join("data")).map_err(|e| e.to_string())?;
-        }
-        fs::remove_dir_all(&target).map_err(|e| {
-            tr!(
-                "无法替换旧版本：{e}",
-                "Couldn't replace the old version: {e}"
-            )
-        })?;
+        .into());
     }
-    fs::rename(&staging, &target).map_err(|e| e.to_string())
+    if let Some(plan) = staged.exercise.as_ref() {
+        if super::scan(root).into_iter().any(|(name, _, m)| {
+            name != *id
+                && m.ok()
+                    .and_then(|m| m.exercise)
+                    .is_some_and(|p| p.kind() == plan.kind())
+        }) {
+            return Err(crate::i18n::pick(
+                "已安装提供同一练习的插件，请先移除再安装。",
+                "Remove the existing plugin for this exercise first.",
+            )
+            .into());
+        }
+    }
+    if staged.exercise.is_none() {
+        os::make_executable(&staging.join(staged.program_path()?)).map_err(|e| e.to_string())?;
+    }
+    let replacing = target.exists();
+    if replacing {
+        if disabled(&target) {
+            fs::write(staging.join(".disabled"), []).map_err(|e| e.to_string())?;
+        }
+        fs::rename(&target, &old).map_err(|e| e.to_string())?;
+    }
+    if let Err(e) = fs::rename(staging, &target) {
+        if replacing {
+            recover(root, id)?;
+        }
+        return Err(e.to_string());
+    }
+    if let Err(e) = transfer_data(if replacing { &old } else { &kept }, &target) {
+        fs::rename(&target, staging).map_err(|e| e.to_string())?;
+        if replacing {
+            recover(root, id)?;
+        }
+        return Err(e);
+    }
+    if replacing {
+        let _ = fs::remove_dir_all(old);
+    }
+    Ok(())
 }
 
 /// The folder picked, or the one plugin folder inside it: picking the folder a plugin
@@ -118,7 +289,7 @@ pub struct Offer {
 /// Reads a plugin folder that is about to be installed.
 pub(super) fn installable(source: &Path) -> Result<Manifest, String> {
     let manifest = Manifest::read(source)?;
-    if !source.join(manifest.program_path()?).is_file() {
+    if manifest.exercise.is_none() && !source.join(manifest.program_path()?).is_file() {
         return Err(crate::i18n::pick(
             "插件文件夹里没有它的程序，可能还没有构建",
             "The plugin folder doesn't contain its program. It may not have been built yet.",

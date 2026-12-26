@@ -32,7 +32,6 @@ export const library: Record<string, Entry> = {
   "打开其他文件夹…": "Open another folder…",
   "更多导入方式…": "More ways to import…",
   "在 设置 → 插件 里浏览和安装插件": "Browse and install plugins in Settings → Plugins",
-  "YouTube、播客…": "YouTube, podcasts…",
 
   // Switching folders
   "切换文件夹（{key}）": "Switch folder ({key})",

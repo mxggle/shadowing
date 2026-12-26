@@ -1,3 +1,4 @@
+import { exercise } from "./lib/exercises";
 // 跟读录音 part of the single store. A take: open the mic → play the sentence
 // once (听完再说: then it's your turn; 边听边说: you speak over it, and once it
 // has finished Rust waits only for your last words) → Rust says when you've
@@ -255,7 +256,7 @@ export function createRecordSlice(set: Set, get: Get, engine: AudioEngine, persi
 
     openDialogue() {
       const s = get();
-      if (!s.current || s.rec || s.live || s.drill || s.dialoguePath) return false;
+      if (!exercise(s.plugins, "dialogue") || !s.current || s.rec || s.live || s.drill || s.dialoguePath) return false;
       set({ dialoguePath: s.current.path });
       s.paceReset();
       s.closeRecorder();
@@ -282,7 +283,7 @@ export function createRecordSlice(set: Set, get: Get, engine: AudioEngine, persi
 
     async startTake(at, how) {
       const s = get();
-      if (s.rec) return;
+      if (s.rec || (how?.dialogue && !exercise(s.plugins, "dialogue"))) return;
       const where = at ?? (s.recordAt !== null && recordTarget(s, s.recordAt) ? s.recordAt : here());
       const target = where === null ? null : recordTarget(s, where);
       if (!s.current || where === null || !target || s.live) return;

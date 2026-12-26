@@ -195,7 +195,7 @@ function Start({ onBack }: { onBack: () => void }) {
   const starter = useApp((s) => s.starter);
   const installed = useApp((s) => s.plugins);
   const plugins = pluginStatus(starter, installed);
-  const ready = installed.filter((p) => !p.problem && starter[p.id]?.state === "done");
+  const ready = installed.filter((p) => !p.disabled && !p.problem && starter[p.id]?.state === "done");
   const guide = usePluginGuide();
   const { startPractice, chooseFolder } = useApp.getState();
 

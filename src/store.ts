@@ -104,7 +104,6 @@ export interface AppState extends TranscriptState, CorrectState, ReshapeState, P
   setShortcuts(shortcuts: Record<string, string>): void;
   /** 媒体键 on or off (hooks/useMediaKeys.ts lets go of them when off). */
   setMediaKeys(on: boolean): void;
-  setPracticePlugin(id: import("./lib/practicePlugins").PracticePlugin, enabled: boolean): void;
   setTranscribeLanguage(language: string): void;
   cycleLoop(): void;
   clearLoop(): void;
@@ -337,7 +336,6 @@ export const useApp = create<AppState>((set, get) => {
         download: local.downloading ? { state: "running", id: local.downloading, done: 0, total: 0 } : null,
       });
       engine.setRate(snap.settings.rate);
-      void api.sceneTracks().then((scenes) => set({ scenes })).catch(() => set({ scenes: [] }));
       void get().restoreJob();
       get().watchImports();
       void get().refreshToday();
@@ -513,13 +511,6 @@ export const useApp = create<AppState>((set, get) => {
 
     setShortcuts(shortcuts) {
       persistSettings({ shortcuts });
-    },
-
-    setPracticePlugin(id, enabled) {
-      const disabled = new Set(get().settings.disabledPracticePlugins);
-      if (enabled) disabled.delete(id);
-      else disabled.add(id);
-      persistSettings({ disabledPracticePlugins: [...disabled] });
     },
 
     setMediaKeys(mediaKeys) {

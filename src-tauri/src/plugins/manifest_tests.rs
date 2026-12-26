@@ -133,7 +133,7 @@ fn platform_keys_and_the_x64_fallback_on_windows_arm() {
         platforms_for("windows", "aarch64"),
         ["windows-arm64", "windows-x86_64"]
     );
-    assert!(platforms_for("linux", "x86_64").is_empty());
+    assert_eq!(platforms_for("linux", "x86_64"), &["linux-x86_64"]);
 
     let main = |keys: &[(&str, &str)]| -> HashMap<String, String> {
         keys.iter()

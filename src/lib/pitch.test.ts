@@ -1,7 +1,10 @@
+import recipe from "../../plugins/pitch/exercise.json";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Sentence, Take } from "./api";
 import { setLang } from "./i18n";
 import { differences, differenceTitle, heard, level, pieces, split, stretchOf, voicedStretches, type Piece, type TakePitch } from "./pitch";
+
+const plan = recipe as import("./exercises").Plan<"pitch">;
 
 afterEach(() => setLang("zh"));
 
@@ -82,21 +85,21 @@ describe("differences", () => {
     Array.from({ length: n }, (_, i) => ({ text: "あ", rest: i === pauseAfter ? "、" : "", from: i, to: i + 1 }));
 
   it("marks a piece where the two go opposite ways, or one moves and the other doesn't", () => {
-    const d = differences(list(4), [0, 3, 3, 0], [0, -2, 2.5, 0]);
+    const d = differences(plan.rules, list(4), [0, 3, 3, 0], [0, -2, 2.5, 0]);
     expect(d.map((x) => [x.index, x.kind])).toEqual([
       [1, "opposite"],
       [2, "extra"],
     ]);
-    expect(differences(list(2), [0, -3], [0, -0.2])[0].kind).toBe("missed");
+    expect(differences(plan.rules, list(2), [0, -3], [0, -0.2])[0].kind).toBe("missed");
   });
 
   it("leaves small or matching steps alone, and starts over after a pause", () => {
-    expect(differences(list(3), [0, 2, 1], [0, 3, 1.5])).toEqual([]);
-    expect(differences(list(2, 0), [0, 4], [0, -4])).toEqual([]);
+    expect(differences(plan.rules, list(3), [0, 2, 1], [0, 3, 1.5])).toEqual([]);
+    expect(differences(plan.rules, list(2, 0), [0, 4], [0, -4])).toEqual([]);
   });
 
   it("skips pieces either voice has no pitch for", () => {
-    expect(differences(list(3), [0, null, -3], [0, 1, 3]).map((x) => x.index)).toEqual([2]);
+    expect(differences(plan.rules, list(3), [0, null, -3], [0, 1, 3]).map((x) => x.index)).toEqual([2]);
   });
 
   it("says what each voice did", () => {

@@ -146,3 +146,141 @@ fn installing_clears_the_mark_of_the_web() {
     assert!(!has_mark(&root.join("fake/bin/run")));
     assert!(fs::metadata(root.join("fake/bin/run")).is_ok());
 }
+
+fn package(kind: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../plugins")
+        .join(kind)
+}
+
+#[test]
+fn plans_are_installed_disabled_updated_and_removed_as_real_files() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("plugins");
+    let state = crate::AppState::new(tmp.path().join("state.json"), Default::default(), None);
+    for name in ["dialogue", "pitch", "phrases", "candidates/scenes"] {
+        let source = package(name);
+        let m = installable(&source).unwrap();
+        let kind = m.exercise.as_ref().unwrap().kind();
+        assert!(m.check("0.34.0").is_err());
+        assert!(m.check("0.34.1").is_ok());
+        assert!(super::super::exercise_dir(&state, kind).is_err());
+        copy_in(&source, &root, &m).unwrap();
+        let dir = root.join(&m.id);
+        assert_eq!(super::super::exercise_dir(&state, kind).unwrap(), dir);
+        assert!(dir.join("exercise.json").is_file());
+        fs::create_dir(dir.join("data")).unwrap();
+        fs::write(dir.join("data/history"), "progress").unwrap();
+        set_enabled(&root, &m.id, false).unwrap();
+        assert!(super::super::exercise_dir(&state, kind).is_err());
+        assert!(list(&state)[0].disabled);
+        copy_in(&source, &root, &m).unwrap();
+        assert!(disabled(&dir));
+        assert_eq!(
+            fs::read_to_string(dir.join("data/history")).unwrap(),
+            "progress"
+        );
+        set_enabled(&root, &m.id, true).unwrap();
+        assert!(super::super::exercise_dir(&state, kind).is_ok());
+        remove(&root, &m.id).unwrap();
+        assert!(!dir.exists() && scan(&root).is_empty());
+        copy_in(&source, &root, &m).unwrap();
+        assert_eq!(
+            fs::read_to_string(dir.join("data/history")).unwrap(),
+            "progress"
+        );
+        remove(&root, &m.id).unwrap();
+    }
+}
+
+#[test]
+fn failed_update_and_interrupted_swap_leave_the_previous_installation_usable() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("plugins");
+    let source = package("phrases");
+    let manifest = installable(&source).unwrap();
+    copy_in(&source, &root, &manifest).unwrap();
+    let dir = root.join(&manifest.id);
+    let next = tmp.path().join("next");
+    fs::create_dir(&next).unwrap();
+    fs::copy(source.join("manifest.json"), next.join("manifest.json")).unwrap();
+    let plan = fs::read(source.join("exercise.json")).unwrap();
+    for malformed in [
+        "",
+        "{}",
+        r#"{"kind":"phrases","current":"first","batchSize":0,"pageSize":1,"reveal":false}"#,
+    ] {
+        fs::write(next.join("exercise.json"), malformed).unwrap();
+        assert!(copy_in(&next, &root, &manifest).is_err());
+        assert_eq!(fs::read(dir.join("exercise.json")).unwrap(), plan);
+    }
+    let backup = root.join(format!(".previous-{}", manifest.id));
+    fs::create_dir(dir.join("data")).unwrap();
+    fs::write(dir.join("data/preserved"), "ok").unwrap();
+    fs::rename(&dir, &backup).unwrap();
+    recover_all(&root);
+    assert!(dir.join("data/preserved").is_file());
+    fs::rename(&dir, &backup).unwrap();
+    fs::create_dir(&dir).unwrap();
+    for file in ["manifest.json", "exercise.json"] {
+        fs::copy(source.join(file), dir.join(file)).unwrap();
+    }
+    recover_all(&root);
+    assert!(dir.join("data/preserved").is_file());
+    assert!(installable(&dir).is_ok());
+    assert!(!backup.exists());
+}
+
+#[test]
+fn exercise_packages_cannot_mix_in_programs_or_network_permissions() {
+    let source = package("dialogue");
+    let mut manifest = installable(&source).unwrap();
+    manifest
+        .main
+        .insert(manifest::platform().into(), "run".into());
+    assert!(manifest.check("0.34.1").is_err());
+    manifest.main.clear();
+    manifest.permissions.network.push("example.com".into());
+    assert!(manifest.check("0.34.1").is_err());
+    manifest.permissions.network.clear();
+    manifest.contributes.exercise = Some("../exercise.json".into());
+    assert!(manifest.check("0.34.1").is_err());
+}
+
+#[test]
+fn conventional_programs_have_the_same_lifecycle_and_missing_programs_are_broken() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("plugins");
+    let dir = root.join("fake");
+    plugin_folder(&dir, "1.0.0");
+    let file = dir.join("manifest.json");
+    let mut json: serde_json::Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+    json["contributes"] = serde_json::json!({"importers":[{"id":"one","title":"Sample","match":["https://example.com/*"]}]});
+    fs::write(&file, json.to_string()).unwrap();
+    let state = crate::AppState::new(tmp.path().join("state.json"), Default::default(), None);
+    let available = || super::super::importer_for(&state, "https://example.com/a").is_some();
+    assert!(available());
+    set_enabled(&root, "fake", false).unwrap();
+    assert!(!available());
+    set_enabled(&root, "fake", true).unwrap();
+    assert!(available());
+    fs::remove_file(dir.join("bin/run")).unwrap();
+    assert!(!available() && list(&state)[0].problem.is_some());
+    remove(&root, "fake").unwrap();
+    assert!(root.join(".kept-fake/data/dev-cache").is_file());
+    assert!(list(&state).is_empty());
+}
+
+#[test]
+fn interrupted_remove_restores_data_to_the_package_still_in_place() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let dir = root.join("fake");
+    plugin_folder(&dir, "0.1.0");
+    let kept = root.join(".kept-fake");
+    fs::create_dir(&kept).unwrap();
+    fs::rename(dir.join("data"), kept.join("data")).unwrap();
+    recover_all(root);
+    assert!(dir.join("data/dev-cache").exists());
+    assert!(installable(&dir).is_ok());
+}

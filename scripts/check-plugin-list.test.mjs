@@ -11,6 +11,10 @@ describe("plugins.json", () => {
     expect(problems(list)).toEqual([]);
   });
 
+  it("keeps the unfinished scene course out of the catalog", () => {
+    expect(problems(withEntry({ id: "shadowing-scenes" })).join(" ")).toContain("不得上架");
+  });
+
   it("needs version 1 and a list", () => {
     expect(problems({ version: 2, plugins: [] })).toHaveLength(1);
     expect(problems({ version: 1 })).toHaveLength(1);

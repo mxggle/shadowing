@@ -1,0 +1,21 @@
+{
+  "kind": "pitch",
+  "minCoverage": 0.5,
+  "rules": [
+    {
+      "step": "opposite",
+      "strong": 2,
+      "weak": 0.7
+    },
+    {
+      "step": "missed",
+      "strong": 2.5,
+      "weak": 0.6
+    },
+    {
+      "step": "extra",
+      "strong": 3,
+      "weak": 0.6
+    }
+  ]
+}

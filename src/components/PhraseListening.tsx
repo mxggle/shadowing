@@ -8,8 +8,6 @@ import { formatTime } from "../lib/time";
 import { useApp } from "../store";
 import { Button, fieldClass, IconButton } from "./ui";
 
-const PAGE = 3;
-
 export function PhraseButton() {
   const enabled = usePracticePlugin("phrases");
   const scenes = usePracticePlugin("scenes");
@@ -26,12 +24,13 @@ export function PhraseButton() {
       >
         <AudioLines size={14} strokeWidth={2} /> {t("跨节目听辨")}
       </button>
-      {initial !== null && !busy && <PhraseDialog tracks={tracks} initial={initial} close={() => setInitial(null)} />}
+      {initial !== null && !busy && <PhraseDialog plan={enabled} tracks={tracks} initial={initial} close={() => setInitial(null)} />}
     </div>
   );
 }
 
-function PhraseDialog({ tracks, initial, close }: { tracks: Track[]; initial: string; close: () => void }) {
+function PhraseDialog({ plan, tracks, initial, close }: { plan: import("../lib/exercises").Plan<"phrases">; tracks: Track[]; initial: string; close: () => void }) {
+  const PAGE = plan.pageSize;
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<AbortController | null>(null);
   const playback = useRef(0);
@@ -45,7 +44,7 @@ function PhraseDialog({ tracks, initial, close }: { tracks: Track[]; initial: st
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [playing, setPlaying] = useState<string | null>(null);
   const current = useApp((s) => s.current?.path);
-  const paths = useMemo(() => searchPaths(tracks, current), [tracks, current]);
+  const paths = useMemo(() => searchPaths(plan, tracks, current), [plan, tracks, current]);
 
   useEffect(() => {
     const modal = dialog.current!;
@@ -81,8 +80,11 @@ function PhraseDialog({ tracks, initial, close }: { tracks: Track[]; initial: st
     setScanned(0);
     setError("");
     try {
-      const found = await findPhrases(paths, needle, api.phraseSearch, run.signal, setScanned);
-      if (!run.signal.aborted) setHits(found);
+      const found = await findPhrases(plan, paths, needle, api.phraseSearch, run.signal, setScanned);
+      if (!run.signal.aborted) {
+        setHits(found);
+        if (plan.reveal) setRevealed(new Set(found.map((hit) => hit.path)));
+      }
     } catch (e) {
       if (!run.signal.aborted) setError(String(e));
     } finally {

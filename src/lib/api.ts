@@ -18,7 +18,7 @@ export type PictureLayout = "stack" | "side" | "theater";
 export type Appearance = "system" | "light" | "dark";
 
 export interface Track {
-  /** Bundled dialogue lesson, opened outside the current folder. */
+  /** Installed dialogue lesson, opened outside the current folder. */
   scene?: boolean;
   path: string;
   name: string;
@@ -84,6 +84,7 @@ export interface Settings {
   /** Play the take back (against the original) as soon as it's recorded. */
   recordReplay: boolean;
   takePitch: boolean;
+  /** Legacy opt-outs only. Never infer consent from an absent id. */
   disabledPracticePlugins?: string[];
   /** A take played back to its end goes on to the next recorded sentence. */
   takeChain: boolean;
@@ -586,6 +587,8 @@ export interface SummaryProgress {
 
 /** An installed plugin (src-tauri/src/plugins). */
 export interface PluginInfo {
+  disabled?: boolean;
+  exercise?: import("./exercises").Exercise | null;
   id: string;
   name: string;
   version: string;
@@ -885,6 +888,7 @@ export const api = {
     suggest: (url: string) => invoke<CatalogPlugin | null>("plugins_suggest", { url }),
     /** Downloads a listed plugin, checks it against the list and installs it (or updates it). */
     installListed: (id: string) => invoke<PluginInfo[]>("plugins_install_listed", { id }),
+    setEnabled: (id: string, enabled: boolean) => invoke<PluginInfo[]>("plugins_set_enabled", { id, enabled }),
     remove: (id: string) => invoke<PluginInfo[]>("plugins_remove", { id }),
     setSetting: (id: string, key: string, value: string | boolean) => invoke<PluginInfo[]>("plugins_set_setting", { id, key, value }),
     /** The summarizing plugin's summary, key points and mind map of a track (asks the AI; progress: `summary:progress`). */

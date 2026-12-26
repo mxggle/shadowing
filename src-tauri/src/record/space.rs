@@ -78,6 +78,18 @@ pub fn clear_missing(root: &Path) -> Result<Space, String> {
 /// The audio file is gone — not merely on a disk that isn't connected now, or
 /// somewhere it can't be looked at (no permission): only "not found" counts.
 fn gone(audio: &Path) -> bool {
+    // The old sample location disappears on upgrade. A removed lesson package
+    // can also return. Neither should offer to purge a learner's recordings.
+    if let Some(dir) = audio.parent().filter(|d| d.ends_with("scenes")) {
+        if dir.ends_with("samples/scenes")
+            || dir
+                .parent()
+                .and_then(Path::parent)
+                .is_some_and(|d| d.ends_with("plugins"))
+        {
+            return false;
+        }
+    }
     matches!(audio.try_exists(), Ok(false)) && volume(audio).is_none_or(|v| v.exists())
 }
 
@@ -108,6 +120,14 @@ mod tests {
         let list = serde_json::json!({ "version": 1, "audio": audio, "takes": [] });
         fs::write(dir.join("takes.json"), list.to_string()).unwrap();
         fs::write(dir.join("1.wav"), vec![0u8; bytes]).unwrap();
+    }
+
+    #[test]
+    fn missing_lesson_packages_do_not_offer_to_erase_recordings() {
+        assert!(!gone(Path::new("/old/samples/scenes/Coffee.mp3")));
+        assert!(!gone(Path::new(
+            "/old/plugins/shadowing-scenes/scenes/Coffee.mp3"
+        )));
     }
 
     #[test]

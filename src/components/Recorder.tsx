@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Ear, ListEnd, LoaderCircle, Mic, Pause, Play, Repeat2, Square, Trash2, X } from "lucide-react";
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { isLoopActive } from "../audio/logic";
 import type { RecordMode, Take, TakePart } from "../lib/api";
 import { t, tk } from "../lib/i18n";
@@ -8,10 +8,12 @@ import { comparePart, inTurns, LAG_GUIDE, lagNote, paceNote, playheadAt, takesFo
 import { recordTarget, type Rec, type RecordAt } from "../recordSlice";
 import { useApp } from "../store";
 import { usePracticePlugin } from "../lib/practicePlugins";
-import { TakePitch, ViewSwitch } from "./TakePitch";
 import { TakeWaves } from "./TakeWaves";
 import { Button, fillNodes, IconButton, Kbd } from "./ui";
 import { useKeys } from "../hooks/useKeys";
+
+const TakePitch = lazy(() => import("./TakePitch").then((m) => ({ default: m.TakePitch })));
+const ViewSwitch = lazy(() => import("./TakePitch").then((m) => ({ default: m.ViewSwitch })));
 
 /**
  * 跟读录音, under the sentence (or the A–B loop) being practised: while
@@ -241,13 +243,14 @@ function Result({ take, at, looping }: { take: Take; at: RecordAt; looping: bool
   const both: TakePart = comparePart(take);
   const toggle = (what: TakePart) => (playing?.what !== what ? void playTake(take.id, what) : playing.paused ? pausePlayingTake(false) : stopTake());
   const note = turns ? paceNote(take) : lagNote(take.lagMs, take.bluetooth, take.dub);
-  const canComparePitch = usePracticePlugin("pitch") && !!take.text?.trim();
+  const plan = usePracticePlugin("pitch");
+  const canComparePitch = !!take.text?.trim() && plan;
   const pitch = useApp((s) => s.settings.takePitch);
   const lagged = !turns && !take.dub && !take.bluetooth && (take.lagMs ?? 0) >= 80;
   return (
     <div className="flex flex-col gap-2.5">
       {canComparePitch && pitch ? (
-        <TakePitch key={take.id} take={take} note={note} />
+        <Suspense fallback={null}><TakePitch plan={canComparePitch} key={take.id} take={take} note={note} /></Suspense>
       ) : (
         <div>
           <TakeWaves
@@ -277,7 +280,7 @@ function Result({ take, at, looping }: { take: Take; at: RecordAt; looping: bool
             {t("看配音")}
           </PlayButton>
         )}
-        {canComparePitch && <ViewSwitch />}
+        {canComparePitch && <Suspense fallback={null}><ViewSwitch /></Suspense>}
         <ChainToggle />
         {playing?.paused && <span className="text-[12px] text-faint">{t("已暂停")}</span>}
         <span className="ml-auto flex items-center gap-1">

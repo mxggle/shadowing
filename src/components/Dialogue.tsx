@@ -49,14 +49,14 @@ async function playClip(signal: AbortSignal, id: string, what: "mine" | "compare
   await until(signal, (s) => !s.playingTake, clip.duration * 1000 + 5000);
 }
 
-export function Dialogue({ initial, close }: { initial: [number, number]; close: () => void }) {
+export function Dialogue({ plan, initial, close }: { plan: import("../lib/exercises").Plan<"dialogue">; initial: [number, number]; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const run = useRef<AbortController | null>(null);
   const [lines] = useState(() => app().transcript!.sentences);
   const [range, setRange] = useState(initial);
   const [first, end] = range;
-  const [script, setScript] = useState(() => dialogueCues(lines, first, end));
-  const [role, setRole] = useState(script.roles[1]);
+  const [script, setScript] = useState(() => dialogueCues(plan, lines, first, end));
+  const [role, setRole] = useState(script.roles[plan.learner]);
   const [cursor, setCursor] = useState<number | null>(null);
   const [job, setJob] = useState<Job | null>(null);
   const [error, setError] = useState("");
@@ -153,10 +153,10 @@ export function Dialogue({ initial, close }: { initial: [number, number]; close:
   }
 
   function changeRange(a: number, b: number) {
-    const updated = dialogueCues(lines, a, b);
+    const updated = dialogueCues(plan, lines, a, b);
     setRange([a, b]);
     setScript(updated);
-    if (!updated.roles.includes(role)) setRole(updated.roles[1]);
+    if (!updated.roles.includes(role)) setRole(updated.roles[plan.learner]);
   }
 
   function changeRole(cue: Cue) {

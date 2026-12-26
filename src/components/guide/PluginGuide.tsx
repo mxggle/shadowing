@@ -19,10 +19,10 @@ export function importFromGuide() {
 /** Owned by the page that opened it. A background install can't interrupt another page. */
 export function usePluginGuide() {
   const [guide, setGuide] = useState<{ id: string; installed: boolean } | null>(null);
-  const plugin = useApp((s) => s.plugins.find((p) => p.id === guide?.id));
+  const plugin = useApp((s) => s.plugins.find((p) => p.id === guide?.id && !p.disabled && !p.problem));
   return {
     show: (id: string, installed = false) => setGuide({ id, installed }),
-    dialog: guide && plugin && !plugin.problem && (
+    dialog: guide && plugin && !plugin.disabled && !plugin.problem && (
       <PluginGuide plugin={plugin} installed={guide.installed} close={() => setGuide(null)} />
     ),
   };

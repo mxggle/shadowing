@@ -59,6 +59,9 @@ fn versions(state: &AppState) -> HashMap<String, String> {
 }
 
 fn app_version(app: &AppHandle) -> String {
+    if catalog::PREVIEW {
+        return "0.34.1".to_string();
+    }
     app.package_info().version.to_string()
 }
 
@@ -142,26 +145,21 @@ pub async fn plugins_install_listed(
     }
 
     let root = root(&state);
-    let work = root.join(format!(".download-{id}"));
-    let _ = fs::remove_dir_all(&work);
-    let result = (|| {
-        fs::create_dir_all(&work).map_err(|e| e.to_string())?;
-        let zip = work.join("plugin.zip");
-        fs::write(&zip, &bytes).map_err(|e| e.to_string())?;
-        let unpacked = work.join("files");
-        os::unzip(&zip, &unpacked)?;
-        let folder = plugin_folder(unpacked);
-        let manifest = installable(&folder)?;
-        if manifest.id != id {
-            return Err(crate::i18n::pick(
-                "下载的插件和列表里的不一样，没有安装",
-                "The downloaded plugin doesn't match the list, so it wasn't installed",
-            )
-            .into());
-        }
-        copy_in(&folder, &root, &manifest)
-    })();
-    let _ = fs::remove_dir_all(&work);
-    result?;
+    let workspace = tempfile::tempdir().map_err(|e| e.to_string())?;
+    let work = workspace.path();
+    let zip = work.join("plugin.zip");
+    fs::write(&zip, &bytes).map_err(|e| e.to_string())?;
+    let unpacked = work.join("files");
+    os::unzip(&zip, &unpacked)?;
+    let folder = plugin_folder(unpacked);
+    let manifest = installable(&folder)?;
+    if manifest.id != id || manifest.version != wanted.version {
+        return Err(crate::i18n::pick(
+            "下载的插件和列表里的不一样，没有安装",
+            "The downloaded plugin doesn't match the list, so it wasn't installed",
+        )
+        .into());
+    }
+    copy_in(&folder, &root, &manifest)?;
     Ok(list(&state))
 }

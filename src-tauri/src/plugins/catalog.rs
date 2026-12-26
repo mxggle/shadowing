@@ -8,7 +8,14 @@ use super::manifest::{matches, names_site, older, platforms, Permissions};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-pub const URL: &str = "https://shadowing.nihongo.day/plugins.json";
+// A review build must opt in at compile time. Release builds always use the public catalog.
+pub const PREVIEW: bool =
+    cfg!(debug_assertions) && option_env!("SHADOWING_PLUGIN_PREVIEW").is_some();
+pub const URL: &str = if PREVIEW {
+    "http://127.0.0.1:17734/plugins.json"
+} else {
+    "https://shadowing.nihongo.day/plugins.json"
+};
 
 #[derive(Debug, Deserialize)]
 pub struct List {
@@ -119,6 +126,7 @@ pub fn parse(json: &str) -> Result<List, String> {
 pub fn usable<'a>(list: &'a List, platforms: &[&str], app: &str) -> Vec<&'a Listed> {
     list.plugins
         .iter()
+        .filter(|p| p.id != "shadowing-scenes")
         .filter(|p| p.package(platforms).is_some())
         .filter(|p| {
             p.min_app_version
