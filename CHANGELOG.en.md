@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.32.0] - 2026-12-26
 
 ### Improved
 - **Shadowing that explains itself**: “Read a section” above the sentences is now called “Shadow”, and it opens on three ways to practise, each with a small animation of when the original sounds and when you speak: “Sentence drill” (hear one, say one), “Read along” (speak along with the original) and “Read on your own” (no original). Pick one and it starts, with nothing to set first.
