@@ -59,9 +59,6 @@ fn versions(state: &AppState) -> HashMap<String, String> {
 }
 
 fn app_version(app: &AppHandle) -> String {
-    if catalog::PREVIEW {
-        return "0.34.1".to_string();
-    }
     app.package_info().version.to_string()
 }
 

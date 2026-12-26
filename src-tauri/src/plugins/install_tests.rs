@@ -284,3 +284,41 @@ fn interrupted_remove_restores_data_to_the_package_still_in_place() {
     assert!(dir.join("data/dev-cache").exists());
     assert!(installable(&dir).is_ok());
 }
+
+#[test]
+fn startup_and_upgrade_never_install_plans_or_replace_a_real_plugin() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("plugins");
+    let state_file = tmp.path().join("state.json");
+    for opt_out in [None, Some(vec![]), Some(vec!["pitch", "phrases"])] {
+        let mut settings = serde_json::json!({"takePitch": true});
+        if let Some(list) = &opt_out {
+            settings["disabledPracticePlugins"] = serde_json::json!(list);
+        }
+        let old = serde_json::json!({
+            "settings": settings,
+            "plugins": {"fake":{"settings":{"mode":"expressions"}}}
+        });
+        fs::write(&state_file, old.to_string()).unwrap();
+        if opt_out.is_some() {
+            plugin_folder(&root.join("fake"), "0.2.0");
+        }
+        for _ in 0..2 {
+            recover_all(&root);
+            let state = crate::AppState::new(
+                state_file.clone(),
+                crate::store::Persisted::load(&state_file),
+                None,
+            );
+            let all = list(&state);
+            assert_eq!(all.len(), usize::from(opt_out.is_some()));
+            assert!(all
+                .iter()
+                .all(|p| p.exercise.is_none() && p.id == "fake" && !p.disabled));
+            assert!(state
+                .read(|s| s.settings.take_pitch
+                    && s.plugins["fake"].settings["mode"] == "expressions"));
+            assert_eq!(fs::read_to_string(&state_file).unwrap(), old.to_string());
+        }
+    }
+}

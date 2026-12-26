@@ -69,6 +69,10 @@ for entry in "${release_plugins[@]}"; do
   folder="${entry%%:*}"
   zip=$(plugin_zip "$folder" macos-arm64)
   [ -s "$out/$zip" ] || fail "missing $zip"
+  if exercise_plugin "$folder"; then
+    python3 scripts/exercise-package.py "$folder" "$out/$zip" --verify
+    continue
+  fi
   plugin_check "$zip" "$folder" "bin/shadowing-$folder" darwin-arm64
 done
 cmp -s "$out/$base.dmg" "$out/Shadowing-macos-arm64.dmg" || fail "Shadowing-macos-arm64.dmg differs from $base.dmg"
@@ -114,6 +118,8 @@ node scripts/update-sig.mjs "${updates[@]}" || fail "an update's signature doesn
 
 check_app() { # <app> <what>
   codesign --verify --deep --strict -R "=$req" "$1" || fail "$2: signature check failed"
+  [ ! -d "$1/Contents/Resources/samples/scenes" ] || fail "$2: unlisted lessons in the app"
+  [ ! -d "$1/Contents/Resources/plugins" ] || fail "$2: plugins bundled with app"
   local built
   built=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1/Contents/Info.plist")
   [ "$built" = "$version" ] || fail "$2: the app is $built, not $version"
@@ -159,6 +165,10 @@ if [ $windows = 1 ]; then
   for entry in "${release_plugins[@]}"; do
     folder="${entry%%:*}"
     zip=$(plugin_zip "$folder" windows-x86_64)
+    if exercise_plugin "$folder"; then
+      python3 scripts/exercise-package.py "$folder" "$out/$zip" --verify
+      continue
+    fi
     plugin_check "$zip" "$folder" "bin/shadowing-$folder.exe" windows-x86_64
     id=$(node -p "require('./plugins/$folder/manifest.json').id")
     [ "$(unzip -p "$out/$zip" "$id/bin/shadowing-$folder.exe" | head -c 2)" = MZ ] ||

@@ -43,15 +43,18 @@ fi
 plugins_section() {
   cat <<EOF
 ## Plugins
-Plugins are installed in the app: Settings → Plugins → Available, then Install. When you paste a link that no installed plugin can import (a YouTube video, a podcast), the import dialog also suggests a plugin that can: click "Install and load this link".
+Nothing is preselected. In Settings → Plugins, choose a plugin and confirm installation.
 
+- Role-play adds a role picker to Shadow for transcripts with at least two lines.
+- Pitch comparison adds a Pitch view to recorded sentences with text.
+- Listen across tracks searches subtitles in the open folder from the sidebar.
 - Podcast import $podcast_version: paste an Apple Podcasts, RSS or audio file link to import an episode's original audio, with the show's own subtitles when it has them.
 - Summary and mind map $summary_version uses your Explanations AI service to summarize an episode or choose up to five useful expressions linked to their original sentences.
 - Casual contractions $contractions_version shows the full forms of common Japanese and English contractions below subtitles, offline.
 - YouTube import $plugin_version: imports a video's audio (m4a, not re-encoded) and human-made subtitles, optionally with the picture. The first use downloads yt-dlp from GitHub (about 51 MB on a Mac, 18 MB on Windows).
 - Japanese furigana $furigana_version: shows readings above the kanji in Japanese subtitles.
 
-The plugin zips are also attached to this release (\`Shadowing-<name>-plugin-<version>-<platform>.zip\`): unzip one and install it from Settings → Plugins → Install from folder…. Plugins are programs that run on your computer, so only install plugins you trust, and only download content you have the right to use.
+The plugin zips are also attached to this release (\`Shadowing-<name>-plugin-<version>-<platform>.zip\`): unzip one and install it from Settings → Plugins → Install from folder…. Some plugins run programs on your computer, so only install plugins you trust, and only download content you have the right to use.
 EOF
 }
 plugins=$(plugins_section)
@@ -66,13 +69,7 @@ EOF
 if [ -n "$win_sha" ]; then printf '\n### macOS (Apple Silicon)\n'; fi
 cat <<EOF
 1. Download \`Shadowing-$version-macos-arm64.dmg\`, open it and drag Shadowing into the Applications folder next to it.
-2. This version is **not notarized by Apple**, so macOS blocks it when downloaded with a browser, sometimes saying it "is damaged". Run this line in Terminal: it downloads the app again, puts it in Applications and opens it:
-
-   \`\`\`
-   curl -fsSL https://shadowing.nihongo.day/install.sh | bash
-   \`\`\`
-
-   If you've already dragged it in, \`xattr -dr com.apple.quarantine /Applications/Shadowing.app\` is enough.
+2. This release uses the project's own certificate. It has no Apple Developer ID signature or notarization. If macOS reports damage or a signature failure, do not run the app. Verify the download or download it again from the official release. See [Apple Support](https://support.apple.com/en-us/102445).
 
 Once installed, the app tells you about new versions when it opens: click "Update and reopen" (or Shadowing → Check for Updates… in the menu), no new download needed.
 If you have 0.4.0 or later, just update in the app. There's also a zip: \`Shadowing-$version-macos-arm64.zip\`.
@@ -84,7 +81,7 @@ Apple Silicon only; there's no build for Intel Macs.
 
 ### Windows (x64)
 1. Download \`Shadowing-$version-windows-x64-setup.exe\` and run it. It installs for the current user, no admin rights needed.
-2. The installer is **not code-signed**, so Windows says "Windows protected your PC": click "More info", then "Run anyway".
+2. The installer has no Windows code signature. Verify its SHA-256 below before installing. If the file differs, do not run it.
 
 Once installed, the app tells you about new versions when it opens: click "Update and reopen" (or Check for updates in Settings).
 Needs 64-bit Windows 10 or 11. Transcription uses cloud services only (local transcription is Mac only).

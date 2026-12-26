@@ -30,7 +30,7 @@ The interface is in English, Simplified Chinese, Traditional Chinese, Japanese o
 
 Sentence practice, recording, replay and history work with no plugins. In **Settings → Plugins**, choose a plugin and confirm its installation, or unzip a trusted package and use **Install from folder**. You can disable, enable, update or remove any installed plugin. Removal preserves practice history, settings and plugin data.
 
-The [local preview](docs/plugin-preview.md) includes three separate packages pending review. They are unpublished. Install **Role-play** to choose a role under **Shadow** on a transcript with at least two lines. Install **Pitch comparison** for the Pitch view of a recorded sentence with text. Install **Listen across tracks** to search subtitles from the sidebar once you open a folder.
+Three independent packages require version 0.34.1 or later. Install **Role-play** to choose a role under **Shadow** on a transcript with at least two lines. Install **Pitch comparison** for the Pitch view of a recorded sentence with text. Install **Listen across tracks** to search subtitles from the sidebar once you open a folder.
 
 Existing subtitle plugins include the following.
 

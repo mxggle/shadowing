@@ -131,6 +131,21 @@ mod tests {
     }
 
     #[test]
+    fn cleanup_leaves_legacy_lesson_history_intact() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let audio =
+            root.join("Shadowing.app/Contents/Resources/samples/scenes/01 Coffee to go.mp3");
+        track(root, "lesson", &audio, 128);
+        let take = root.join("recordings/lesson/1.wav");
+        let index = take.with_file_name("takes.json");
+        let before = fs::read(&index).unwrap();
+        assert_eq!(clear_missing(root).unwrap().missing_tracks, 0);
+        assert_eq!(fs::read(index).unwrap(), before);
+        assert_eq!(fs::metadata(take).unwrap().len(), 128);
+    }
+
+    #[test]
     fn counts_and_clears_only_what_is_gone() {
         let root = tempfile::tempdir().unwrap();
         let here = root.path().join("here.mp3");

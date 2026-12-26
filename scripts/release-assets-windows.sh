@@ -37,6 +37,10 @@ zip_tar=tar
 if command -v cygpath > /dev/null; then zip_tar="$(cygpath -u "$SYSTEMROOT")/System32/tar.exe"; fi
 for entry in "${release_plugins[@]}"; do
   folder="${entry%%:*}"
+  if exercise_plugin "$folder"; then
+    python scripts/exercise-package.py "$folder" "$out/$(plugin_zip "$folder" windows-x86_64)"
+    continue
+  fi
   scripts/build-plugin.sh "$folder" x86_64-pc-windows-msvc > /dev/null
   id=$(node -p "require('./plugins/$folder/manifest.json').id")
   "$zip_tar" -a -c -f "$out/$(plugin_zip "$folder" windows-x86_64)" -C "plugins/$folder/dist/windows-x86_64" "$id"
