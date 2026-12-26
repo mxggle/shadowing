@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { AnkiHelpDialog } from "./components/AnkiHelp";
 import { FeedbackDialog } from "./components/Feedback";
 import { AiWizard } from "./components/guide/AiWizard";
@@ -36,6 +36,10 @@ let booted = false; // StrictMode runs effects twice in dev
 /** Everything is drawn again in the new language when it changes (text is looked up while drawing). */
 export default function App() {
   const lang = useApp((s) => s.lang);
+  const appearance = useApp((s) => s.settings.appearance);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.appearance = appearance;
+  }, [appearance]);
   return <Shell key={lang} />;
 }
 

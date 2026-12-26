@@ -14,6 +14,8 @@ export type TrackKind = "audio" | "video" | "unsupported";
 /** Above the sentences, beside them, or large on its own. */
 export type PictureLayout = "stack" | "side" | "theater";
 
+export type Appearance = "system" | "light" | "dark";
+
 export interface Track {
   path: string;
   name: string;
@@ -125,6 +127,7 @@ export interface Settings {
   mediaKeys: boolean;
   /** Interface language chosen in settings ("" follows the Mac); see lib/i18n.ts. */
   uiLanguage: LangSetting;
+  appearance: Appearance;
 }
 
 /** 听完再说 / 边听边说 for one sentence; "read" is reading a paragraph on your own. */

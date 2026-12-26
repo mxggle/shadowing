@@ -241,8 +241,15 @@ fn set_last_track(state: State<AppState>, path: Option<String>) -> Result<(), St
 }
 
 #[tauri::command]
-fn save_settings(state: State<AppState>, settings: Settings) -> Result<(), String> {
+fn save_settings(
+    app: tauri::AppHandle,
+    state: State<AppState>,
+    settings: Settings,
+) -> Result<(), String> {
     bilingual::set_split(settings.bilingual_split);
+    if state.read(|d| d.settings.appearance) != settings.appearance {
+        app.set_theme(settings.appearance.theme());
+    }
     state.update(|d| d.settings = settings)
 }
 
@@ -344,6 +351,7 @@ pub fn run() {
                 }
             };
             i18n::apply(&data.settings.ui_language);
+            app.set_theme(data.settings.appearance.theme());
             bilingual::set_split(data.settings.bilingual_split);
             update::retitle_menu(app.handle());
             app.manage(AppState::new(

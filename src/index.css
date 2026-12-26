@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Share the same rule between the palette and dark: utilities, including dialog backdrops. */
+@custom-variant dark {
+  &:where([data-appearance="dark"], [data-appearance="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-appearance="light"]), :root:not([data-appearance="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 /*
  * "Script and deck": the upper area is paper holding the script (what you
  * read and say, set in a serif); the player bar below is the deck with every
@@ -9,13 +21,13 @@
  * that darkens on hover and press. No bevels, inner shadows or glows; only
  * floating layers (popovers, dialogs) cast a shadow.
  *
- * One set of token names; values swap with the system appearance. Neutrals
+ * One set of token names; values swap with the chosen appearance. Neutrals
  * carry the faintest warm tint so paper doesn't feel clinical. Orange ("loop")
  * appears only for A–B / sentence loops, so seeing it always means
  * "something is repeating". Don't use it for anything else.
  */
 :root {
-  color-scheme: light dark; /* native form controls follow the theme */
+  color-scheme: light;
 
   /* Surfaces */
   --paper: oklch(98.9% 0.002 95);
@@ -52,10 +64,9 @@
 
   /* Floating layers only. */
   --lift: 0 0 0 1px oklch(21% 0.004 95 / 0.07), 0 12px 32px -8px oklch(21% 0.004 95 / 0.18);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
+  @variant dark {
+    color-scheme: dark;
     --paper: oklch(19.5% 0.004 95);
     --shelf: oklch(16.8% 0.004 95);
     --deck: oklch(21% 0.004 95);
