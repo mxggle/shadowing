@@ -28,7 +28,8 @@ pub fn fbank(samples: &[f32]) -> Vec<[f32; BINS]> {
     rows
 }
 
-fn log_mel(samples: &[f32]) -> Vec<[f32; BINS]> {
+/// Each frame's log mel energies, as they are (`fbank` without the mean removed).
+pub fn log_mel(samples: &[f32]) -> Vec<[f32; BINS]> {
     if samples.len() < WINDOW {
         return Vec::new();
     }

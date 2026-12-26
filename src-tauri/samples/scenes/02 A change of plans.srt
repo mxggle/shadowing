@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:02,560
+Hey, are we still on for lunch?
+
+2
+00:00:02,645 --> 00:00:05,515
+Yeah, but I'm gonna be a little late.
+
+3
+00:00:05,600 --> 00:00:08,430
+No rush. How about twelve thirty?
+
+4
+00:00:08,515 --> 00:00:11,145
+Could we make it one instead?
+
+5
+00:00:11,230 --> 00:00:13,960
+Sounds good. I'll grab us a table.
+
+6
+00:00:14,045 --> 00:00:16,165
+Perfect. See you there!

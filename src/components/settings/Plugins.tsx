@@ -10,6 +10,7 @@ import { PluginOption } from "./PluginOption";
 import { Button, TextLink } from "../ui";
 import { formatBytes } from "./LocalModels";
 import { Listed } from "./PluginList";
+import { PracticePlugins } from "./PracticePlugins";
 import { Group, Intro } from "./parts";
 
 /**
@@ -73,6 +74,7 @@ export function PluginsSection() {
           ? t("插件给应用加上额外的功能，例如粘贴 YouTube 或播客链接导入音频。插件是运行在这台电脑上的程序，只安装你信任的插件。")
           : t("插件给应用加上额外的功能，例如粘贴 YouTube 或播客链接导入音频。插件是运行在这台 Mac 上的程序，只安装你信任的插件。")}
       </Intro>
+      <PracticePlugins />
       {plugins.length > 0 && (
         <Group title={t("已安装")}>
           {plugins.map((p) => (

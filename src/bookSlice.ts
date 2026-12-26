@@ -88,7 +88,7 @@ export function createBookSlice(set: Set, get: Get): BookState {
         if (!loopEntry(e)) get().say(t("这句在字幕里找不到了（字幕可能改过）"), 4000);
         return;
       }
-      const track = get().folder?.tracks.find((x) => x.path === e.audio);
+      const track = get().scenes.find((x) => x.path === e.audio) ?? get().folder?.tracks.find((x) => x.path === e.audio);
       if (!track) {
         // Its audio is in another folder opened before: go there, then on as usual.
         const holder = folderHolding(get().folders, e.audio);

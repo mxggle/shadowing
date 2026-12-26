@@ -25,7 +25,7 @@ function nowPlayingOf(s: State): NowPlaying | null {
 /** A button pressed (on the keyboard, a headset, Control Center): what it does now (lib/mediaKeys.ts). */
 function press(button: MediaButton) {
   const s = useApp.getState();
-  if (!s.settings.mediaKeys) return;
+  if (!s.settings.mediaKeys || s.dialoguePath || document.querySelector("dialog[data-phrases][open]")) return;
   const action = mediaAction(button, {
     running: playKeyOf(s).running,
     sentences: (s.transcript?.sentences.length ?? 0) > 0,

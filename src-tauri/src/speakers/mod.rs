@@ -4,7 +4,7 @@
 //! the model can't be had, the transcript simply has no speakers.
 
 mod cluster;
-mod fbank;
+pub mod fbank;
 
 use crate::local::download::{self, Spec};
 use crate::transcribe::cancelled_error;

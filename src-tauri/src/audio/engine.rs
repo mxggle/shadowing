@@ -39,6 +39,8 @@ pub enum Cmd {
     Tap(Option<Box<Tap>>),
     /// Play a clip over the track (which pauses); `None` stops the current one.
     Clip(Option<Box<Clip>>),
+    /// Stop only this clip, even if a replacement was queued in the meantime.
+    StopClip(u64),
     /// A recording paused (true): pause, a range keeping its end; going on
     /// (false): play on, if this paused it. Anything else that moves the track forgets it.
     Hold(bool),
@@ -304,6 +306,11 @@ impl Engine {
                 }
                 None => self.stop_clip(),
             },
+            Cmd::StopClip(id) => {
+                if self.clip.as_ref().is_some_and(|c| c.id == id) {
+                    self.stop_clip();
+                }
+            }
             Cmd::Hold(true) => {
                 if self.playing && !self.pending_pause {
                     self.held = true;
@@ -563,4 +570,20 @@ fn map_channels(src: &[f32], dst: &mut [f32], g: f32) {
             dst[1] = src[1] * g;
         }
     }
+}
+
+#[test]
+fn a_delayed_stop_only_affects_the_requested_clip() {
+    let (mut engine, mut commands, _trash, shared) = Engine::with_queues(48_000);
+    let play = |id| Cmd::Clip(Some(Box::new(Clip::new(id, vec![0.5; 4800], 48_000))));
+    for cmd in [play(10), play(11), Cmd::StopClip(10)] {
+        assert!(commands.push(cmd).is_ok());
+    }
+    let mut out = [0.0; 1024];
+    engine.render(&mut out, 1, 0);
+    assert_eq!(shared.clip.load(Relaxed), 11);
+    assert!(commands.push(Cmd::StopClip(11)).is_ok());
+    engine.render(&mut out, 1, 0);
+    assert_eq!(shared.clip.load(Relaxed), 0);
+    assert_ne!(shared.clip_done.load(Relaxed), 11);
 }

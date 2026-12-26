@@ -85,7 +85,7 @@ export function createPaceSlice(set: Set, get: Get, engine: AudioEngine, persist
   /** On, and nothing else using the track (a recording, a playback, the mic). */
   function free(): boolean {
     const s = get();
-    return paceActive(s.settings) && !!s.current && s.current.kind !== "unsupported" && !micOpen(s) && !s.rec && !s.live && !s.drill && !s.playingTake && !s.playingReading;
+    return !s.dialoguePath && paceActive(s.settings) && !!s.current && s.current.kind !== "unsupported" && !micOpen(s) && !s.rec && !s.live && !s.drill && !s.playingTake && !s.playingReading;
   }
 
   function clearGap() {

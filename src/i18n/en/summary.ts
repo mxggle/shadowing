@@ -33,4 +33,9 @@ export const summary: Record<string, Entry> = {
     "Open audio with subtitles, then choose ⋯ at the top right of the subtitles → Summary and mind map. It uses your Explanations AI service, and what it makes is kept.",
   "把一整集播客整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你为「句子解释」选的 AI 服务。":
     "Turns a whole podcast episode into a summary, key points and a mind map, each item linked back to its sentence. Uses your Explanations AI service.",
+  "五个实用表达": "Five useful expressions",
+  "实用表达": "Expressions",
+  "提取表达": "Find expressions",
+  "正在生成另一份内容…": "Another request is in progress…",
+  "从字幕里挑出最多五个值得跟读的表达，看看什么时候用、还能怎么说。点一下就能回听原句。": "Pick up to five expressions from the subtitles. See when to use each one and try a variation. Click to hear the original sentence.",
 };

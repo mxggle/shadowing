@@ -177,7 +177,7 @@ pub fn record_play(
     audio: String,
     id: String,
     what: What,
-    start: Option<playback::Start>,
+    start: Option<playback::Selection>,
 ) -> Result<Playing, String> {
     allowed(&state, &audio)?;
     playback::play(
@@ -189,6 +189,23 @@ pub fn record_play(
         what,
         start,
     )
+}
+
+/// 音高对照: the original's pitch and yours at the same moments (off the main
+/// thread: the first time takes a moment).
+#[tauri::command]
+pub async fn record_pitch(
+    app: AppHandle,
+    audio: String,
+    id: String,
+) -> Result<super::pitch::Pitch, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        allowed(&state, &audio)?;
+        super::pitch::of_take(&state.data_dir(), &audio, &id)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

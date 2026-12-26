@@ -5,7 +5,7 @@
 import { listen } from "@tauri-apps/api/event";
 import type { AudioEngine } from "./audio/engine";
 import { isLoopActive } from "./audio/logic";
-import { api, type ClipPart, type TakePart, type TakeStart } from "./lib/api";
+import { api, type ClipPart, type TakePart, type TakeStart, type TakeStretch } from "./lib/api";
 import { t } from "./lib/i18n";
 import { comparePart, nextTake, sentenceOf } from "./lib/takes";
 import type { Get, Set } from "./recordSlice";
@@ -31,7 +31,7 @@ export interface TakePlayback {
    * Plays a take (from `start`, a place clicked on its waveform), then (`chain`, the
    * default, while the 连着听 setting is on) each recorded sentence after it the same way.
    */
-  playTake(id: string, what: TakePart, chain?: boolean, start?: TakeStart): Promise<void>;
+  playTake(id: string, what: TakePart, chain?: boolean, start?: TakeStart | TakeStretch): Promise<void>;
   stopTake(): void;
   /** Pauses the take playing back where it is, or goes on with it. */
   pausePlayingTake(paused: boolean): void;

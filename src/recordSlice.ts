@@ -26,6 +26,8 @@ export type RecordAt = number | "loop";
 
 export interface Rec {
   at: RecordAt;
+  /** A silent dialogue cue, reviewed on demand. */
+  dialogue?: boolean;
   start: number;
   end: number;
   mode: RecordMode;
@@ -74,7 +76,12 @@ export interface RecordState extends TakePlayback {
    * Records a take (default: the current sentence, or the A–B loop): once, or
    * again and again (`again`; by default, while it loops), at most `max` times.
    */
-  startTake(at?: RecordAt, how?: { again?: boolean; max?: number }): Promise<void>;
+  startTake(at?: RecordAt, how?: { again?: boolean; max?: number; dialogue?: boolean }): Promise<void>;
+  /** The modal owns playback until it closes. Keep pace and media keys from advancing the track. */
+  dialoguePath: string | null;
+  openDialogue(): boolean;
+  playPartner(start: number, end: number): void;
+  stopDialogue(close?: boolean): void;
   /** Stops and keeps the take; `previous`: said again and again, the time before this one. */
   finishTake(previous?: boolean): Promise<void>;
   cancelTake(): void;
@@ -90,6 +97,7 @@ export interface RecordState extends TakePlayback {
   /** 配音 (on a video) instead of the other two ways. */
   setRecordDub(on: boolean): void;
   setRecordReplay(on: boolean): void;
+  setTakePitch(on: boolean): void;
   /** 连着听: a take played back to its end goes on to the next recorded sentence. */
   setTakeChain(on: boolean): void;
   /** The track paused (a range played to its end, or anything else). */
@@ -243,6 +251,35 @@ export function createRecordSlice(set: Set, get: Get, engine: AudioEngine, persi
       if (to !== null) set({ recordAt: to, shownTake: null, recError: null });
     },
 
+    dialoguePath: null,
+
+    openDialogue() {
+      const s = get();
+      if (!s.current || s.rec || s.live || s.drill || s.dialoguePath) return false;
+      set({ dialoguePath: s.current.path });
+      s.paceReset();
+      s.closeRecorder();
+      s.stopReadingPlayback();
+      engine.pause();
+      return true;
+    },
+
+    playPartner(start, end) {
+      const s = get();
+      if (s.dialoguePath === s.current?.path && !s.rec && !s.live && !s.drill) engine.playRange(start, end);
+    },
+
+    stopDialogue(close = false) {
+      const s = get();
+      if (s.dialoguePath === s.current?.path) {
+        engine.pause();
+        if (s.rec?.dialogue) s.cancelTake();
+        s.stopTake();
+        if (close) s.closeRecorder();
+      }
+      if (close) set({ dialoguePath: null });
+    },
+
     async startTake(at, how) {
       const s = get();
       if (s.rec) return;
@@ -252,15 +289,18 @@ export function createRecordSlice(set: Set, get: Get, engine: AudioEngine, persi
       get().stopTake();
       get().stopReadingPlayback();
       blurField();
-      const mode = s.settings.recordMode;
-      const dub = mode === "shadow" && s.settings.recordDub && s.current.kind === "video";
+      // Rust's dub tap captures the original for comparison but mutes the speakers.
+      // Use it for dialogue on audio and video, without changing recording preferences.
+      const dialogue = !!how?.dialogue;
+      const mode = dialogue ? "shadow" : s.settings.recordMode;
+      const dub = dialogue || (mode === "shadow" && s.settings.recordDub && s.current.kind === "video");
       const again = how?.again ?? recordsAgain(where, s.loopSentence, isLoopActive(s.loop));
       const mine = ++starts;
       set({
         recordAt: where,
         shownTake: null,
         recError: null,
-        rec: { at: where, ...target, mode, again, n: 1, max: how?.max ?? null, phase: "starting", along: false, tail: false, paused: false, levels: [], secs: 0, mic: "", dub },
+        rec: { at: where, ...target, mode, again, n: 1, max: how?.max ?? null, phase: "starting", along: false, tail: false, paused: false, levels: [], secs: 0, mic: "", dub, dialogue },
       });
       let mic: string;
       try {
@@ -328,7 +368,7 @@ export function createRecordSlice(set: Set, get: Get, engine: AudioEngine, persi
         set((s) => ({ rec: null, takes: take ? [...s.takes, take] : s.takes, shownTake: take?.id ?? null }));
         if (get().drillNext(true)) return; // on to the next sentence
         if (take) get().noteTake(rec.at);
-        if (take && get().settings.recordReplay) void get().playTake(take.id, comparePart(take), false);
+        if (take && !rec.dialogue && get().settings.recordReplay) void get().playTake(take.id, comparePart(take), false);
       } catch (e) {
         if (still()) set({ rec: null, recError: String(e) });
         get().drillNext(false);
@@ -378,6 +418,10 @@ export function createRecordSlice(set: Set, get: Get, engine: AudioEngine, persi
 
     setRecordMode(recordMode) {
       persistSettings({ recordMode });
+    },
+
+    setTakePitch(takePitch) {
+      persistSettings({ takePitch });
     },
 
     setRecordReplay(recordReplay) {

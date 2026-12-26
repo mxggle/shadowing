@@ -49,7 +49,7 @@ const INSTALLED: PluginInfo[] = [
   {
     id: "summary",
     name: "总结和思维导图",
-    version: "0.1.0",
+    version: "0.2.0",
     author: "Shadowing",
     description: "把一整集播客（或任何有字幕的音频）整理成一段总结、几条要点和一张思维导图，每一项都能点回原文那一句。用你在设置里为「句子解释」选的 AI 服务。",
     importers: [],
@@ -57,9 +57,19 @@ const INSTALLED: PluginInfo[] = [
     summarizers: ["总结和思维导图"],
     settings: [
       {
+        key: "mode",
+        kind: "select",
+        label: "生成内容",
+        value: "outline",
+        options: [
+          { value: "outline", label: "总结和思维导图" },
+          { value: "expressions", label: "五个实用表达" },
+        ],
+      },
+      {
         key: "language",
         kind: "select",
-        label: "总结用的语言",
+        label: "说明语言",
         value: "interface",
         options: [
           { value: "interface", label: "界面的语言" },
@@ -206,9 +216,23 @@ const SUMMARY: Omit<Summary, "source" | "lang" | "stale"> = {
   ],
   plugin: "总结和思维导图",
 };
+const phrases = [
+  { at: 4, text: "忘れてしまいました", note: "忘了做某事", example: "寝てしまいました。" },
+  { at: 5, text: "一緒に行きましょうか", note: "主动邀请", example: "一緒に帰りましょうか。" },
+  { at: 6, text: "助かります", note: "感谢帮忙", example: "本当に助かります。" },
+  { at: 7, text: "晴れるそうですよ", note: "转述消息", example: "雨が降るそうですよ。" },
+  { at: 8, text: "それなら", note: "回应对方的提议", example: "それなら、明日はどうですか。" },
+];
+const EXPRESSIONS: typeof SUMMARY = {
+  title: "五个实用表达",
+  summary: "先听原句，再试着换个说法。",
+  points: phrases.map(({ at, text, note, example }) => ({ at, text: `“${text}” — ${note} · ${example}` })),
+  outline: phrases.map(({ at, text, note, example }) => ({ at, text, children: [{ at, text: note }, { at, text: example }] })),
+  plugin: SUMMARY.plugin,
+};
 const summaries = new Map<string, Summary>();
 
-async function summarize(path: string): Promise<Summary> {
+async function summarize(path: string, variant: string): Promise<Summary> {
   cancelled = false;
   const steps = ["整理第 1/2 部分", "整理第 2/2 部分", "写总结和思维导图"];
   for (const [k, message] of steps.entries()) {
@@ -216,8 +240,8 @@ async function summarize(path: string): Promise<Summary> {
     await wait(900);
     if (cancelled) throw "已取消";
   }
-  const made = { ...SUMMARY, source: "DeepSeek · deepseek-chat", lang: "zh", stale: false };
-  summaries.set(path, made);
+  const made = { ...(variant.startsWith("expressions") ? EXPRESSIONS : SUMMARY), source: "DeepSeek · deepseek-chat", lang: "zh", stale: false };
+  summaries.set(JSON.stringify([path, variant]), made);
   return made;
 }
 
@@ -266,12 +290,12 @@ async function answerFor(cmd: string, a: Record<string, never>, folder: FolderLi
         ];
       return plugins;
     case "plugins_summarize":
-      return summarize(a.path);
+      return summarize(a.path, a.expected);
     case "plugins_summarize_cancel":
       cancelled = true;
       return null;
     case "plugins_summary":
-      return summaries.get(a.path) ?? null;
+      return summaries.get(JSON.stringify([a.path, a.expected])) ?? null;
     case "plugins_annotate":
       await wait(300);
       return plugins.some((p) => p.id === "furigana") ? annotate(a.texts) : (a.texts as string[]).map(() => ({}));

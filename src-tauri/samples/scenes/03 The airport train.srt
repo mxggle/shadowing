@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:03,230
+Excuse me, is this the train to the airport?
+
+2
+00:00:03,315 --> 00:00:06,345
+Almost. You want the one on platform four.
+
+3
+00:00:06,430 --> 00:00:08,360
+Do I need to buy another ticket?
+
+4
+00:00:08,445 --> 00:00:11,385
+No, you can use the one you've got.
+
+5
+00:00:11,470 --> 00:00:13,460
+Great, thanks for your help!
+
+6
+00:00:13,545 --> 00:00:16,525
+You're welcome. You've got plenty of time.

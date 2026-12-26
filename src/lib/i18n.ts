@@ -4,6 +4,9 @@
 // to the Simplified). Rust picks the language (settings, else the system's; src-tauri/src/i18n.rs)
 // and the store re-renders the app when it changes. Text is looked up when it's shown, so
 // module-level labels stay Chinese keys.
+import { practicePlugins } from "../i18n/practicePlugins";
+import { scenes } from "../i18n/scenes";
+import { dialogue } from "../i18n/dialogue";
 import { en } from "../i18n/en";
 import { ja } from "../i18n/ja";
 import { ko } from "../i18n/ko";
@@ -21,7 +24,12 @@ export type Entry = string | ((vars: Vars) => string);
 export type Dict = Record<string, Entry>;
 
 /** Every language's entries but Simplified Chinese, which is the keys themselves. */
-export const DICTS: Record<Exclude<Lang, "zh">, Dict> = { "zh-Hant": zhHant, en, ja, ko };
+export const DICTS: Record<Exclude<Lang, "zh">, Dict> = {
+  "zh-Hant": { ...zhHant, ...dialogue["zh-Hant"], ...scenes["zh-Hant"], ...practicePlugins["zh-Hant"] },
+  en: { ...en, ...dialogue.en, ...scenes.en, ...practicePlugins.en },
+  ja: { ...ja, ...dialogue.ja, ...scenes.ja, ...practicePlugins.ja },
+  ko: { ...ko, ...dialogue.ko, ...scenes.ko, ...practicePlugins.ko },
+};
 
 /** BCP 47 tags, for <html lang> and Intl's dates and language names. */
 const LOCALES: Record<Lang, string> = { zh: "zh-Hans", "zh-Hant": "zh-Hant", en: "en", ja: "ja", ko: "ko" };

@@ -1,12 +1,14 @@
-import { AlertCircle, BookOpenText, LoaderCircle, Pause, Square, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AlertCircle, BookOpenText, MessagesSquare, LoaderCircle, Pause, Square, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { t, tk } from "../lib/i18n";
+import { usePracticePlugin } from "../lib/practicePlugins";
 import { readingHow, readingRange, readingsFor, type ReadingHow, type ReadingScope } from "../lib/readings";
 import { clampRounds, drillNote } from "../lib/rounds";
 import { sectionIndexOf, sectionName, sectionsOf } from "../lib/sections";
 import { sentenceIndexAt } from "../lib/sentences";
 import { useApp } from "../store";
+import { Dialogue } from "./Dialogue";
 import { RoundsInput } from "./Drill";
 import { Button, fillNodes, IconButton, Kbd, TextLink } from "./ui";
 
@@ -44,6 +46,9 @@ export function ReadingProblem() {
 /** In the list header: practise a whole paragraph (or the text), picking how. */
 export function ReadingButton() {
   const open = useApp((s) => s.readingMenu);
+  const enabled = usePracticePlugin("dialogue");
+  const [dialogue, setDialogue] = useState<[number, number] | null>(null);
+  const closeDialogue = useCallback(() => setDialogue(null), []);
   const setOpen = useApp.getState().setReadingMenu;
   const root = useRef<HTMLDivElement>(null);
   useDismiss(open, () => setOpen(false), root);
@@ -63,13 +68,14 @@ export function ReadingButton() {
         <BookOpenText size={14} strokeWidth={2} aria-hidden />
         {t("跟读")}
       </button>
-      {open && <ReadingMenu onClose={() => setOpen(false)} />}
+      {open && <ReadingMenu onClose={() => setOpen(false)} onDialogue={enabled ? setDialogue : undefined} />}
+      {enabled && dialogue && <Dialogue initial={dialogue} close={closeDialogue} />}
     </div>
   );
 }
 
 /** Each way to practise as a picture of who speaks when; picking one starts it. */
-function ReadingMenu({ onClose }: { onClose: () => void }) {
+function ReadingMenu({ onClose, onDialogue }: { onClose: () => void; onDialogue?: (range: [number, number]) => void }) {
   const last = useApp((s) => readingHow(s.settings));
   const along = useApp((s) => s.settings.recordMode === "shadow");
   const drill = useApp((s) => drillNote(s.settings.recordMode, clampRounds(s.settings.drillRounds)));
@@ -164,6 +170,20 @@ function ReadingMenu({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </div>
+      {onDialogue && count >= 2 && (
+        <button
+          className="mt-1.5 flex w-full items-center gap-3 rounded-[10px] p-2.5 text-left shadow-[inset_0_0_0_1px_var(--line)] hover:bg-hover"
+          onClick={() => {
+            onClose();
+            onDialogue(end - first >= 2 ? [first, end] : [Math.min(first, count - 2), Math.min(first + 2, count)]);
+          }}
+        >
+          <MessagesSquare size={20} className="mx-2 shrink-0 text-muted" />
+          <span><span className="block font-medium">{t("接话对练")}</span>
+            <span className="text-[12px] text-muted">{t("选一个角色，听对方说，轮到你时接话")}</span>
+          </span>
+        </button>
+      )}
       <p className="mt-2 text-[12px] leading-snug text-faint">{t("录音按句子分开保存，录完可以逐句和原文对比。")}</p>
       {(past > 0 || !flowOpen) && (
         <div className="mt-1.5 flex items-center gap-3 text-[12px]">

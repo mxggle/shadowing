@@ -3,7 +3,7 @@
 // The plugin asks the AI service set up for 句子解释 through the app; what it made
 // is kept in app data, so it is made once per track (again only when asked).
 import { listen } from "@tauri-apps/api/event";
-import { api, type Summary, type SummaryProgress } from "./lib/api";
+import { api, type PluginInfo, type Summary, type SummaryProgress } from "./lib/api";
 import { featureReady } from "./lib/aiReady";
 import { isCancelled } from "./lib/i18n";
 import type { AppState } from "./store";
@@ -16,11 +16,13 @@ export type SummaryEntry =
   | { state: "failed"; message: string; value?: Summary };
 
 export interface SummaryState {
-  /** By track path, while the app runs. */
+  /** By track path, mode and language, while the app runs. */
   summaries: Record<string, SummaryEntry>;
   /** The summary shows in place of the sentence list. */
   summaryOpen: boolean;
   openSummary(): void;
+  loadSummary(): void;
+  summaryRunning: { path: string; key: string } | null;
   closeSummary(): void;
   /** Asks the plugin (again, when one was made). */
   makeSummary(): Promise<void>;
@@ -33,33 +35,49 @@ type Set = (patch: Partial<AppState> | ((s: AppState) => Partial<AppState>)) => 
 /** Whether a plugin that summarizes is installed (and usable). */
 export const canSummarize = (s: AppState) => s.plugins.some((p) => p.summarizers?.length && !p.problem);
 
+export function summaryVariant(plugin?: PluginInfo) {
+  const setting = (key: string) => plugin?.settings.find((s) => s.key === key)?.value;
+  return (setting("mode") === "expressions" ? "expressions" : "outline") + (setting("language") === "original" ? "-original" : "");
+}
+
+export const summaryPlugin = (s: AppState) => s.plugins.find((p) => p.summarizers?.length && !p.problem);
+export const summaryKey = (s: AppState) => JSON.stringify([s.current?.path, summaryVariant(summaryPlugin(s))]);
+
 export function createSummarySlice(set: Set, get: Get): SummaryState {
-  const put = (path: string, entry: SummaryEntry) => set((s) => ({ summaries: { ...s.summaries, [path]: entry } }));
+  const put = (key: string, entry: SummaryEntry) => set((s) => ({ summaries: { ...s.summaries, [key]: entry } }));
 
   void listen<SummaryProgress>("summary:progress", ({ payload }) => {
-    if (get().summaries[payload.path]?.state === "running") put(payload.path, { state: "running", message: payload.message, done: payload.done, total: payload.total });
+    const run = get().summaryRunning;
+    if (run?.path === payload.path) put(run.key, { state: "running", message: payload.message, done: payload.done, total: payload.total });
   });
 
   return {
     summaries: {},
+    summaryRunning: null,
     summaryOpen: false,
 
     openSummary() {
       const path = get().current?.path;
       if (!path || !get().transcript) return;
       set({ summaryOpen: true });
-      const before = get().summaries[path];
+    },
+
+    loadSummary() {
+      const path = get().current?.path;
+      if (!path || !get().transcript) return;
+      const key = summaryKey(get());
+      const before = get().summaries[key];
       if (before?.state === "running") return;
       // Asked every time it opens: the subtitles may have been corrected, cut or joined, or removed and
       // imported again since, and only the kept copy knows (it says `stale`). What's on screen stays meanwhile.
-      if (!before) put(path, { state: "loading" });
+      const pending: SummaryEntry = before ?? { state: "loading" };
+      if (!before) put(key, pending);
       api.plugins
-        .summary(path)
+        .summary(path, summaryVariant(summaryPlugin(get())))
         .catch(() => null)
         .then((value) => {
-          const now = get().summaries[path]?.state;
-          if (now === "running" || now === "failed") return;
-          put(path, value ? { state: "done", value } : { state: "none" });
+          if (get().summaries[key] !== pending || pending.state === "failed") return;
+          put(key, value ? { state: "done", value } : { state: "none" });
         });
     },
 
@@ -70,17 +88,22 @@ export function createSummarySlice(set: Set, get: Get): SummaryState {
     async makeSummary() {
       const path = get().current?.path;
       if (!path || !featureReady("chat", get().ai, get().local)) return;
+      const key = summaryKey(get());
       // The open correction first, so it's part of what is summarized.
       if (get().editing) await get().saveEdit();
-      const before = get().summaries[path];
+      if (get().summaryRunning || key !== summaryKey(get())) return;
+      const before = get().summaries[key];
       const earlier = before?.state === "done" ? before.value : before?.state === "failed" ? before.value : undefined;
-      put(path, { state: "running", message: "", done: 0, total: 0 });
+      set({ summaryRunning: { path, key } });
+      put(key, { state: "running", message: "", done: 0, total: 0 });
       try {
-        const value = await api.plugins.summarize(path);
-        put(path, { state: "done", value });
+        const value = await api.plugins.summarize(path, summaryVariant(summaryPlugin(get())));
+        put(key, { state: "done", value });
       } catch (e) {
-        if (isCancelled(e)) put(path, earlier ? { state: "done", value: earlier } : { state: "none" });
-        else put(path, { state: "failed", message: String(e), value: earlier });
+        if (isCancelled(e)) put(key, earlier ? { state: "done", value: earlier } : { state: "none" });
+        else put(key, { state: "failed", message: String(e), value: earlier });
+      } finally {
+        set({ summaryRunning: null });
       }
     },
 

@@ -1,8 +1,9 @@
-import { AlertCircle, ChevronRight } from "lucide-react";
+import { AlertCircle, ChevronRight, X } from "lucide-react";
 import { t } from "../lib/i18n";
 import { pathParts } from "../lib/paths";
 import { formatDuration } from "../lib/practice";
 import { useApp } from "../store";
+import { IconButton } from "./ui";
 
 /**
  * The top bar's left: folder › subfolder › the track's name, on one line. The name isn't repeated in
@@ -13,11 +14,12 @@ import { useApp } from "../store";
 export function TrackTitle() {
   const folderName = useApp((s) => s.folder?.name);
   const current = useApp((s) => s.current);
+  const busy = useApp((s) => !!s.rec || !!s.live || !!s.drill);
   const onSample = useApp((s) => !!s.current && s.current.path === s.sample?.path);
   // 句子本 takes the main area over, and the name: its sentences come from any track.
   const book = useApp((s) => s.bookOpen);
   const ms = useApp((s) => s.trackMs);
-  const folders = book ? [] : onSample ? [t("示例")] : [folderName, ...(current?.relDir ? pathParts(current.relDir) : [])].filter(Boolean);
+  const folders = book ? [] : current?.scene ? [t("英语情景对话")] : onSample ? [t("示例")] : [folderName, ...(current?.relDir ? pathParts(current.relDir) : [])].filter(Boolean);
   const name = book ? t("句子本") : current?.name;
   const practised = !book && ms >= 60_000 ? `\n${t("已练")} ${formatDuration(ms)}` : "";
   return (
@@ -38,6 +40,11 @@ export function TrackTitle() {
           <h1 data-tauri-drag-region className="pointer-events-auto min-w-0 truncate text-[13px] font-medium text-fg" title={name + practised}>
             {name}
           </h1>
+          {current?.scene && !book && !folderName && (
+            <IconButton className="pointer-events-auto" disabled={busy} title={t("返回欢迎页")} onClick={useApp.getState().closeScene}>
+              <X />
+            </IconButton>
+          )}
         </>
       )}
     </div>

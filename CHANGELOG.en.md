@@ -4,6 +4,13 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [0.34.0] - 2026-12-26
+
+### Added
+- Pick a role in **Shadow → Role-play** and record replies with your lines hidden. Try three built-in **English dialogues** with synthetic voices.
+- Compare **Pitch** on your recording card or **Listen across tracks** to hear a phrase in different recordings. All four practice options work offline and have individual switches in Settings → Plugins.
+- **Casual contractions** expands common English and Japanese forms under the subtitles. The **Summary and mind map** plugin can now pick up to five useful expressions with situations, variations and links to the original lines.
+
 ## [0.33.0] - 2026-12-26
 
 ### Added

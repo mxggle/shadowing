@@ -66,6 +66,31 @@ pub fn sample_in(dir: &Path, language: &str) -> Option<Track> {
         .next()
 }
 
+/// A separate, read-only list. Leave the learner's selected folder alone.
+fn scenes_in(samples: &Path) -> Option<Vec<Track>> {
+    let dir = library::resolve_inside(samples, &samples.join("scenes"))?;
+    let tracks = library::scan(&dir).ok()?.tracks;
+    Some(
+        tracks
+            .into_iter()
+            .filter(|track| {
+                let audio = Path::new(&track.path);
+                library::is_audio(audio)
+                    && library::resolve_inside(&dir, &audio.with_extension("srt")).is_some()
+            })
+            .collect(),
+    )
+}
+
+#[tauri::command]
+pub fn scene_tracks(state: State<AppState>) -> Vec<Track> {
+    state
+        .samples
+        .as_deref()
+        .and_then(scenes_in)
+        .unwrap_or_default()
+}
+
 #[tauri::command]
 pub fn sample_track(state: State<AppState>, language: String) -> Result<Track, String> {
     state
@@ -84,6 +109,43 @@ pub fn sample_track(state: State<AppState>, language: String) -> Result<Track, S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scene_subtitles_cover_the_decoded_audio_in_order() {
+        let dir =
+            library::canonical(&Path::new(env!("CARGO_MANIFEST_DIR")).join("samples")).unwrap();
+        let tracks = scenes_in(&dir).unwrap();
+        assert_eq!(tracks.len(), 3);
+        for track in tracks {
+            let audio = Path::new(&track.path);
+            let mut decoder = crate::audio::decode::Decoder::open(audio).unwrap();
+            let mut buffer = vec![0.0; decoder.channels * 4096];
+            let mut frames = 0;
+            loop {
+                let read = decoder.read(&mut buffer).unwrap();
+                if read == 0 {
+                    break;
+                }
+                frames += read;
+            }
+            let duration = frames as f64 / f64::from(decoder.sample_rate);
+            let bytes = std::fs::read(audio.with_extension("srt")).unwrap();
+            let lines = crate::subtitles::parse(&crate::subtitles::decode(&bytes)).unwrap();
+            assert_eq!(lines.len(), 6, "{}", track.name);
+            let mut previous = 0.0;
+            for line in lines {
+                assert!(!line.text.trim().is_empty());
+                assert!(previous <= line.start && line.start < line.end);
+                assert!(
+                    line.end <= duration + 0.001,
+                    "{} {line:?} ({duration}s)",
+                    track.name
+                );
+                previous = line.end;
+            }
+            assert!(duration - previous < 1.0, "{}", track.name);
+        }
+    }
 
     #[test]
     fn bundled_samples_have_a_clip_and_its_subtitles() {

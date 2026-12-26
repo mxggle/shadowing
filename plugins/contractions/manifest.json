@@ -1,0 +1,71 @@
+{
+  "id": "contractions",
+  "name": "口语缩略形式",
+  "version": "0.1.0",
+  "protocol": 1,
+  "minAppVersion": "0.14.0",
+  "author": "Shadowing",
+  "description": "在字幕下方列出常见的日语和英语口语缩略形式及其完整写法。只匹配字幕文字，不分析录音。",
+  "main": {
+    "darwin-arm64": "bin/shadowing-contractions",
+    "windows-x86_64": "bin/shadowing-contractions.exe"
+  },
+  "contributes": {
+    "annotators": [{ "id": "expansions", "title": "口语缩略形式" }],
+    "settings": [
+      {
+        "key": "language",
+        "type": "select",
+        "label": "字幕语言",
+        "default": "both",
+        "options": [
+          { "value": "both", "label": "日语和英语" },
+          { "value": "ja", "label": "日语" },
+          { "value": "en", "label": "英语" }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "network": [],
+    "runs": "只在这台电脑上匹配字幕，不联网、不运行别的程序"
+  },
+  "locales": {
+    "zh-Hant": {
+      "口语缩略形式": "口語縮略形式",
+      "在字幕下方列出常见的日语和英语口语缩略形式及其完整写法。只匹配字幕文字，不分析录音。": "在字幕下方列出常見的日語和英語口語縮略形式及其完整寫法。只比對字幕文字，不分析錄音。",
+      "字幕语言": "字幕語言",
+      "日语和英语": "日語和英語",
+      "日语": "日語",
+      "英语": "英語",
+      "只在这台电脑上匹配字幕，不联网、不运行别的程序": "只在這台電腦上比對字幕，不連網、不執行其他程式"
+    },
+    "en": {
+      "口语缩略形式": "Casual contractions",
+      "在字幕下方列出常见的日语和英语口语缩略形式及其完整写法。只匹配字幕文字，不分析录音。": "Shows common Japanese and English contractions and their full forms below each subtitle. Matches written text only and does not analyze audio.",
+      "字幕语言": "Subtitle language",
+      "日语和英语": "Japanese and English",
+      "日语": "Japanese",
+      "英语": "English",
+      "只在这台电脑上匹配字幕，不联网、不运行别的程序": "only match subtitles on this computer, without network access or other programs"
+    },
+    "ja": {
+      "口语缩略形式": "会話の縮約形",
+      "在字幕下方列出常见的日语和英语口语缩略形式及其完整写法。只匹配字幕文字，不分析录音。": "字幕の下に日本語と英語の会話でよく使う縮約形と元の表現を表示します。字幕の文字だけを照合し、音声は解析しません。",
+      "字幕语言": "字幕の言語",
+      "日语和英语": "日本語と英語",
+      "日语": "日本語",
+      "英语": "英語",
+      "只在这台电脑上匹配字幕，不联网、不运行别的程序": "このパソコン上で字幕を照合するだけで、ネット接続やほかのプログラムの実行は行いません"
+    },
+    "ko": {
+      "口语缩略形式": "회화 축약형",
+      "在字幕下方列出常见的日语和英语口语缩略形式及其完整写法。只匹配字幕文字，不分析录音。": "자막 아래에 자주 쓰이는 일본어와 영어 회화 축약형과 원래 표현을 표시합니다. 자막 텍스트만 확인하며 음성은 분석하지 않습니다.",
+      "字幕语言": "자막 언어",
+      "日语和英语": "일본어와 영어",
+      "日语": "일본어",
+      "英语": "영어",
+      "只在这台电脑上匹配字幕，不联网、不运行别的程序": "이 컴퓨터에서 자막만 확인하며 인터넷에 연결하거나 다른 프로그램을 실행하지 않습니다"
+    }
+  }
+}

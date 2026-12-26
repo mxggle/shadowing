@@ -3,7 +3,8 @@
 // with made-up waveforms, and clip playback that only moves the playhead.
 // Paused (record_pause / record_pause_clip), the voice and the clip stand still.
 import { emit } from "@tauri-apps/api/event";
-import type { ClipPart, Finished, Playing, Reading, ReadingPlaying, ReadingWhat, RecordMeta, Take, TakePart } from "../lib/api";
+import type { ClipPart, Finished, Playing, Reading, ReadingPlaying, ReadingWhat, RecordMeta, Take, TakePart, TakeStart, TakeStretch } from "../lib/api";
+import { mockPitch } from "./mockPitch";
 
 const takes = new Map<string, Take[]>();
 const readings = new Map<string, Reading[]>();
@@ -226,11 +227,17 @@ let clipTimer = 0;
 let clipAt = { started: 0, pausedAt: null as number | null };
 /** Pretend two tracks' audio has gone missing, to see the clean-up in the settings. */
 let space = { bytes: 86_400_000, missingTracks: 2, missingBytes: 12_300_000 };
-function play(audio: string, id: string, what: TakePart): Playing {
+function play(audio: string, id: string, what: TakePart, start?: TakeStart | TakeStretch): Playing {
+  const within = start && "original" in start ? start : undefined;
   const take = takes.get(audio)?.find((t) => t.id === id);
   if (!take) throw "这条录音不见了";
   window.clearInterval(clipTimer);
-  const p = parts(take, what);
+  const p: ClipPart[] = within
+    ? [
+        { lane: "original", from: within.original[0], to: within.original[1], clipAt: 0 },
+        { lane: "mine", from: within.mine[0], to: within.mine[1], clipAt: within.original[1] - within.original[0] + 0.25 },
+      ]
+    : parts(take, what);
   const last = p[p.length - 1];
   return { ...startClip(last.clipAt + last.to - last.from), parts: p };
 }
@@ -326,7 +333,12 @@ export async function mockRecord(cmd: string, a: Record<string, never>): Promise
       takes.set(a.audio, (takes.get(a.audio) ?? []).filter((t) => t.id !== a.id));
       return null;
     case "record_play":
-      return play(a.audio, a.id, a.what);
+      return play(a.audio, a.id, a.what, a.start);
+    case "record_pitch": {
+      const take = takes.get(a.audio)?.find((t) => t.id === a.id);
+      if (!take) throw "这条录音不见了";
+      return mockPitch(take);
+    }
     case "record_stop":
       stopClip();
       return null;

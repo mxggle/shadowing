@@ -28,6 +28,8 @@ pub struct Settings {
     pub record_mode: crate::record::Mode,
     /// Play a take back against the original as soon as it's recorded.
     pub record_replay: bool,
+    pub take_pitch: bool,
+    pub disabled_practice_plugins: Vec<String>,
     /// A take played back to its end goes on to the next recorded sentence (off: it stops there).
     pub take_chain: bool,
     /// A whole paragraph: read it on your own, or along with the original.
@@ -121,6 +123,8 @@ impl Default for Settings {
             daily_goals: Vec::new(),
             record_mode: crate::record::Mode::Listen,
             record_replay: true,
+            take_pitch: false,
+            disabled_practice_plugins: Vec::new(),
             take_chain: true,
             paragraph_mode: crate::record::Mode::Read,
             // 听一句说一句 is the easiest to start with.

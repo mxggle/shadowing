@@ -3,7 +3,7 @@
 import { emit } from "@tauri-apps/api/event";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import type { AiConfig, Explanation, Feature, PracticeSession, Preset, SavedExplanation, Section, SentenceEdit, Snapshot, Suggestion, Track, Transcript } from "../lib/api";
-import { fresh, samples, sampleTranscripts } from "./mockSamples";
+import { fresh, samples, sampleTranscripts, scenes } from "./mockSamples";
 import { mockRecord, seedTakes, stopClip } from "./mockRecorder";
 import { mockPlugins } from "./mockPlugins";
 import { mockFolders } from "./mockFolders";
@@ -85,6 +85,7 @@ const transcripts = new Map<string, Transcript>([
 for (const [path, t] of sampleTranscripts) transcripts.set(path, t);
 if (!fresh) seedTakes(tracks[1].path, transcripts.get(tracks[1].path)!.sentences[2]);
 const durationOf = (path: string) =>
+  path.startsWith("/App/samples/scenes/") ? (transcripts.get(path)?.sentences.at(-1)?.end ?? 16) + 0.1 :
   path.startsWith("/App/samples/") ? 32.7 : path.endsWith(".mp4") ? VIDEO_SECS : 180 + tracks.findIndex((t) => t.path === path) * 20;
 
 // AI settings: a trimmed copy of the Rust presets; "bad" as a key fails the test, LM Studio is "not running".
@@ -331,7 +332,7 @@ export function installMockBackend() {
     missingFolder: missing ? root : null,
     folders: known.entries(),
     lastTrack: fresh ? null : tracks[1].path,
-    settings: { rate: 0.85, playMode: "next", seekStep: 5, transcribeLanguage: "", dailyGoals: [{ since: "2026-01-01", minutes: 30 }], recordMode: "listen", recordReplay: true, takeChain: true, paragraphMode: "read", paragraphDrill: false, drillRounds: 3, wordHighlight: true, recordDub: false, importVideo: 0, pictureHeight: 300, pictureLayout: "side", pictureMask: false, maskTop: 0.74, maskBottom: 0.96, pictureHidden: false, annotations: true, paceOn: false, pauseMode: "length", pauseLength: "standard", pauseSeconds: 2, pauseRatio: 1.5, pauseWait: "key", sentenceRepeats: 1, hideText: "show", hideHow: "hide", translation: "show", translateTo: "", bilingualSplit: true, shortcuts: {}, mediaKeys: true, uiLanguage: "", appearance: "system" },
+    settings: { rate: 0.85, playMode: "next", seekStep: 5, transcribeLanguage: "", dailyGoals: [{ since: "2026-01-01", minutes: 30 }], recordMode: "listen", recordReplay: true, takePitch: false, takeChain: true, paragraphMode: "read", paragraphDrill: false, drillRounds: 3, wordHighlight: true, recordDub: false, importVideo: 0, pictureHeight: 300, pictureLayout: "side", pictureMask: false, maskTop: 0.74, maskBottom: 0.96, pictureHidden: false, annotations: true, paceOn: false, pauseMode: "length", pauseLength: "standard", pauseSeconds: 2, pauseRatio: 1.5, pauseWait: "key", sentenceRepeats: 1, hideText: "show", hideHow: "hide", translation: "show", translateTo: "", bilingualSplit: true, shortcuts: {}, mediaKeys: true, uiLanguage: "", appearance: "system" },
     progress: {
       [tracks[0].path]: { position: 178, duration: 180, updatedAt: 0 },
       [tracks[1].path]: { position: 64, duration: 200, updatedAt: 0 },
@@ -390,6 +391,22 @@ export function installMockBackend() {
           return;
         case "player_status":
           return status();
+        case "phrase_search": {
+          const normalize = (text: string) => text.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
+          const needle = normalize(a.query);
+          return (a.paths as string[]).flatMap((path) => {
+            const lines = transcripts.get(path)?.sentences ?? [];
+            const index = lines.findIndex((line) => normalize(line.text).includes(needle));
+            return index < 0 ? [] : [{ path, index, ...lines[index] }];
+          });
+        }
+        case "phrase_preview": {
+          const sentence = transcripts.get(a.path)?.sentences[a.index];
+          if (!sentence || sentence.text !== a.text) throw new Error("The sentence has changed.");
+          return Math.min(30, sentence.end - sentence.start);
+        }
+        case "phrase_stop":
+          return;
         case "transcript_get":
           return transcripts.get(a.path) ?? null;
         case "transcript_import": {
@@ -512,6 +529,8 @@ export function installMockBackend() {
           return aiConfig;
         case "transcribe_start":
           return mockTranscribe(a.path, a.language, a.keep);
+        case "scene_tracks":
+          return scenes;
         case "sample_track":
           return samples[a.language === "ja" ? "ja" : "en"];
         case "guide_save":

@@ -134,3 +134,66 @@ fn real_plugin_import() {
         None => println!("no subtitles (asked for {subtitles:?})"),
     }
 }
+
+/// Build both plugin folders with scripts/build-plugin.sh first. Uses the app's
+/// real process runner, manifests and binaries with an offline AI response.
+#[test]
+#[ignore]
+fn practice_plugin_packages() {
+    let plugins = Path::new(env!("CARGO_MANIFEST_DIR")).join("../plugins");
+    let tmp = tempfile::tempdir().unwrap();
+    let never = AtomicBool::new(false);
+    for id in ["contractions", "summary"] {
+        let dir = env_path("SHADOWING_PRACTICE_PLUGINS", || {
+            plugins.join(id).join("dist")
+        })
+        .join(id);
+        let manifest = Manifest::read(&dir).unwrap();
+        manifest.check(env!("CARGO_PKG_VERSION")).unwrap();
+        assert_eq!(manifest.id, id);
+        let mut plugin =
+            Process::spawn(&dir.join(manifest.program_path().unwrap()), tmp.path()).unwrap();
+        let hello =
+            json!({"protocol":1,"appVersion":env!("CARGO_PKG_VERSION"),"dataDir":tmp.path()});
+        let info = plugin
+            .call("initialize", hello, &never, &mut |_, _| {})
+            .unwrap();
+        assert_eq!(info["version"], manifest.version);
+        if id == "contractions" {
+            let lines = json!({"texts":["We're out of oat milk.", "やっちゃった"]});
+            let reply = plugin
+                .call("annotate/run", lines, &never, &mut |_, _| {})
+                .unwrap();
+            assert_eq!(reply["results"][0]["below"], "We're → we are");
+            assert_eq!(
+                reply["results"][1]["below"],
+                "やっちゃった → やってしまった"
+            );
+        } else {
+            assert!(manifest.permissions.ai);
+            let params = json!({"settings":{"mode":"expressions"},
+                "sentences":[{"text":"Coffee?"},{"text":"For here or to go?"}]});
+            let reply = plugin
+                .call_serving(
+                    "summarize/run",
+                    params,
+                    &never,
+                    &mut |_, _| {},
+                    &mut |method, _| {
+                        assert_eq!(method, "ai/chat");
+                        let response = json!({"expressions":[{
+                            "at":1, "quote":"to go", "situation":"Ordering at a café",
+                            "variation":"A latte to go, please."
+                        }]});
+                        Ok(json!({"text":response.to_string()}))
+                    },
+                )
+                .unwrap();
+            assert_eq!(reply["points"][0]["at"], 1);
+            assert!(reply["points"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("to go"));
+        }
+    }
+}

@@ -45,7 +45,7 @@ fn text<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
 }
 
 /// A list, keeping the items that read (a broken one doesn't lose the others).
-fn list<'de, D: Deserializer<'de>, T: serde::de::DeserializeOwned>(
+pub(crate) fn list<'de, D: Deserializer<'de>, T: serde::de::DeserializeOwned>(
     d: D,
 ) -> Result<Vec<T>, D::Error> {
     Ok(match Value::deserialize(d)? {

@@ -154,6 +154,18 @@ describe("site-sync", () => {
     });
   });
 
+  it("updates the description and translations when a plugin gains a new mode", () => {
+    const list = { version: 1, plugins: [{ id: "summary", name: "总结", description: "旧介绍", version: "0.1.0" }] };
+    const release = { tagName: "v0.34.0", assets: [{ name: "Shadowing-Summary-plugin-0.2.0-macos-arm64.zip", size: 10, digest: `sha256:${"a".repeat(64)}` }] };
+    const manifest = {
+      id: "summary", version: "0.2.0", minAppVersion: "0.34.0", description: "总结和表达",
+      locales: { en: { 总结和表达: "Summary and expressions", 生成内容: "Generate" } },
+    };
+    const out = syncPlugins(list, release, { Summary: { folder: "summary", manifest } }, "2026-12-26");
+    expect(out.plugins[0]).toMatchObject({ description: manifest.description, version: "0.2.0", minAppVersion: "0.34.0" });
+    expect(out.plugins[0].locales).toEqual({ en: { 总结和表达: "Summary and expressions" } });
+  });
+
   it("lists what a new importer plugin imports and the links it takes", () => {
     const release = { tagName: "v0.23.0", assets: [{ name: "Shadowing-Podcast-plugin-0.1.0-macos-arm64.zip", size: 9, digest: `sha256:${"b".repeat(64)}` }] };
     const manifest = {

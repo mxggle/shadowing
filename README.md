@@ -26,6 +26,20 @@ The interface is in English, Simplified Chinese, Traditional Chinese, Japanese o
   While the audio plays, your recordings unfold under each sentence like lyrics.
 - With AirPods or other Bluetooth headphones, it records with the Mac's built-in mic so your headphones keep full audio quality.
 
+## Practice plugins
+
+Four offline practice options are on by default. Switch them individually in **Settings → Plugins → Built-in practice plugins**.
+
+- Open **English dialogues** for three short conversations with two synthetic voices. Order coffee, reschedule lunch or find the airport train.
+- Choose **Shadow → Role-play** on any transcript with at least two lines. Pick your role, listen to your partner and click **Record once** to reply. Reveal your line if you need a hint, then replay the conversation with your own takes.
+- Switch a recorded sentence to **Pitch** to compare the two voices’ rises and falls. Click a word to hear both versions.
+- Use **Listen across tracks** in the sidebar to search subtitles in your folder. Listen to one sentence per track before revealing the text. With no folder open, try “to” in the bundled dialogues.
+
+Install or update the two subtitle plugins in **Settings → Plugins**. Five useful expressions requires Shadowing 0.34.0 or later.
+
+- **Casual contractions** expands common English and Japanese forms under the text, such as “we’re → we are” and “やっちゃった → やってしまった”. It reads subtitles offline.
+- **Summary and mind map** adds **Five useful expressions** in version 0.2.0. Open it from the subtitles’ ⋯ menu to get up to five quotes with situations and variations. Click a quote to hear its source sentence. The app sends the subtitles to your configured Explanations AI service and keeps the key private.
+
 ## Import from a link (plugins)
 
 - Plugins add new ways to bring audio in. Copy a link, press `⌘V` in the app, pick the subtitles and a folder, and download:
@@ -38,9 +52,6 @@ The interface is in English, Simplified Chinese, Traditional Chinese, Japanese o
   one click installs or updates one. Paste a link no installed plugin can import and the import sheet offers the plugin that can.
   A plugin is installed only when its download matches the size and SHA-256 in the directory. The zips are also attached to each
   [release](../../releases) for Settings → Plugins → Install from folder. To write your own, see [docs/plugin-dev.md](docs/plugin-dev.md).
-- **Summary and mind map** (plugin): turns a whole episode's subtitles into a short summary, key points and a mind map;
-  click any item to play from its sentence. It uses the AI service you set up for explanations: the app sends the subtitles there,
-  and the plugin never sees your key. Open it from the subtitles' ⋯.
 - Plugins are programs that run on your Mac: only install plugins you trust, and only download content you have the right to use.
 
 ## Player

@@ -153,7 +153,10 @@ export function createTranscriptSlice(
 
     async loadTranscript(path) {
       const transcript = await api.getTranscript(path).catch(() => null);
-      forCurrent(path, transcript);
+      // The bundled English scenes alternate voices by design. Keep A/B stable
+      // even when practising a range that starts partway through the script.
+      const scene = get().current?.scene && transcript?.source === "sidecar";
+      forCurrent(path, scene ? { ...transcript, sentences: transcript.sentences.map((s, i) => ({ ...s, speaker: i % 2 })) } : transcript);
       if (transcript) void get().loadExplanations(path);
     },
 

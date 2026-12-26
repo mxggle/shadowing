@@ -14,6 +14,7 @@ use crate::ai::{self, Target};
 use crate::{transcript, AppState};
 use serde::Serialize;
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -47,8 +48,34 @@ fn summarizer(state: &AppState) -> Option<(Installed, String)> {
     })
 }
 
-fn dir(state: &AppState) -> std::path::PathBuf {
-    state.data_dir().join("summaries")
+// These are fixed directory names. The default keeps pre-0.2 summaries in place.
+const VARIANTS: [&str; 4] = [
+    "outline",
+    "outline-original",
+    "expressions",
+    "expressions-original",
+];
+
+fn settings_for(state: &AppState, plugin: &Installed) -> HashMap<String, Value> {
+    state.read(|s| {
+        let saved = s.plugins.get(&plugin.manifest.id).map(|p| &p.settings);
+        options::values(&plugin.manifest.contributes.settings, saved)
+    })
+}
+
+fn variant(settings: &HashMap<String, Value>) -> &'static str {
+    let expressions = settings.get("mode").and_then(Value::as_str) == Some("expressions");
+    let original = settings.get("language").and_then(Value::as_str) == Some("original");
+    VARIANTS[usize::from(expressions) * 2 + usize::from(original)]
+}
+
+fn cache_dir(root: &std::path::Path, variant: &str) -> std::path::PathBuf {
+    let dir = root.join("summaries");
+    if variant == "outline" {
+        dir
+    } else {
+        dir.join(variant)
+    }
 }
 
 /// What the plugin asked for in an `ai/chat` request, checked.
@@ -131,6 +158,7 @@ pub async fn plugins_summarize(
     secrets: State<'_, Secrets>,
     running: State<'_, Summarizing>,
     path: String,
+    expected: Option<String>,
 ) -> Result<Summary, String> {
     let audio = state.audio(&path)?.to_string_lossy().into_owned();
     let transcript = transcript::for_track(&state, &path)?.ok_or(crate::i18n::pick(
@@ -141,6 +169,13 @@ pub async fn plugins_summarize(
         "没有装能总结的插件",
         "No plugin that summarizes is installed",
     ))?;
+    // Snapshot the options before any await. A setting changed in another view
+    // must never put a result under the wrong in-memory key.
+    let settings = settings_for(&state, &plugin);
+    let variant = variant(&settings);
+    if expected.as_deref().is_some_and(|v| v != variant) {
+        return Err(crate::transcribe::cancelled_error());
+    }
     let (target, model) = ai::chat_target(&state, &secrets).await?;
     let source = format!(
         "{}{} · {model}",
@@ -157,10 +192,6 @@ pub async fn plugins_summarize(
         earlier.store(true, Ordering::Relaxed);
     }
     let lang = crate::i18n::current();
-    let settings = state.read(|s| {
-        let saved = s.plugins.get(&plugin.manifest.id).map(|p| &p.settings);
-        options::values(&plugin.manifest.contributes.settings, saved)
-    });
     let title = std::path::Path::new(&audio)
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
@@ -235,7 +266,12 @@ pub async fn plugins_summarize(
         stale: false,
     };
     let state = app.state::<AppState>();
-    if let Err(e) = summary::save(&dir(&state), &audio, sentences, &made) {
+    if let Err(e) = summary::save(
+        &cache_dir(&state.data_dir(), variant),
+        &audio,
+        sentences,
+        &made,
+    ) {
         eprintln!("could not keep the summary: {e}");
     }
     Ok(made)
@@ -250,22 +286,64 @@ pub fn plugins_summarize_cancel(running: State<Summarizing>) {
 
 /// The summary kept for a track, if one was made.
 #[tauri::command]
-pub fn plugins_summary(state: State<AppState>, path: String) -> Result<Option<Summary>, String> {
+pub fn plugins_summary(
+    state: State<AppState>,
+    path: String,
+    expected: Option<String>,
+) -> Result<Option<Summary>, String> {
     let audio = state.audio(&path)?.to_string_lossy().into_owned();
     let Some(transcript) = transcript::for_track(&state, &path)? else {
         return Ok(None);
     };
-    Ok(summary::load(&dir(&state), &audio, &transcript.sentences))
+    let settings = summarizer(&state)
+        .map(|(plugin, _)| settings_for(&state, &plugin))
+        .unwrap_or_default();
+    let variant = variant(&settings);
+    if expected.as_deref().is_some_and(|v| v != variant) {
+        return Ok(None);
+    }
+    Ok(summary::load(
+        &cache_dir(&state.data_dir(), variant),
+        &audio,
+        &transcript.sentences,
+    ))
 }
 
 /// Forgets a track's summary (its transcript was removed).
 pub fn forget(state: &AppState, audio: &str) {
-    let _ = summary::remove(&dir(state), audio);
+    for variant in VARIANTS {
+        let _ = summary::remove(&cache_dir(&state.data_dir(), variant), audio);
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keeps_legacy_summaries_and_separates_mode_and_language() {
+        let root = tempfile::tempdir().unwrap();
+        assert_eq!(
+            cache_dir(root.path(), variant(&HashMap::new())),
+            root.path().join("summaries")
+        );
+        for mode in ["outline", "expressions"] {
+            for language in ["interface", "original"] {
+                let opts = HashMap::from([
+                    ("mode".into(), json!(mode)),
+                    ("language".into(), json!(language)),
+                ]);
+                let dir = cache_dir(root.path(), variant(&opts));
+                assert_eq!(summary::load(&dir, "track", &[]), None);
+                let result = Summary {
+                    title: format!("{mode}-{language}"),
+                    ..Default::default()
+                };
+                summary::save(&dir, "track", &[], &result).unwrap();
+                assert_eq!(summary::load(&dir, "track", &[]), Some(result));
+            }
+        }
+    }
 
     #[test]
     fn checks_what_the_plugin_asks_the_ai() {

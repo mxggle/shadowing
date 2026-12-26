@@ -119,7 +119,7 @@ export function BookView() {
 
 /** One sentence of the book: what it says (unless hidden), where it's from and when it comes back. */
 function EntryRow({ entry, current, today }: { entry: BookEntry; current: boolean; today: string }) {
-  const track = useApp((s) => s.folder?.tracks.find((x) => x.path === entry.audio));
+  const track = useApp((s) => s.scenes.find((x) => x.path === entry.audio) ?? s.folder?.tracks.find((x) => x.path === entry.audio));
   // Not in the open folder: another folder opened before may hold it (shadowing it switches there).
   const folders = useApp((s) => s.folders);
   const elsewhere = useMemo(() => (track ? null : folderHolding(folders, entry.audio)), [track, folders, entry.audio]);

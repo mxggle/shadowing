@@ -15,6 +15,7 @@ mod local;
 mod lrc;
 mod media;
 mod nowplaying;
+mod phrase_search;
 mod plugins;
 mod practice;
 mod proofread;
@@ -387,6 +388,7 @@ pub fn run() {
                 practice,
             });
             app.manage(audio::Player::new(sink));
+            app.manage(phrase_search::Previews::default());
             app.manage(record::Recorder::default());
             app.manage(record::listen::Listener::default());
             // Videos' pictures for the webview: only videos it may play (src/media.rs).
@@ -418,6 +420,7 @@ pub fn run() {
             book::book_get,
             book::book_save,
             guide::sample_track,
+            guide::scene_tracks,
             ai::ai_get,
             ai::ai_choose,
             ai::ai_set_base_url,
@@ -437,6 +440,9 @@ pub fn run() {
             transcribe::commands::transcribe_start,
             transcribe::commands::transcribe_cancel,
             transcribe::commands::transcribe_running,
+            phrase_search::phrase_search,
+            phrase_search::phrase_preview,
+            phrase_search::phrase_stop,
             transcript::transcript_get,
             transcript::transcript_import,
             transcript::transcript_remove,
@@ -508,6 +514,7 @@ pub fn run() {
             record::commands::record_takes,
             record::commands::record_delete,
             record::commands::record_play,
+            record::commands::record_pitch,
             record::commands::record_stop,
             record::commands::record_pause_clip
         ])

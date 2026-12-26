@@ -3,6 +3,7 @@
 //! and put the answers for the parts back together (here), and reading the
 //! service's answers, which aren't always clean JSON (reply.rs).
 
+pub mod expressions;
 pub mod prompt;
 pub mod reply;
 pub mod words;

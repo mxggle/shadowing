@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:02,310
+Hi there! What can I get you?
+
+2
+00:00:02,395 --> 00:00:05,305
+Could I get a small latte, please?
+
+3
+00:00:05,390 --> 00:00:07,340
+For here or to go?
+
+4
+00:00:07,425 --> 00:00:10,585
+To go, please. With oat milk, if you have it.
+
+5
+00:00:10,670 --> 00:00:13,540
+We're out of oat milk. Is soy okay?
+
+6
+00:00:13,625 --> 00:00:15,765
+Sure, that works. Thanks!

@@ -57,6 +57,7 @@ jobs:
             plugins/furigana
             plugins/podcast
             plugins/summary
+            plugins/contractions
           key: installer
 
       - name: Version

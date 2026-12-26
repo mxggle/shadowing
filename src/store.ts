@@ -104,6 +104,7 @@ export interface AppState extends TranscriptState, CorrectState, ReshapeState, P
   setShortcuts(shortcuts: Record<string, string>): void;
   /** 媒体键 on or off (hooks/useMediaKeys.ts lets go of them when off). */
   setMediaKeys(on: boolean): void;
+  setPracticePlugin(id: import("./lib/practicePlugins").PracticePlugin, enabled: boolean): void;
   setTranscribeLanguage(language: string): void;
   cycleLoop(): void;
   clearLoop(): void;
@@ -278,7 +279,7 @@ export const useApp = create<AppState>((set, get) => {
     folder: null,
     missingFolder: null,
     progress: {},
-    settings: { rate: 1, playMode: "next", seekStep: SEEK_STEP_DEFAULT, transcribeLanguage: "", dailyGoals: [], recordMode: "listen", recordReplay: true, takeChain: true, paragraphMode: "read", paragraphDrill: true, drillRounds: 3, wordHighlight: true, recordDub: false, importVideo: 0, pictureHeight: 300, pictureLayout: "side", pictureMask: false, maskTop: 0.74, maskBottom: 0.96, pictureHidden: false, annotations: true, paceOn: false, pauseMode: "length", pauseLength: "standard", pauseSeconds: 2, pauseRatio: 1.5, pauseWait: "key", sentenceRepeats: 1, hideText: "show", hideHow: "hide", translation: "show", translateTo: "", bilingualSplit: true, shortcuts: {}, mediaKeys: true, uiLanguage: "", appearance: "system" },
+    settings: { rate: 1, playMode: "next", seekStep: SEEK_STEP_DEFAULT, transcribeLanguage: "", dailyGoals: [], recordMode: "listen", recordReplay: true, takePitch: false, takeChain: true, paragraphMode: "read", paragraphDrill: true, drillRounds: 3, wordHighlight: true, recordDub: false, importVideo: 0, pictureHeight: 300, pictureLayout: "side", pictureMask: false, maskTop: 0.74, maskBottom: 0.96, pictureHidden: false, annotations: true, paceOn: false, pauseMode: "length", pauseLength: "standard", pauseSeconds: 2, pauseRatio: 1.5, pauseWait: "key", sentenceRepeats: 1, hideText: "show", hideHow: "hide", translation: "show", translateTo: "", bilingualSplit: true, shortcuts: {}, mediaKeys: true, uiLanguage: "", appearance: "system" },
     current: null,
     playing: false,
     time: 0,
@@ -336,6 +337,7 @@ export const useApp = create<AppState>((set, get) => {
         download: local.downloading ? { state: "running", id: local.downloading, done: 0, total: 0 } : null,
       });
       engine.setRate(snap.settings.rate);
+      void api.sceneTracks().then((scenes) => set({ scenes })).catch(() => set({ scenes: [] }));
       void get().restoreJob();
       get().watchImports();
       void get().refreshToday();
@@ -435,7 +437,7 @@ export const useApp = create<AppState>((set, get) => {
       void get().loadTakes(track.path);
       void get().loadReadings(track.path);
       void engine.load(track.path, start, autoplay).then(() => engine.setRate(get().settings.rate));
-      void api.setLastTrack(track.path);
+      if (!track.scene) void api.setLastTrack(track.path);
     },
 
     toggle() {
@@ -511,6 +513,13 @@ export const useApp = create<AppState>((set, get) => {
 
     setShortcuts(shortcuts) {
       persistSettings({ shortcuts });
+    },
+
+    setPracticePlugin(id, enabled) {
+      const disabled = new Set(get().settings.disabledPracticePlugins);
+      if (enabled) disabled.delete(id);
+      else disabled.add(id);
+      persistSettings({ disabledPracticePlugins: [...disabled] });
     },
 
     setMediaKeys(mediaKeys) {

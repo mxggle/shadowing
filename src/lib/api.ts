@@ -1,5 +1,6 @@
 // The only module that talks to Rust. Everything else imports from here.
 import { invoke } from "@tauri-apps/api/core";
+import type { TakePitch } from "./pitch";
 import type { PlayMode } from "../audio/logic";
 import type { Lang, LangSetting } from "./i18n";
 import type { NowPlaying } from "./mediaKeys";
@@ -17,6 +18,8 @@ export type PictureLayout = "stack" | "side" | "theater";
 export type Appearance = "system" | "light" | "dark";
 
 export interface Track {
+  /** Bundled dialogue lesson, opened outside the current folder. */
+  scene?: boolean;
   path: string;
   name: string;
   relDir: string;
@@ -29,6 +32,14 @@ let mediaBase = "";
 export const setMediaBase = (base: string) => void (mediaBase = base);
 /** Where a video's `<video>` loads it from: only videos in the open folder are served. */
 export const mediaUrl = (path: string) => `${mediaBase}/${encodeURIComponent(path)}`;
+
+export interface PhraseHit {
+  path: string;
+  index: number;
+  text: string;
+  start: number;
+  end: number;
+}
 
 export interface FolderListing {
   root: string;
@@ -72,6 +83,8 @@ export interface Settings {
   recordMode: RecordMode;
   /** Play the take back (against the original) as soon as it's recorded. */
   recordReplay: boolean;
+  takePitch: boolean;
+  disabledPracticePlugins?: string[];
   /** A take played back to its end goes on to the next recorded sentence. */
   takeChain: boolean;
   /** A whole paragraph: read it on your own, or along with the original… */
@@ -224,6 +237,12 @@ export type TakePart = "original" | "mine" | "compare" | "together";
 export interface TakeStart {
   lane: "original" | "mine";
   at: number;
+}
+
+/** A stretch of each voice in a take's file (seconds), played one after the other. */
+export interface TakeStretch {
+  original: [number, number];
+  mine: [number, number];
 }
 
 /** `clipAt` seconds into a playing clip, the take from `from` to `to` is heard on `lane`. */
@@ -711,7 +730,11 @@ export const api = {
   setBilingualSplit: (split: boolean) => invoke<void>("set_bilingual_split", { split }),
   saveGuide: (guide: Guide) => invoke<void>("guide_save", { guide }),
   /** The bundled practice clip (Japanese for "ja", English otherwise), with its subtitles beside it. */
+  sceneTracks: async (): Promise<Track[]> => (await invoke<Track[]>("scene_tracks")).map((track) => ({ ...track, scene: true })),
   sampleTrack: (language: string) => invoke<Track>("sample_track", { language }),
+  phraseSearch: (paths: string[], query: string) => invoke<PhraseHit[]>("phrase_search", { paths, query }),
+  phrasePreview: ({ path, index, text }: PhraseHit) => invoke<number>("phrase_preview", { path, index, text }),
+  phraseStop: () => invoke<void>("phrase_stop"),
   getTranscript: (path: string) => invoke<Transcript | null>("transcript_get", { path }),
   /** Opens the file picker; null when cancelled. */
   importTranscript: (path: string) => invoke<Transcript | null>("transcript_import", { path }),
@@ -814,7 +837,8 @@ export const api = {
     takes: (audio: string) => invoke<Take[]>("record_takes", { audio }),
     remove: (audio: string, id: string) => invoke<void>("record_delete", { audio, id }),
     /** Plays over the paused track; position arrives as `recorder:clip`. */
-    play: (audio: string, id: string, what: TakePart, start?: TakeStart) => invoke<Playing>("record_play", { audio, id, what, start: start ?? null }),
+    play: (audio: string, id: string, what: TakePart, start?: TakeStart | TakeStretch) => invoke<Playing>("record_play", { audio, id, what, start: start ?? null }),
+    pitch: (audio: string, id: string) => invoke<TakePitch>("record_pitch", { audio, id }),
     stop: () => invoke<void>("record_stop"),
     /** Pauses a take or reading playing back where it is, or lets it go on. */
     pauseClip: (paused: boolean) => invoke<void>("record_pause_clip", { paused }),
@@ -864,10 +888,10 @@ export const api = {
     remove: (id: string) => invoke<PluginInfo[]>("plugins_remove", { id }),
     setSetting: (id: string, key: string, value: string | boolean) => invoke<PluginInfo[]>("plugins_set_setting", { id, key, value }),
     /** The summarizing plugin's summary, key points and mind map of a track (asks the AI; progress: `summary:progress`). */
-    summarize: (path: string) => invoke<Summary>("plugins_summarize", { path }),
+    summarize: (path: string, expected: string) => invoke<Summary>("plugins_summarize", { path, expected }),
     summarizeCancel: () => invoke<void>("plugins_summarize_cancel"),
     /** The summary kept for a track, if one was made. */
-    summary: (path: string) => invoke<Summary | null>("plugins_summary", { path }),
+    summary: (path: string, expected: string) => invoke<Summary | null>("plugins_summary", { path, expected }),
     /** What the annotating plugins mark on each sentence (empty when none does). */
     annotate: (texts: string[]) => invoke<Annotation[]>("plugins_annotate", { texts }),
   },

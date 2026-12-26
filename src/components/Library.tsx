@@ -8,6 +8,8 @@ import { isWindows, shortcut } from "../lib/platform";
 import { useApp } from "../store";
 import { AddMenu } from "./AddMenu";
 import { FolderSwitcher } from "./FolderSwitcher";
+import { PhraseButton } from "./PhraseListening";
+import { SceneButton } from "./Scenes";
 import { BookShelfRow } from "./Book";
 import { DownloadRow } from "./ImportLink";
 import { Button, IconButton } from "./ui";
@@ -43,7 +45,7 @@ function NoFolder() {
       <div data-tauri-drag-region className={`flex h-[52px] shrink-0 items-center justify-end pr-2.5 ${BAR_START}`}>
         <ShelfToggle />
       </div>
-      <div className="flex flex-col items-start gap-3 px-5 pt-3">
+      <div className="flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto px-5 pt-3">
         <p className="text-[13px] leading-relaxed text-muted">
           {t("你的音频会列在这里。")}
           <br />
@@ -53,6 +55,9 @@ function NoFolder() {
           <FolderOpen size={15} strokeWidth={1.8} /> {t("打开文件夹")}
         </Button>
       </div>
+      <SceneButton />
+      <PhraseButton />
+      <BookShelfRow />
     </aside>
   );
 }
@@ -146,6 +151,8 @@ function FolderView({ folder }: { folder: FolderListing }) {
           );
         })}
       </div>
+      <SceneButton />
+      <PhraseButton />
       <BookShelfRow />
     </aside>
   );

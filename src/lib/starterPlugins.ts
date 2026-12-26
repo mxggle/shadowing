@@ -42,6 +42,9 @@ export function starterName(id: string, fallback: string): string {
 }
 
 export function blurb(p: Pick<CatalogPlugin, "id" | "name" | "description">): { name: string; text: string } {
+  // An installed summary plugin translates its own description and knows
+  // which generation modes it offers. Older builds only have the outline.
+  if (p.id === "summary" && "settings" in p && p.description) return { name: p.name, text: p.description };
   const own = BLURBS[p.id];
   return own ? { name: t(own[0]), text: t(own[1]) } : { name: p.name, text: p.description };
 }

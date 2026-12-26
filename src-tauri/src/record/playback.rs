@@ -39,6 +39,49 @@ pub enum Lane {
     Both,
 }
 
+/// A stretch of each voice (seconds in the take's file), played one after the other.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct Within {
+    pub original: (f64, f64),
+    pub mine: (f64, f64),
+}
+
+/// Silence between the two stretches of `Within`: short, they're heard as a pair.
+const STRETCH_GAP_SECS: f64 = 0.25;
+
+/// Either seek on a waveform or compare a pair of word-sized stretches.
+#[derive(Deserialize)]
+#[serde(untagged)]
+pub enum Selection {
+    Seek(Start),
+    Stretch(Within),
+}
+
+fn stretches(take: &Take, w: Within) -> Vec<Part> {
+    let inside = |(a, b): (f64, f64), (lo, hi): (f64, f64)| {
+        let from = a.clamp(lo, hi);
+        (from, b.clamp(from, hi))
+    };
+    let (from, to) = inside(w.original, take.original);
+    let original = Part {
+        lane: Lane::Original,
+        from,
+        to,
+        clip_at: 0.0,
+    };
+    let clip_at = to - from + STRETCH_GAP_SECS;
+    let (from, to) = inside(w.mine, take.mine);
+    vec![
+        original,
+        Part {
+            lane: Lane::Mine,
+            from,
+            to,
+            clip_at,
+        },
+    ]
+}
+
 /// `clip_at` seconds into the clip, the file from `from` to `to` is heard on `lane`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -182,7 +225,7 @@ pub fn play(
     audio: &str,
     id: &str,
     what: What,
-    start: Option<Start>,
+    start: Option<Selection>,
 ) -> Result<Playing, String> {
     let take = saved::list(root, audio)
         .into_iter()
@@ -190,7 +233,8 @@ pub fn play(
         .ok_or(saved::take_gone())?;
     let (left, right) = sound(root, audio, &take)?;
     let parts = match start {
-        Some(start) => from_start(parts(&take, what), start),
+        Some(Selection::Stretch(w)) => stretches(&take, w),
+        Some(Selection::Seek(start)) => from_start(parts(&take, what), start),
         None => parts(&take, what),
     };
     let samples = render(&left, &right, &parts);
@@ -359,6 +403,39 @@ mod tests {
         assert_eq!(out[at(0.2)], 0.5);
         assert_eq!(out[at(0.7)], 0.0, "the gap");
         assert_eq!(out[at(1.2)], -0.25);
+    }
+
+    #[test]
+    fn selection_accepts_existing_waveform_seeks_and_pitch_comparisons() {
+        let parse = |json: &str| serde_json::from_str::<Selection>(json).unwrap();
+        assert!(matches!(
+            parse(r#"{"lane":"mine","at":0.25}"#),
+            Selection::Seek(_)
+        ));
+        assert!(matches!(
+            parse(r#"{"original":[0.1,0.2],"mine":[1.0,1.1]}"#),
+            Selection::Stretch(_)
+        ));
+    }
+
+    #[test]
+    fn a_stretch_plays_the_original_then_you_inside_each_voice() {
+        let w = Within {
+            original: (0.05, 0.3),
+            mine: (1.2, 2.5),
+        };
+        let p = stretches(&take(), w);
+        assert_eq!(
+            (p[0].lane, p[0].from, p[0].to),
+            (Lane::Original, 0.1, 0.3),
+            "kept inside the original"
+        );
+        assert_eq!(
+            (p[1].lane, p[1].from, p[1].to),
+            (Lane::Mine, 1.2, 1.9),
+            "and inside you"
+        );
+        assert!((p[1].clip_at - 0.45).abs() < 1e-9, "after a short gap");
     }
 
     #[test]

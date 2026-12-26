@@ -23,6 +23,7 @@ mod hold;
 pub mod listen;
 mod mic;
 pub(crate) mod original;
+mod pitch;
 mod playback;
 mod reading;
 // Manual, macOS only (`say` plays the learner).

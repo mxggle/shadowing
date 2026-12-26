@@ -5,6 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import { api, devLog, type ImportStatus } from "../lib/api";
 import { debugEngine, useApp } from "../store";
 import { aiScenario } from "./smokeAi";
+import { practiceScenario } from "./smokePractice";
 import { videoScenario } from "./smokeVideo";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -40,6 +41,8 @@ async function scenario() {
   const engine = debugEngine!;
   const rust = async () => (await engine.statusNow()).time;
   engine.setVolume(0.05);
+  // A dedicated empty smoke folder runs only the bundled, offline practice checks.
+  if (app().folder?.name === "shadowing-smoke-practice") return practiceScenario({ check, waitFor });
   const tracks = app().folder?.tracks ?? [];
   devLog(`smoke: ${tracks.length} tracks: ${tracks.map((t) => `${t.relDir}/${t.name}`).join(" | ")}`);
   const kinds = tracks.map((t) => t.kind).join(",");
@@ -284,6 +287,8 @@ async function scenario() {
 
   // Videos: the picture follows the sound; the local server gives out only videos in the folder (smokeVideo.ts).
   await videoScenario({ check, waitFor, tracks });
+
+  await practiceScenario({ check, waitFor });
 
   // 12. The bundled practice clip plays from inside the app with its subtitles; a trial run isn't saved.
   const sample = await api.sampleTrack("ja");

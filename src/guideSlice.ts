@@ -65,6 +65,9 @@ export interface GuideState {
   welcomeStep: number;
   /** The sample clip while practising on it. */
   sample: Track | null;
+  /** Bundled lessons stay reachable from the sentence book even without a folder. */
+  scenes: Track[];
+  closeScene(): void;
   practicing: boolean;
   wizardOpen: boolean;
   /** A tip currently on screen. */
@@ -106,10 +109,21 @@ export function createGuideSlice(set: Set, get: Get, engine: AudioEngine): Guide
   /** Sentences recorded with their own mic button on this track, this session. */
   let solo = { path: "", at: [] as number[] };
 
+  function leaveSample() {
+    get().cancelTake();
+    get().stopTake();
+    get().cancelReading();
+    get().stopReadingPlayback();
+    get().paceReset();
+    engine.unload();
+    set({ rec: null, live: null, takes: [], readings: [], recordAt: null, current: null, playing: false, time: 0, duration: 0, loop: NO_LOOP, repeats: 0, transcript: null, loopSentence: null, loopSection: null });
+  }
+
   return {
     guide: { welcomed: false, language: "", practiced: false, tips: [], seenVersion: "" },
     welcomeStep: 0,
     sample: null,
+    scenes: [],
     practicing: false,
     wizardOpen: false,
     hint: null,
@@ -133,19 +147,20 @@ export function createGuideSlice(set: Set, get: Get, engine: AudioEngine): Guide
       }
     },
 
+    closeScene() {
+      const s = get();
+      if (!s.current?.scene || s.rec || s.live || s.drill) return;
+      s.setBookOpen(false);
+      leaveSample();
+    },
+
     endPractice() {
       const { sample, current } = get();
       set({ practicing: false });
       get().saveGuide({ practiced: true });
       if (!current || current.path !== sample?.path) return;
       // Leave the sample: nothing plays and the library (or welcome screen) shows again.
-      get().cancelTake();
-      get().stopTake();
-      get().cancelReading();
-      get().stopReadingPlayback();
-      get().paceReset();
-      engine.unload();
-      set({ rec: null, live: null, takes: [], readings: [], recordAt: null, current: null, playing: false, time: 0, duration: 0, loop: NO_LOOP, repeats: 0, transcript: null, loopSentence: null, loopSection: null });
+      leaveSample();
       void api.setLastTrack(null);
     },
 

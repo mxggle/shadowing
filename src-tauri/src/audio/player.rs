@@ -279,6 +279,11 @@ impl Player {
         self.cmd.send(Cmd::Clip(None))
     }
 
+    /// Check the id on the audio thread, after any queued clip replacements.
+    pub fn stop_clip_if(&self, id: u64) -> Result<(), String> {
+        self.cmd.send(Cmd::StopClip(id))
+    }
+
     /// Pauses the clip playing (where it is) or lets it go on.
     pub fn hold_clip(&self, on: bool) -> Result<(), String> {
         self.cmd.send(Cmd::HoldClip(on))

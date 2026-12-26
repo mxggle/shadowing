@@ -167,15 +167,16 @@ export function syncPlugins(list, release, manifests, today) {
     const z = zips[p.id];
     if (!z || p.version === z.manifest.version) return p;
     const { match } = importers(z.manifest);
-    return {
+    const entry = {
       ...p,
+      description: z.manifest.description?.slice(0, 200) ?? p.description,
       version: z.manifest.version,
       minAppVersion: z.manifest.minAppVersion ?? p.minAppVersion,
       released: today,
       ...(match.length ? { match } : {}),
       packages: z.packages,
-      ...locales(p, z.manifest),
     };
+    return { ...entry, ...locales(entry, z.manifest) };
   });
   for (const [id, z] of Object.entries(zips)) {
     if (plugins.some((p) => p.id === id)) continue;

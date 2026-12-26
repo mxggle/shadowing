@@ -25,3 +25,21 @@ export const sampleTranscripts: [string, Transcript][] = Object.entries(samples)
   track.path,
   { source: "sidecar", origin: `${track.name}.srt`, sentences: sampleLines[lang].map(([start, end, text]) => ({ start, end, text })) },
 ]);
+
+// Read the actual scene scripts so UI practice follows the same turns as the native player.
+const scripts = import.meta.glob<string>("../../src-tauri/samples/scenes/*.srt", { query: "?raw", import: "default", eager: true });
+const seconds = (stamp: string) => {
+  const [h, m, s] = stamp.replace(",", ".").split(":").map(Number);
+  return h * 3600 + m * 60 + s;
+};
+export const scenes: Track[] = Object.keys(scripts).sort().map((file) => {
+  const name = file.split("/").at(-1)!.slice(0, -4);
+  const path = `/App/samples/scenes/${name}.mp3`;
+  const sentences = scripts[file].trim().split(/\r?\n\r?\n/).map((cue) => {
+    const [, stamp, ...text] = cue.split(/\r?\n/);
+    const [start, end] = stamp.split(" --> ").map(seconds);
+    return { start, end, text: text.join(" ") };
+  });
+  sampleTranscripts.push([path, { source: "sidecar", origin: `${name}.srt`, sentences }]);
+  return { path, name, relDir: "", size: 140000, kind: "audio" };
+});

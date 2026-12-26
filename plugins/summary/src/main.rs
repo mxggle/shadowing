@@ -5,6 +5,7 @@
 //! A long transcript is gone through in parts, then the parts are joined.
 
 use serde_json::{json, Value};
+use shadowing_summary::expressions::{Candidates, Suggestions};
 use shadowing_summary::reply::{self, Full, Part, Whole};
 use shadowing_summary::words::{self, Say};
 use shadowing_summary::{
@@ -86,6 +87,45 @@ impl App {
         Ok(None)
     }
 
+    fn expressions(
+        &mut self,
+        lang: &str,
+        write_in: &str,
+        title: &str,
+        sentences: &[Sentence],
+        pieces: &[String],
+    ) -> Result<Value, String> {
+        let system = prompt::expressions(write_in);
+        let steps = pieces.len() + usize::from(pieces.len() > 1);
+        let mut candidates = Candidates::default();
+        let mut start = 0;
+        let mut readable = false;
+        for (k, piece) in pieces.iter().enumerate() {
+            progress(words::say(lang, Say::Selecting), k, steps);
+            let end = start + piece.lines().count();
+            if let Some(response) = self.ask_for::<Suggestions>(
+                &system,
+                &prompt::transcript(title, piece),
+                2048,
+                steps - k - 1,
+            )? {
+                readable = true;
+                candidates.add(response, sentences, start..end);
+            }
+            start = end;
+        }
+        if !readable {
+            return Err(words::say(lang, Say::Unreadable).into());
+        }
+        let ranking = if let Some(ballot) = candidates.ballot() {
+            progress(words::say(lang, Say::Selecting), pieces.len(), steps);
+            self.ask_for(prompt::RANK, &ballot, 256, 0)?
+        } else {
+            None
+        };
+        candidates.finish(lang, ranking)
+    }
+
     fn summarize(&mut self, params: &Value) -> Result<Value, String> {
         let lang = params["language"].as_str().unwrap_or("en");
         let original = params["settings"]["language"] == "original";
@@ -99,6 +139,9 @@ impl App {
         let unreadable = || words::say(lang, Say::Unreadable).to_string();
         let numbered = lines(&sentences);
         let pieces = parts(&numbered, part_size(&numbered));
+        if params["settings"]["mode"] == "expressions" {
+            return self.expressions(lang, &write_in, title, &sentences, &pieces);
+        }
         let steps = pieces.len() + usize::from(pieces.len() > 1);
 
         if let [only] = pieces.as_slice() {

@@ -45,6 +45,11 @@ describe("suggested", () => {
 });
 
 describe("blurb", () => {
+  it("uses the installed summary plugin’s description for its available modes", () => {
+    const installed = { ...plugin("summary"), settings: [], description: "Summary or five expressions" };
+    expect(blurb(installed).text).toBe(installed.description);
+    expect(blurb(plugin("summary")).name).toBe("总结和思维导图");
+  });
   it("has its own words for official plugins and the list's for others", () => {
     expect(blurb(LIST[0]).name).toBe("YouTube 导入");
     expect(blurb(LIST[3])).toEqual({ name: "someone", text: "someone 的说明" });

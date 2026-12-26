@@ -7,6 +7,8 @@ import { advanceLabel, advanceOf, countOf, hintOf, readyNote, recordsAgain } fro
 import { comparePart, inTurns, LAG_GUIDE, lagNote, paceNote, playheadAt, takesFor, whenRecorded } from "../lib/takes";
 import { recordTarget, type Rec, type RecordAt } from "../recordSlice";
 import { useApp } from "../store";
+import { usePracticePlugin } from "../lib/practicePlugins";
+import { TakePitch, ViewSwitch } from "./TakePitch";
 import { TakeWaves } from "./TakeWaves";
 import { Button, fillNodes, IconButton, Kbd } from "./ui";
 import { useKeys } from "../hooks/useKeys";
@@ -239,19 +241,25 @@ function Result({ take, at, looping }: { take: Take; at: RecordAt; looping: bool
   const both: TakePart = comparePart(take);
   const toggle = (what: TakePart) => (playing?.what !== what ? void playTake(take.id, what) : playing.paused ? pausePlayingTake(false) : stopTake());
   const note = turns ? paceNote(take) : lagNote(take.lagMs, take.bluetooth, take.dub);
+  const canComparePitch = usePracticePlugin("pitch") && !!take.text?.trim();
+  const pitch = useApp((s) => s.settings.takePitch);
   const lagged = !turns && !take.dub && !take.bluetooth && (take.lagMs ?? 0) >= 80;
   return (
     <div className="flex flex-col gap-2.5">
-      <div>
-        <TakeWaves
-          take={take}
-          head={playing ? playheadAt(playing.parts, playing.secs) : NOWHERE}
-          onPlay={(lane) => toggle(lane)}
-          onSeek={(lane, at) => void playTake(take.id, lane, true, { lane, at })}
-          playing={playing?.what}
-        />
-        {note && <p title={lagged ? t(LAG_GUIDE) : undefined} className="mt-0.5 pl-[3.75rem] text-[12px] text-faint">{note}</p>}
-      </div>
+      {canComparePitch && pitch ? (
+        <TakePitch key={take.id} take={take} note={note} />
+      ) : (
+        <div>
+          <TakeWaves
+            take={take}
+            head={playing ? playheadAt(playing.parts, playing.secs) : NOWHERE}
+            onPlay={(lane) => toggle(lane)}
+            onSeek={(lane, at) => void playTake(take.id, lane, true, { lane, at })}
+            playing={playing?.what}
+          />
+          {note && <p title={lagged ? t(LAG_GUIDE) : undefined} className="mt-0.5 pl-[3.75rem] text-[12px] text-faint">{note}</p>}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
         <PlayButton active={playing?.what === both} paused={playing?.paused} onClick={() => toggle(both)} title={
             !chain
@@ -269,6 +277,7 @@ function Result({ take, at, looping }: { take: Take; at: RecordAt; looping: bool
             {t("看配音")}
           </PlayButton>
         )}
+        {canComparePitch && <ViewSwitch />}
         <ChainToggle />
         {playing?.paused && <span className="text-[12px] text-faint">{t("已暂停")}</span>}
         <span className="ml-auto flex items-center gap-1">

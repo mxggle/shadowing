@@ -46,7 +46,7 @@ export default function App() {
 function Shell() {
   const ready = useApp((s) => s.ready);
   const folder = useApp((s) => s.folder);
-  const practicing = useApp((s) => s.practicing);
+  const practicing = useApp((s) => s.practicing || !!s.current?.scene);
   const shelfOpen = useApp((s) => s.shelfOpen);
   useShortcuts();
   useMediaKeys();
