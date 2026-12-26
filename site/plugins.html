@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>插件 · Shadowing 跟读</title>
-<meta name="description" content="Shadowing 的插件目录，插件都审过源代码、免费：粘贴 YouTube 或播客链接导入音频，给日语汉字标注读音；在应用里点一下就装好，也可以提交你自己写的插件。">
+<meta name="description" content="Shadowing 的所有插件均按需安装。选择接话对练、音高对照、跨节目听辨、音频导入或日语注音，随时停用或移除。">
 <link rel="canonical" href="https://shadowing.nihongo.day/plugins">
 <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1b1a" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://shadowing.nihongo.day/plugins">
 <meta property="og:title" content="Shadowing 插件">
-<meta property="og:description" content="审过源代码的免费插件：粘贴 YouTube 或播客链接导入音频，给日语汉字标注读音；在应用里点一下就装好，也可以提交你自己写的插件。">
+<meta property="og:description" content="Shadowing 的所有插件均按需安装。选择接话对练、音高对照、跨节目听辨、音频导入或日语注音，随时停用或移除。">
 <meta property="og:image" content="https://shadowing.nihongo.day/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -303,9 +303,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="intro">
-      <p class="new">Shadowing 0.9 起</p>
+      <p class="new">默认不安装插件</p>
       <h1><span class="ph">插件，</span><span class="ph">让 Shadowing 做更多事。</span></h1>
-      <p class="lede">插件给应用加上它本身不带的功能，比如复制一个 YouTube 或播客链接、回到应用按 <kbd>⌘V</kbd>，音频和字幕就进了你的文件夹。这里的插件都审过源代码，免费，在应用的 设置 → 插件 里点一下就装好；你写的插件，也可以提交到这里。</p>
+      <p class="lede">直接打开 Shadowing 就能跟读、录音和回听。想分角色对练、比较音高，或在多段音频中听同一句话时，打开「设置 → 插件」，选中需要的插件并确认安装。</p>
       <div class="meta">
         <span id="count">插件列表</span>
         <span>都审过源代码</span>
@@ -338,7 +338,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
     <section class="chapter" id="install" aria-labelledby="install-title">
       <div class="head">
         <h2 id="install-title">安装插件</h2>
-        <p>Shadowing 0.23 起，在应用里打开 设置 → 插件，这里的插件都列在「可以安装」下面，点「安装」就装好，有新版本时点「更新到 …」。用的是更早的版本，或者要装别处拿到的插件，按下面的步骤从文件夹安装。</p>
+        <p>在「设置 → 插件」查看适用于当前版本的插件。接话对练、音高对照和跨节目听辨需要 0.34.1 或更新版本。安装后可在同一处停用、启用、更新或移除。移除会保留设置、插件数据和录音。也可以按下面的步骤从文件夹安装。</p>
       </div>
       <div class="split">
         <div>
@@ -348,7 +348,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
             <li><h3>从文件夹安装</h3><p>在 Shadowing 里打开 设置 → 插件，点「从文件夹安装…」，选刚才解压出的文件夹。</p></li>
             <li><h3>看清楚再装</h3><p>设置里会列出插件是谁写的、会联网到哪里、会下载或运行什么，确认后点「安装」。不想用了，在同一个地方删除。</p></li>
           </ol>
-          <p class="safety"><b>插件是运行在你 Mac 上的程序。</b>应用不会把你的文件夹和保存的 Key 交给插件，但系统层面拦不住一个原生程序，所以这里只放审过源代码的插件。从别处拿到的插件，只装你信任的。</p>
+          <p class="safety"><b>请先查看插件来源和权限。</b>有些插件会在电脑上运行程序，可以读写你有权限访问的文件。接话对练、音高对照和跨节目听辨只包含练习配置，由应用执行，不需要额外程序或网络权限。</p>
         </div>
         <figure class="mock">
           <div class="mock-win" aria-hidden="true">
@@ -371,7 +371,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
     <section class="chapter" id="write" aria-labelledby="write-title">
       <div class="head">
         <h2 id="write-title"><span class="ph">写一个插件，</span><span class="ph">用什么语言都行。</span></h2>
-        <p>插件是一个程序加一个 <code>manifest.json</code>。应用要用它时启动这个程序，在标准输入输出上一行一条 JSON-RPC 消息（和 LSP、MCP 同一种做法），用完就结束。崩了、卡了都不影响播放。</p>
+        <p>每个插件都有一个 <code>manifest.json</code>。导入等功能通过独立程序处理，应用按需启动程序，通过标准输入输出交换 JSON-RPC 消息。练习插件可以用 <code>exercise.json</code> 描述应用支持的练习方式。</p>
       </div>
       <div class="split">
         <div>

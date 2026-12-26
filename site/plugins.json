@@ -299,6 +299,141 @@
           "只在这台电脑上匹配字幕，不联网、不运行别的程序": "이 컴퓨터에서 자막만 확인하며 인터넷에 연결하거나 다른 프로그램을 실행하지 않습니다"
         }
       }
+    },
+    {
+      "id": "shadowing-dialogue",
+      "name": "接话对练",
+      "author": "Shadowing",
+      "official": true,
+      "description": "从「跟读」选择角色。听完对方再接话，最后回放整段对话。",
+      "source": "https://github.com/mxggle/shadowing/tree/main/plugins/dialogue",
+      "version": "1.0.0",
+      "minAppVersion": "0.34.1",
+      "released": "2026-12-26",
+      "permissions": {
+        "network": [],
+        "runs": ""
+      },
+      "packages": {
+        "darwin-arm64": {
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.1/Shadowing-Dialogue-plugin-1.0.0-macos-arm64.zip",
+          "sha256": "eccc9f67c6c6e7f9cbd78e3f811977176fc0f680bd2d11fa7387ac2ba3a48e4c",
+          "size": 1038
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.1/Shadowing-Dialogue-plugin-1.0.0-windows-x86_64.zip",
+          "sha256": "eccc9f67c6c6e7f9cbd78e3f811977176fc0f680bd2d11fa7387ac2ba3a48e4c",
+          "size": 1038
+        }
+      },
+      "locales": {
+        "en": {
+          "接话对练": "Role-play",
+          "从「跟读」选择角色。听完对方再接话，最后回放整段对话。": "Choose a role under Shadow. Reply to your partner, then play the whole conversation."
+        },
+        "zh-Hant": {
+          "接话对练": "接話對練",
+          "从「跟读」选择角色。听完对方再接话，最后回放整段对话。": "從「跟讀」選擇角色。聽完對方再接話，最後重播整段對話。"
+        },
+        "ja": {
+          "接话对练": "ロールプレイ",
+          "从「跟读」选择角色。听完对方再接话，最后回放整段对话。": "シャドーイングから役を選びます。相手に返事をして、最後に会話全体を聞きます。"
+        },
+        "ko": {
+          "接话对练": "역할 대화",
+          "从「跟读」选择角色。听完对方再接话，最后回放整段对话。": "섀도잉에서 역할을 고르세요. 상대방에게 대답한 뒤 대화 전체를 들어 보세요."
+        }
+      }
+    },
+    {
+      "id": "shadowing-phrases",
+      "name": "跨节目听辨",
+      "author": "Shadowing",
+      "official": true,
+      "description": "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。",
+      "source": "https://github.com/mxggle/shadowing/tree/main/plugins/phrases",
+      "version": "1.0.0",
+      "minAppVersion": "0.34.1",
+      "released": "2026-12-26",
+      "permissions": {
+        "network": [],
+        "runs": ""
+      },
+      "packages": {
+        "darwin-arm64": {
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.1/Shadowing-Phrases-plugin-1.0.0-macos-arm64.zip",
+          "sha256": "7bce8012d7126347f86a29d9f25cf6e0c282127911b032d5a5628b2ecd589d6b",
+          "size": 1072
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.1/Shadowing-Phrases-plugin-1.0.0-windows-x86_64.zip",
+          "sha256": "7bce8012d7126347f86a29d9f25cf6e0c282127911b032d5a5628b2ecd589d6b",
+          "size": 1072
+        }
+      },
+      "locales": {
+        "en": {
+          "跨节目听辨": "Listen across tracks",
+          "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。": "Search the open folder’s subtitles from the sidebar to hear a phrase in different recordings."
+        },
+        "zh-Hant": {
+          "跨节目听辨": "跨節目聽辨",
+          "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。": "從側邊欄搜尋目前資料夾的字幕，聽同一表達在不同音訊裡的用法。"
+        },
+        "ja": {
+          "跨节目听辨": "複数の音声で聞き比べる",
+          "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。": "サイドバーから現在のフォルダの字幕を検索し、同じ表現を別の音声で聞き比べます。"
+        },
+        "ko": {
+          "跨节目听辨": "여러 음원에서 듣기",
+          "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。": "사이드바에서 현재 폴더의 자막을 검색해 여러 음원에서 같은 표현을 들어 보세요."
+        }
+      }
+    },
+    {
+      "id": "shadowing-pitch",
+      "name": "音高对照",
+      "author": "Shadowing",
+      "official": true,
+      "description": "录完一句，在录音卡片切到「音高」，点字听两种读法。",
+      "source": "https://github.com/mxggle/shadowing/tree/main/plugins/pitch",
+      "version": "1.0.0",
+      "minAppVersion": "0.34.1",
+      "released": "2026-12-26",
+      "permissions": {
+        "network": [],
+        "runs": ""
+      },
+      "packages": {
+        "darwin-arm64": {
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.1/Shadowing-Pitch-plugin-1.0.0-macos-arm64.zip",
+          "sha256": "c9f2e9e404f8bc6631f19c3853cfa3edde5b14236a658338686ccf654332e93f",
+          "size": 1024
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.1/Shadowing-Pitch-plugin-1.0.0-windows-x86_64.zip",
+          "sha256": "c9f2e9e404f8bc6631f19c3853cfa3edde5b14236a658338686ccf654332e93f",
+          "size": 1024
+        }
+      },
+      "locales": {
+        "en": {
+          "音高对照": "Pitch comparison",
+          "录完一句，在录音卡片切到「音高」，点字听两种读法。": "After recording, switch to Pitch. Click a word to hear it in both voices."
+        },
+        "zh-Hant": {
+          "音高对照": "音高對照",
+          "录完一句，在录音卡片切到「音高」，点字听两种读法。": "錄完一句，在錄音卡片切到「音高」，點字聽兩種讀法。"
+        },
+        "ja": {
+          "音高对照": "音の高さを比較",
+          "录完一句，在录音卡片切到「音高」，点字听两种读法。": "録音後に「音の高さ」に切り替え、文字をクリックして両方の声を聞き比べます。"
+        },
+        "ko": {
+          "音高对照": "음높이 비교",
+          "录完一句，在录音卡片切到「音高」，点字听两种读法。": "녹음 후 음높이로 전환하고 단어를 눌러 두 목소리를 비교하세요."
+        }
+      }
     }
   ]
 }
