@@ -202,6 +202,7 @@ pub async fn record_pitch(
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         allowed(&state, &audio)?;
+        crate::plugins::exercise_dir(&state, "pitch")?;
         super::pitch::of_take(&state.data_dir(), &audio, &id)
     })
     .await

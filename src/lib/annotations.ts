@@ -7,7 +7,7 @@ import type { AnnotationPiece, PluginInfo } from "./api";
 /** The annotating plugins and their settings: marks kept under another key are asked again. */
 export function annotationKey(plugins: PluginInfo[]): string {
   return plugins
-    .filter((p) => !p.problem && p.annotators.length)
+    .filter((p) => !p.disabled && !p.problem && p.annotators.length)
     .map((p) => [p.id, p.version, ...p.settings.map((s) => `${s.key}=${String(s.value)}`)].join(" "))
     .join("\n");
 }

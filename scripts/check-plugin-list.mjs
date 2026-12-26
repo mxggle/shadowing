@@ -31,6 +31,7 @@ export function problems(list) {
   for (const [i, p] of list.plugins.entries()) {
     const at = `plugins[${i}]${typeof p?.id === "string" ? ` (${p.id})` : ""}`;
     const bad = (why) => out.push(`${at}: ${why}`);
+    if (p?.id === "shadowing-scenes") bad("情景课尚未通过内容验收，不得上架");
     if (!ID.test(p?.id ?? "")) bad("id 只能用小写字母、数字和 -，最多 40 个字");
     else if (seen.has(p.id)) bad("id 重复了");
     else seen.add(p.id);

@@ -4,6 +4,13 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [0.34.1] - 2026-12-26
+
+### Improved
+- **Install plugins when you need them.** Sentence practice, recording and replay work without plugins. Setup starts with nothing selected. Launching or updating the app never installs plugins automatically.
+- Install Role-play, Pitch comparison and Listen across tracks individually in Settings → Plugins. Enable, disable, update or remove any plugin there. Scene lessons are temporarily unavailable. Existing recordings are kept, though you cannot replay them inside those lessons yet.
+- Existing plugins, preferences, recordings and practice history are preserved. Retry failed updates without losing the previous installation. Disabled plugins stay disabled after updates. Removal keeps settings and plugin data.
+
 ## [0.34.0] - 2026-12-26
 
 ### Added

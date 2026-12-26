@@ -165,16 +165,11 @@ export interface Difference {
   mine: number;
 }
 
-/** Steps (semitones) that count as rising or falling. */
-const CLEAR = 2;
-const SOME = 0.7;
-const STILL = 0.6;
-
 /**
  * Pieces where, from the piece before (in the same phrase), the original and
  * you go opposite ways, or one clearly rises or falls and the other stays put.
  */
-export function differences(list: Piece[], original: (number | null)[], mine: (number | null)[]): Difference[] {
+export function differences(rules: import("./exercises").PitchRule[], list: Piece[], original: (number | null)[], mine: (number | null)[]): Difference[] {
   const out: Difference[] = [];
   let prev = -1;
   list.forEach((p, i) => {
@@ -185,14 +180,11 @@ export function differences(list: Piece[], original: (number | null)[], mine: (n
         const d = { original: o - (original[prev] as number), mine: m - (mine[prev] as number) };
         const big = Math.max(Math.abs(d.original), Math.abs(d.mine));
         const small = Math.min(Math.abs(d.original), Math.abs(d.mine));
-        const kind: Kind | null =
-          d.original * d.mine < 0 && big >= CLEAR && small >= SOME
-            ? "opposite"
-            : Math.abs(d.original) >= CLEAR + 0.5 && Math.abs(d.mine) < STILL
-              ? "missed"
-              : Math.abs(d.mine) >= CLEAR + 1 && Math.abs(d.original) < STILL
-                ? "extra"
-                : null;
+        const kind = rules.find(({ step, strong, weak }) => {
+          if (step === "opposite") return d.original * d.mine < 0 && big >= strong && small >= weak;
+          if (step === "missed") return Math.abs(d.original) >= strong && Math.abs(d.mine) < weak;
+          return Math.abs(d.mine) >= strong && Math.abs(d.original) < weak;
+        })?.step;
         if (kind) out.push({ index: i, kind, original: round(d.original), mine: round(d.mine) });
       }
       prev = i;
@@ -204,7 +196,7 @@ export function differences(list: Piece[], original: (number | null)[], mine: (n
 
 const round = (x: number) => Math.round(x * 10) / 10;
 
-/** Of the moments the original is voiced, the share where yours is too: under `HEARD_ENOUGH`, pieces aren't marked. */
+/** Of the moments the original is voiced, the share where yours is too: under the exercise threshold, pieces aren't marked. */
 export function heard(pitch: TakePitch): number {
   let both = 0;
   let original = 0;
@@ -216,7 +208,7 @@ export function heard(pitch: TakePitch): number {
   return original ? both / original : 0;
 }
 
-export const HEARD_ENOUGH = 0.5;
+
 
 /** What the two voices did at a marked piece, by kind and by whose step went up. */
 const TITLES: Record<Kind, [string, string]> = {

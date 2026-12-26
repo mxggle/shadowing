@@ -2,7 +2,6 @@ import { useState } from "react";
 import { api, type CatalogPlugin, type PluginInfo } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import { aboutSize } from "../../lib/imports";
-import { isWindows } from "../../lib/platform";
 import { Button, TextLink } from "../ui";
 import { Group } from "./parts";
 
@@ -74,7 +73,7 @@ function ListedRow({ plugin, onChange }: { plugin: CatalogPlugin; onChange: (lis
             {plugin.permissions.ai && <p>{t("用 AI：字幕由应用交给你为「句子解释」选的服务。")}</p>}
             {network.length > 0 ? <p>{t("联网：{hosts}", { hosts: network.join(t("、")) })}</p> : <p>{t("不联网。")}</p>}
             <p className="text-fg">
-              {isWindows ? t("插件是运行在这台电脑上的程序，可以读写你的文件。只安装你信任的插件。") : t("插件是运行在这台 Mac 上的程序，可以读写你的文件。只安装你信任的插件。")}
+              {t("按需安装插件。部分插件可以运行程序、读写文件，请只安装你信任的插件。")}
             </p>
             {error && <p className="text-danger">{error}</p>}
           </div>

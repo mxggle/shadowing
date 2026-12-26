@@ -48,8 +48,6 @@ export const guide: Record<string, Entry> = {
   "插件给 Shadowing 加上更多用法：从网上的视频、播客导入音频，给句子标上读音。勾上想要的，会在后台装好。":
     "Plugins add more to Shadowing: import audio from online videos and podcasts, or mark readings on sentences. Check the ones you want and they'll install in the background.",
   "暂时没有适合这台电脑的插件。": "No plugins for this computer yet.",
-  "这些都是 Shadowing 官方插件，是运行在这台电脑上的程序。": "These are all official Shadowing plugins: programs that run on this PC.",
-  "这些都是 Shadowing 官方插件，是运行在这台 Mac 上的程序。": "These are all official Shadowing plugins: programs that run on this Mac.",
   "以后在设置（{key}）→ 插件里随时装或删": "Add or remove them anytime in Settings ({key}) → Plugins",
   安装并继续: "Install and continue",
   不联网: "Offline",

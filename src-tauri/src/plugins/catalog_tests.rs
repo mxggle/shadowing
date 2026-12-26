@@ -99,3 +99,12 @@ fn bad_lists() {
     assert!(parse(r#"{"version":2,"plugins":[]}"#).is_err());
     assert!(parse(r#"{"version":1}"#).unwrap().plugins.is_empty());
 }
+
+#[test]
+fn candidate_is_unlisted_even_if_added_to_an_index_by_mistake() {
+    let mut list = parse(LIST).unwrap();
+    list.plugins[0].id = "shadowing-scenes".into();
+    assert!(usable(&list, &["darwin-arm64"], "99.0.0")
+        .iter()
+        .all(|p| p.id != "shadowing-scenes"));
+}

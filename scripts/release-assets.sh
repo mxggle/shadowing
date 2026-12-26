@@ -118,6 +118,10 @@ fi
 # mark a browser download leaves when it installs a plugin, so the plugin's ad-hoc signature is enough.
 for entry in "${release_plugins[@]}"; do
   folder="${entry%%:*}"
+  if exercise_plugin "$folder"; then
+    python3 scripts/exercise-package.py "$folder" "$out/$(plugin_zip "$folder" macos-arm64)"
+    continue
+  fi
   plugin=$(scripts/build-plugin.sh "$folder" | tail -1)
   lipo -archs "$plugin/bin/shadowing-$folder"
   ditto -c -k --norsrc --noextattr --keepParent "$plugin" "$out/$(plugin_zip "$folder" macos-arm64)"
@@ -128,5 +132,10 @@ if [ -n "$windows" ]; then
   scripts/release-notes.sh "$version" "$(sha256 "$out/$base.dmg")" "$(sha256 "$out/$setup")" > "$out/notes.md"
 else
   scripts/release-notes.sh "$version" "$(sha256 "$out/$base.dmg")" > "$out/notes.md"
+fi
+# A tag must pass the same archive, installer and update checks as a local release.
+if [ "${GITHUB_REF_TYPE:-}" = tag ]; then
+  [ -n "$windows" ] || { echo "Both platforms are required for this release" >&2; exit 1; }
+  scripts/verify-release.sh "$version" "$out"
 fi
 ls -l "$out"

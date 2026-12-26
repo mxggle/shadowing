@@ -3,14 +3,14 @@ import { useEffect, useState } from "react";
 import { api, type CatalogPlugin } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import { aboutSize } from "../../lib/imports";
-import { isWindows, shortcut } from "../../lib/platform";
-import { blurb, starterPlugins, suggested } from "../../lib/starterPlugins";
+import { shortcut } from "../../lib/platform";
+import { blurb, starterPlugins } from "../../lib/starterPlugins";
 import { useApp } from "../../store";
 import { Button, TextLink } from "../ui";
 
 /**
- * 新手引导的「插件」一步: the official plugins that suit the language learnt, the useful ones
- * already checked. 安装并继续 installs them in the background (one after another) and moves on;
+ * 新手引导的「插件」一步: the official plugins that suit the language learnt, all unchecked.
+ * 安装并继续 installs them in the background (one after another) and moves on;
  * nothing checked, the button says 跳过. Third-party plugins stay in 设置 → 插件, where
  * each one says what it will do before it's installed.
  */
@@ -27,7 +27,7 @@ export function PluginStep({ onBack, onNext }: { onBack: () => void; onNext: () 
     try {
       const offered = starterPlugins(await api.plugins.catalog(false), language);
       setList(offered);
-      setPicked(new Set(offered.filter((p) => suggested(p, language) && !useApp.getState().starter[p.id]).map((p) => p.id)));
+      setPicked(new Set());
     } catch (e) {
       setError(String(e));
     }
@@ -78,9 +78,7 @@ export function PluginStep({ onBack, onNext }: { onBack: () => void; onNext: () 
         )}
         {!!list?.length && (
           <p className="mt-3 text-[12px] leading-relaxed text-faint">
-            {isWindows
-              ? t("这些都是 Shadowing 官方插件，是运行在这台电脑上的程序。")
-              : t("这些都是 Shadowing 官方插件，是运行在这台 Mac 上的程序。")}
+            {t("按需安装插件。部分插件可以运行程序、读写文件，请只安装你信任的插件。")}
           </p>
         )}
       </div>

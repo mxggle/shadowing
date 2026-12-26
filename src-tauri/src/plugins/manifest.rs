@@ -22,9 +22,13 @@ pub struct Manifest {
     #[serde(default)]
     pub description: String,
     /// Platform ("darwin-arm64", "windows-x86_64") → program inside the plugin folder.
+    #[serde(default)]
     pub main: HashMap<String, String>,
     #[serde(default)]
     pub contributes: Contributes,
+    /// Only populated from a separate, validated file. Never trust an inline payload.
+    #[serde(skip)]
+    pub exercise: Option<super::exercise::Exercise>,
     #[serde(default)]
     pub permissions: Permissions,
     /// The texts above in other languages (locales.rs).
@@ -34,6 +38,8 @@ pub struct Manifest {
 
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct Contributes {
+    #[serde(default)]
+    pub exercise: Option<String>,
     #[serde(default)]
     pub importers: Vec<Importer>,
     #[serde(default)]
@@ -49,7 +55,10 @@ impl Contributes {
     /// version (an extension point this app doesn't have, or no longer has) still
     /// installs, but settings says why it does nothing.
     pub fn usable(&self) -> bool {
-        !self.importers.is_empty() || !self.annotators.is_empty() || !self.summarizers.is_empty()
+        self.exercise.is_some()
+            || !self.importers.is_empty()
+            || !self.annotators.is_empty()
+            || !self.summarizers.is_empty()
     }
 }
 
@@ -109,6 +118,9 @@ pub fn platforms() -> &'static [&'static str] {
 
 fn platforms_for(os: &str, arch: &str) -> &'static [&'static str] {
     match (os, arch) {
+        // Native integration tests and local preview packages, never a published target.
+        #[cfg(any(test, debug_assertions))]
+        ("linux", "x86_64") => &["linux-x86_64"],
         ("macos", "aarch64") => &["darwin-arm64"],
         ("macos", "x86_64") => &["darwin-x86_64"],
         ("windows", "aarch64") => &["windows-arm64", "windows-x86_64"],
@@ -150,7 +162,7 @@ impl Manifest {
             )
             .to_string()
         })?;
-        let manifest: Manifest = serde_json::from_str(&text).map_err(|e| {
+        let mut manifest: Manifest = serde_json::from_str(&text).map_err(|e| {
             tr!(
                 "manifest.json 写得不对：{e}",
                 "manifest.json isn't valid: {e}"
@@ -164,7 +176,9 @@ impl Manifest {
             env!("CARGO_PKG_VERSION")
         };
         manifest.check(version)?;
-        let mut manifest = manifest;
+        if manifest.contributes.exercise.is_some() {
+            manifest.exercise = Some(super::exercise::Exercise::read(dir)?);
+        }
         manifest.permissions.ai = !manifest.contributes.summarizers.is_empty();
         manifest.translate();
         Ok(manifest)
@@ -226,7 +240,24 @@ impl Manifest {
                 ));
             }
         }
-        self.program_path()?;
+        if let Some(file) = &self.contributes.exercise {
+            // A data-only exercise cannot smuggle an executable extension into its offer.
+            if file != "exercise.json"
+                || !self.main.is_empty()
+                || !self.contributes.importers.is_empty()
+                || !self.contributes.annotators.is_empty()
+                || !self.contributes.summarizers.is_empty()
+                || !self.permissions.network.is_empty()
+                || self.permissions.ai
+                || !self.permissions.runs.is_empty()
+                || !self.contributes.settings.is_empty()
+                || self.version.trim().is_empty()
+            {
+                return Err(super::exercise::invalid());
+            }
+        } else {
+            self.program_path()?;
+        }
         for importer in &self.contributes.importers {
             if importer.matches.is_empty() {
                 let title = &importer.title;

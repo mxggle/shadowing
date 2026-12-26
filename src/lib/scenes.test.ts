@@ -8,7 +8,7 @@ import { newEntry } from "./book";
 
 const lesson: Track = { path: "/samples/scenes/01.mp3", kind: "audio", name: "Coffee", size: 1000, scene: true, relDir: "" };
 
-describe("bundled scenes", () => {
+describe("unlisted candidate scenes", () => {
   it("reads the three real scripts for the mock without changing the existing sample", async () => {
     vi.stubGlobal("location", { search: "" });
     try {

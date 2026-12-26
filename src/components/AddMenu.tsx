@@ -32,15 +32,16 @@ export function AddMenu() {
       {open && (
         // Right-aligned and no wider than the sidebar, which clips what sticks out.
         <div role="menu" aria-label={t("添加音频")} className="absolute top-full right-0 z-20 mt-1.5 w-[228px] origin-top-right animate-pop-in rounded-[12px] bg-raised p-1 shadow-lift">
-          {/* Always here: a link no installed plugin takes gets an offer to install one that does. */}
+          {sites.length > 0 && <>
           <MenuItem
             icon={<Link2 size={15} strokeWidth={1.9} />}
             label={t("从链接导入…")}
-            hint={sites.length > 0 ? sites.join(t("、")) : t("YouTube、播客…")}
+            hint={sites.join(t("、"))}
             title={t("复制链接后，在应用里按 {key} 也可以", { key: shortcut("⌘V") })}
             onClick={run(() => void useApp.getState().openImport())}
           />
           <MenuSeparator />
+          </>}
           <MenuItem icon={<FolderOpen size={15} strokeWidth={1.9} />} label={t("打开其他文件夹…")} onClick={run(() => void useApp.getState().chooseFolder())} />
           <MenuItem icon={<RefreshCw size={15} strokeWidth={1.9} />} label={t("重新扫描")} hint={t("往文件夹里放了新音频时")} onClick={run(() => void useApp.getState().rescan())} />
           <MenuSeparator />

@@ -1,0 +1,7 @@
+{
+  "kind": "phrases",
+  "current": "last",
+  "batchSize": 20,
+  "pageSize": 3,
+  "reveal": false
+}

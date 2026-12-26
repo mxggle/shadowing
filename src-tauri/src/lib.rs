@@ -77,6 +77,14 @@ impl AppState {
             .into_iter()
             .flatten()
             .find_map(|root| library::resolve_inside(&root, path))
+            .or_else(|| {
+                if !path.starts_with(plugins::root(self)) {
+                    return None;
+                }
+                let root = plugins::exercise_dir(self, "scenes").ok()?.join("scenes");
+                let file = library::resolve_inside(&root, path)?;
+                (file.parent() == Some(root.as_path()) && library::is_audio(&file)).then_some(file)
+            })
     }
 
     /// A file whose sound the webview may use (play, transcribe, attach subtitles to):
@@ -355,6 +363,9 @@ pub fn run() {
             app.set_theme(data.settings.appearance.theme());
             bilingual::set_split(data.settings.bilingual_split);
             update::retitle_menu(app.handle());
+            if let Some(dir) = state_path.parent() {
+                plugins::install::recover_all(&dir.join("plugins"));
+            }
             app.manage(AppState::new(
                 state_path,
                 data,
@@ -473,6 +484,7 @@ pub fn run() {
             plugins::get::plugins_suggest,
             plugins::get::plugins_install_listed,
             plugins::plugins_remove,
+            plugins::plugins_set_enabled,
             plugins::annotate::plugins_annotate,
             plugins::summarize::plugins_summarize,
             plugins::summarize::plugins_summarize_cancel,

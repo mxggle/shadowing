@@ -172,6 +172,7 @@ describe("aboutSize", () => {
   it("rounds an estimate", () => {
     expect(aboutSize(96_400_000)).toBe("约 96 MB");
     expect(aboutSize(8_250_000)).toBe("约 8.3 MB");
+    expect(aboutSize(1000)).toBe("不到 1 MB");
     expect(aboutSize(null)).toBe("");
   });
 });

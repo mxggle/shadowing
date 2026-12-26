@@ -21,7 +21,7 @@ use self::windows as platform;
 /// every few seconds.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(windows, allow(dead_code))]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub struct Playing {
     pub title: String,
     /// The folder, under the title.
@@ -37,6 +37,7 @@ pub struct Playing {
 /// A button, as the frontend names it (`media:button`).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
 pub enum Button {
     /// macOS only: Windows asks for play or pause by what it was told is going on.
     #[cfg_attr(windows, allow(dead_code))]

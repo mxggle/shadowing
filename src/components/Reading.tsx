@@ -1,5 +1,5 @@
 import { AlertCircle, BookOpenText, MessagesSquare, LoaderCircle, Pause, Square, X } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { t, tk } from "../lib/i18n";
 import { usePracticePlugin } from "../lib/practicePlugins";
@@ -8,9 +8,10 @@ import { clampRounds, drillNote } from "../lib/rounds";
 import { sectionIndexOf, sectionName, sectionsOf } from "../lib/sections";
 import { sentenceIndexAt } from "../lib/sentences";
 import { useApp } from "../store";
-import { Dialogue } from "./Dialogue";
 import { RoundsInput } from "./Drill";
 import { Button, fillNodes, IconButton, Kbd, TextLink } from "./ui";
+
+const Dialogue = lazy(() => import("./Dialogue").then((m) => ({ default: m.Dialogue })));
 
 // In the order to learn them. `note` is the tooltip with the details; 逐句跟读's depends on 每句几遍 (drillNote).
 const MODES: { mode: ReadingHow; label: string; line: string; note: string }[] = [
@@ -69,7 +70,7 @@ export function ReadingButton() {
         {t("跟读")}
       </button>
       {open && <ReadingMenu onClose={() => setOpen(false)} onDialogue={enabled ? setDialogue : undefined} />}
-      {enabled && dialogue && <Dialogue initial={dialogue} close={closeDialogue} />}
+      {enabled && dialogue && <Suspense fallback={null}><Dialogue plan={enabled} initial={dialogue} close={closeDialogue} /></Suspense>}
     </div>
   );
 }

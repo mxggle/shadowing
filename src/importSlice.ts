@@ -1,10 +1,11 @@
+import { exercise } from "./lib/exercises";
 // Plugins and 从链接导入 part of the single store. A plugin (src-tauri/src/plugins)
 // says what a link is, then downloads it in the background. Downloads queue up
 // here and run one at a time; each shows as a row in the folder group it lands in
 // (lib/imports.ts, Library.tsx), and becomes a normal track when it's done.
 import { listen } from "@tauri-apps/api/event";
 import { api, type CatalogPlugin, type ImportStatus, type PluginInfo, type Resolved, type Settings } from "./lib/api";
-import { nextDownload, type Download } from "./lib/imports";
+import { linkSites, nextDownload, type Download } from "./lib/imports";
 import type { AppState } from "./store";
 
 export interface LinkImport {
@@ -107,14 +108,25 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
 
     async loadPlugins() {
       try {
-        set({ plugins: await api.plugins.list() });
+        const previous = get().plugins;
+        const plugins = await api.plugins.list();
+        if (get().plugins === previous) get().setPlugins(plugins);
       } catch {
         /* the list is only for showing what's installed */
       }
     },
 
     setPlugins(plugins) {
-      set({ plugins });
+      const scenes = exercise(plugins, "scenes");
+      if (!scenes && get().current?.scene) get().closeScene();
+      if (!exercise(plugins, "dialogue") && get().dialoguePath) get().stopDialogue(true);
+      const summary = plugins.some((p) => !p.disabled && !p.problem && p.summarizers?.length);
+      set({ plugins, ...(!scenes && { scenes: [] }), ...(!summary && { summaryOpen: false }) });
+      if (scenes) {
+        void api.sceneTracks().catch(() => []).then((tracks) => {
+          if (get().plugins === plugins) set({ scenes: tracks });
+        });
+      }
     },
 
     async installStarter(ids) {
@@ -127,7 +139,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
       for (let next = waiting(); next; next = waiting()) {
         mark(next, { state: "installing" });
         try {
-          set({ plugins: await api.plugins.installListed(next) });
+          get().setPlugins(await api.plugins.installListed(next));
           mark(next, { state: "done" });
         } catch (e) {
           mark(next, { state: "failed", message: String(e) });
@@ -136,6 +148,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     },
 
     async openImport(url) {
+      if (!linkSites(get().plugins).length) return;
       set({ linkImport: blank(url ?? "") });
       const link = url ?? (await api.imports.clipboard().catch(() => null));
       if (link && get().linkImport) await get().resolveImport(link);
@@ -178,7 +191,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
       if (!link?.suggestion || link.installing) return;
       patch({ installing: true, error: null });
       try {
-        set({ plugins: await api.plugins.installListed(link.suggestion.id) });
+        get().setPlugins(await api.plugins.installListed(link.suggestion.id));
       } catch (e) {
         if (get().linkImport?.url === link.url) patch({ installing: false, error: String(e) });
         return;
@@ -223,6 +236,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     },
 
     async pasteLink() {
+      if (!linkSites(get().plugins).length) return;
       const url = await api.imports.clipboard().catch(() => null);
       if (url) await get().openImport(url);
     },

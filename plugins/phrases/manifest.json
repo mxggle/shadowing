@@ -1,0 +1,34 @@
+{
+  "id": "shadowing-phrases",
+  "name": "跨节目听辨",
+  "description": "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。",
+  "version": "1.0.0",
+  "author": "Shadowing",
+  "protocol": 1,
+  "minAppVersion": "0.34.1",
+  "contributes": {
+    "exercise": "exercise.json"
+  },
+  "permissions": {
+    "network": [],
+    "runs": ""
+  },
+  "locales": {
+    "en": {
+      "跨节目听辨": "Listen across tracks",
+      "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。": "Search the open folder’s subtitles from the sidebar to hear a phrase in different recordings."
+    },
+    "zh-Hant": {
+      "跨节目听辨": "跨節目聽辨",
+      "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。": "從側邊欄搜尋目前資料夾的字幕，聽同一表達在不同音訊裡的用法。"
+    },
+    "ja": {
+      "跨节目听辨": "複数の音声で聞き比べる",
+      "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。": "サイドバーから現在のフォルダの字幕を検索し、同じ表現を別の音声で聞き比べます。"
+    },
+    "ko": {
+      "跨节目听辨": "여러 음원에서 듣기",
+      "从侧栏搜索当前文件夹的字幕，听同一表达在不同音频里的用法。": "사이드바에서 현재 폴더의 자막을 검색해 여러 음원에서 같은 표현을 들어 보세요."
+    }
+  }
+}

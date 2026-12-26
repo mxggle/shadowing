@@ -26,33 +26,30 @@ The interface is in English, Simplified Chinese, Traditional Chinese, Japanese o
   While the audio plays, your recordings unfold under each sentence like lyrics.
 - With AirPods or other Bluetooth headphones, it records with the Mac's built-in mic so your headphones keep full audio quality.
 
-## Practice plugins
+## Plugins
 
-Four offline practice options are on by default. Switch them individually in **Settings → Plugins → Built-in practice plugins**.
+Sentence practice, recording, replay and history work with no plugins. In **Settings → Plugins**, choose a plugin and confirm its installation, or unzip a trusted package and use **Install from folder**. You can disable, enable, update or remove any installed plugin. Removal preserves practice history, settings and plugin data.
 
-- Open **English dialogues** for three short conversations with two synthetic voices. Order coffee, reschedule lunch or find the airport train.
-- Choose **Shadow → Role-play** on any transcript with at least two lines. Pick your role, listen to your partner and click **Record once** to reply. Reveal your line if you need a hint, then replay the conversation with your own takes.
-- Switch a recorded sentence to **Pitch** to compare the two voices’ rises and falls. Click a word to hear both versions.
-- Use **Listen across tracks** in the sidebar to search subtitles in your folder. Listen to one sentence per track before revealing the text. With no folder open, try “to” in the bundled dialogues.
+Three independent packages require version 0.34.1 or later. Install **Role-play** to choose a role under **Shadow** on a transcript with at least two lines. Install **Pitch comparison** for the Pitch view of a recorded sentence with text. Install **Listen across tracks** to search subtitles from the sidebar once you open a folder.
 
-Install or update the two subtitle plugins in **Settings → Plugins**. Five useful expressions requires Shadowing 0.34.0 or later.
+Existing subtitle plugins include the following.
 
 - **Casual contractions** expands common English and Japanese forms under the text, such as “we’re → we are” and “やっちゃった → やってしまった”. It reads subtitles offline.
 - **Summary and mind map** adds **Five useful expressions** in version 0.2.0. Open it from the subtitles’ ⋯ menu to get up to five quotes with situations and variations. Click a quote to hear its source sentence. The app sends the subtitles to your configured Explanations AI service and keeps the key private.
 
 ## Import from a link (plugins)
 
-- Plugins add new ways to bring audio in. Copy a link, press `⌘V` in the app, pick the subtitles and a folder, and download:
+- After installing an importer, copy a link and press `⌘V` in the app. Pick the subtitles and a folder to download into.
   - **Podcast import**: an Apple Podcasts episode or show link, a show's RSS feed, or a link to the audio file. For a whole
     show you pick the episode. You get the original audio, and the show's own subtitles when its feed has them
     (most podcasts don't; transcribe after importing).
   - **YouTube import**: the original m4a audio track (not re-encoded) and the human-made subtitles when there are any,
     or the picture too.
-- Install plugins in the app: Settings → Plugins lists the plugins in the [plugin directory](https://shadowing.nihongo.day/plugins),
-  one click installs or updates one. Paste a link no installed plugin can import and the import sheet offers the plugin that can.
+- Settings → Plugins lists the plugins in the [plugin directory](https://shadowing.nihongo.day/plugins),
+  where you can confirm installation or update a plugin. With an importer installed, the import sheet can suggest another for an unsupported link.
   A plugin is installed only when its download matches the size and SHA-256 in the directory. The zips are also attached to each
   [release](../../releases) for Settings → Plugins → Install from folder. To write your own, see [docs/plugin-dev.md](docs/plugin-dev.md).
-- Plugins are programs that run on your Mac: only install plugins you trust, and only download content you have the right to use.
+- Some plugins run programs on your computer. Only install plugins you trust, and only download content you have the right to use.
 
 ## Player
 
@@ -145,11 +142,11 @@ npm run smoke -- <folder>   # build a debug app and run the in-app self-test (ma
     at pinned versions with SHA-256 checks;
   - **the plugin list**: Settings → Plugins, and pasting a link no installed plugin takes, read the plugin directory
     (shadowing.nihongo.day/plugins.json); installing downloads the plugin's zip from GitHub Releases.
-- **Plugins** you install are separate programs that do their own networking. The YouTube plugin talks to YouTube and,
+- **Plugins** may include programs that do their own networking. The app reads exercise plans locally. The YouTube plugin talks to YouTube and,
   on first use, downloads yt-dlp and QuickJS from GitHub (checksums verified), then checks for a newer yt-dlp at most once a day.
   The podcast plugin asks Apple's public iTunes lookup for a show's feed (for Apple Podcasts links), reads the feed and
   downloads the episode and its subtitles from wherever the show is hosted.
-  Plugins run with your user account's permissions and could read and write your files, so only install plugins you trust.
+  Plugin programs run with your user account's permissions and could read and write your files, so only install plugins you trust.
   The import plugins write only to their own data folder and to a staging folder, and the app checks the files there
   before moving them into your folder.
 - API keys and sign-in tokens are stored only on your computer: on macOS in a file in the app's own data folder that only your user account can read (it isn't encrypted; the Keychain asked for your password again after every update), on Windows in Credential Manager. Settings and the interface only ever see a hint like `sk-…abcd`.

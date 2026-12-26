@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogPlugin } from "./api";
-import { blurb, starterPlugins, suggested } from "./starterPlugins";
+import { blurb, starterPlugins } from "./starterPlugins";
 
 const plugin = (id: string, more: Partial<CatalogPlugin> = {}): CatalogPlugin => ({
   id,
@@ -30,17 +30,6 @@ describe("starterPlugins", () => {
   it("still shows one for another language that is already installed", () => {
     const list = LIST.map((p) => (p.id === "furigana" ? { ...p, installed: "0.1.0" } : p));
     expect(ids(starterPlugins(list, "en"))).toEqual(["youtube", "furigana", "podcast"]);
-  });
-});
-
-describe("suggested", () => {
-  it("checks importers and the language's own plugin", () => {
-    const on = (lang: string) => LIST.filter((p) => suggested(p, lang)).map((p) => p.id);
-    expect(on("ja")).toEqual(["youtube", "furigana", "podcast", "someone"]);
-    expect(on("en")).toEqual(["youtube", "podcast", "someone"]);
-  });
-  it("doesn't check what is installed", () => {
-    expect(suggested({ ...LIST[0], installed: "0.3.0" }, "ja")).toBe(false);
   });
 });
 

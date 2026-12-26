@@ -27,7 +27,7 @@ export const sampleTranscripts: [string, Transcript][] = Object.entries(samples)
 ]);
 
 // Read the actual scene scripts so UI practice follows the same turns as the native player.
-const scripts = import.meta.glob<string>("../../src-tauri/samples/scenes/*.srt", { query: "?raw", import: "default", eager: true });
+const scripts = import.meta.glob<string>("../../plugins/candidates/scenes/scenes/*.srt", { query: "?raw", import: "default", eager: true });
 const seconds = (stamp: string) => {
   const [h, m, s] = stamp.replace(",", ".").split(":").map(Number);
   return h * 3600 + m * 60 + s;

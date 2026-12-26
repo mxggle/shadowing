@@ -66,7 +66,7 @@ export function progressText(message: string, done: number, total: number): stri
 
 /** What the installed plugins can import links from (“YouTube”, “Bilibili”). */
 export function linkSites(plugins: PluginInfo[]): string[] {
-  return [...new Set(plugins.filter((p) => !p.problem).flatMap((p) => p.importers))];
+  return [...new Set(plugins.filter((p) => !p.disabled && !p.problem).flatMap((p) => p.importers))];
 }
 
 // Unicode White_Space (what Rust's `split_whitespace` and `trim` use), not JS's `\s`.
@@ -165,6 +165,7 @@ export function pickHeight(videos: { height: number }[], wanted: number): number
 /** "约 96 MB" (sizes are estimates), or "" when unknown. */
 export function aboutSize(bytes: number | null | undefined): string {
   if (!bytes) return "";
+  if (bytes < 50_000) return t("不到 1 MB");
   const mb = bytes / 1e6;
   return t("约 {size} MB", { size: mb < 10 ? mb.toFixed(1) : Math.round(mb) });
 }

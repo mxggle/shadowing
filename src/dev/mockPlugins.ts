@@ -83,7 +83,7 @@ const INSTALLED: PluginInfo[] = [
   },
 ];
 // `?fresh`: a first launch, nothing installed yet (the guide offers them).
-let plugins: PluginInfo[] = fresh ? [] : INSTALLED;
+let plugins: PluginInfo[] = fresh || new URLSearchParams(location.search).has("noPlugins") ? [] : INSTALLED;
 
 // The kanji of the mock sentences: reading, romaji.
 const WORDS: Record<string, [string, string]> = {
@@ -154,7 +154,13 @@ const listed = (p: PluginInfo): CatalogPlugin => ({
   installed: null,
   update: false,
 });
-const LIST = [...INSTALLED.map(listed), PODCAST];
+const plans = import.meta.glob<NonNullable<PluginInfo["exercise"]>>("../../plugins/*/exercise.json", { import: "default", eager: true });
+const packages = import.meta.glob<Pick<PluginInfo, "id" | "name" | "version" | "author" | "description" | "permissions">>("../../plugins/*/manifest.json", { import: "default", eager: true });
+const practice: PluginInfo[] = Object.entries(plans).map(([path, exercise]) => ({
+  ...packages[path.replace("exercise.json", "manifest.json")],
+  exercise, bytes: 2400, importers: [], annotators: [], summarizers: [], settings: [], problem: null,
+}));
+const LIST = [...INSTALLED.map(listed), PODCAST, ...practice.map((p) => ({ ...listed(p), size: p.bytes }))];
 const catalog = (): CatalogPlugin[] => LIST.map((p) => ({ ...p, installed: plugins.find((i) => i.id === p.id)?.version ?? null }));
 const isPodcast = (url: string) => /podcasts\.apple\.com|rss|feed|\.mp3/.test(url);
 const episodes = [
@@ -286,7 +292,7 @@ async function answerFor(cmd: string, a: Record<string, never>, folder: FolderLi
       if (!plugins.some((p) => p.id === a.id))
         plugins = [
           ...plugins,
-          INSTALLED.find((p) => p.id === a.id) ?? { ...PODCAST, importers: ["播客"], annotators: [], summarizers: [], settings: [], bytes: 1_400_000, problem: null },
+          [...INSTALLED, ...practice].find((p) => p.id === a.id) ?? { ...PODCAST, importers: ["播客"], annotators: [], summarizers: [], settings: [], bytes: 1_400_000, problem: null },
         ];
       return plugins;
     case "plugins_summarize":
@@ -298,11 +304,14 @@ async function answerFor(cmd: string, a: Record<string, never>, folder: FolderLi
       return summaries.get(JSON.stringify([a.path, a.expected])) ?? null;
     case "plugins_annotate":
       await wait(300);
-      return plugins.some((p) => p.id === "furigana") ? annotate(a.texts) : (a.texts as string[]).map(() => ({}));
+      return plugins.some((p) => !p.disabled && p.id === "furigana") ? annotate(a.texts) : (a.texts as string[]).map(() => ({}));
     case "plugins_set_setting":
       plugins = plugins.map((p) =>
         p.id === a.id ? { ...p, settings: p.settings.map((s) => (s.key === a.key ? { ...s, value: a.value } : s)) } : p,
       );
+      return plugins;
+    case "plugins_set_enabled":
+      plugins = plugins.map((p) => p.id === a.id ? { ...p, disabled: !a.enabled } : p);
       return plugins;
     case "plugins_remove":
       plugins = plugins.filter((p) => p.id !== a.id);
@@ -315,12 +324,12 @@ async function answerFor(cmd: string, a: Record<string, never>, folder: FolderLi
     case "import_resolve": {
       const url = a.url as string;
       if (isPodcast(url)) {
-        if (!plugins.some((p) => p.id === "podcast")) throw "没有能导入这个链接的插件";
+        if (!plugins.some((p) => !p.disabled && p.id === "podcast")) throw "没有能导入这个链接的插件";
         status({ state: "resolving", message: "读取节目", done: 0, total: 0 });
         await wait(700);
         return podcast(url);
       }
-      if (!plugins.some((p) => p.id === "youtube")) throw "还没有能导入 YouTube 链接的插件。在 设置 → 插件 里安装 YouTube 导入插件。";
+      if (!plugins.some((p) => !p.disabled && p.id === "youtube")) throw "还没有能导入 YouTube 链接的插件。在 设置 → 插件 里安装 YouTube 导入插件。";
       if (!/youtu/.test(url)) throw "没有能导入这个链接的插件";
       status({ state: "resolving", message: "读取视频信息", done: 0, total: 0 });
       await wait(900);

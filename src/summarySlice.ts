@@ -33,14 +33,14 @@ type Get = () => AppState;
 type Set = (patch: Partial<AppState> | ((s: AppState) => Partial<AppState>)) => void;
 
 /** Whether a plugin that summarizes is installed (and usable). */
-export const canSummarize = (s: AppState) => s.plugins.some((p) => p.summarizers?.length && !p.problem);
+export const canSummarize = (s: AppState) => s.plugins.some((p) => p.summarizers?.length && !p.disabled && !p.problem);
 
 export function summaryVariant(plugin?: PluginInfo) {
   const setting = (key: string) => plugin?.settings.find((s) => s.key === key)?.value;
   return (setting("mode") === "expressions" ? "expressions" : "outline") + (setting("language") === "original" ? "-original" : "");
 }
 
-export const summaryPlugin = (s: AppState) => s.plugins.find((p) => p.summarizers?.length && !p.problem);
+export const summaryPlugin = (s: AppState) => s.plugins.find((p) => p.summarizers?.length && !p.disabled && !p.problem);
 export const summaryKey = (s: AppState) => JSON.stringify([s.current?.path, summaryVariant(summaryPlugin(s))]);
 
 export function createSummarySlice(set: Set, get: Get): SummaryState {

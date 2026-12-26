@@ -119,7 +119,7 @@ function HighlightPicker() {
 
 /** The plugins' marks on the sentences (标注) shown or hidden, when a plugin makes them (how: 设置 → 插件). */
 function AnnotationsRow() {
-  const any = useApp((s) => s.plugins.some((p) => !p.problem && p.annotators.length > 0));
+  const any = useApp((s) => s.plugins.some((p) => !p.disabled && !p.problem && p.annotators.length > 0));
   const on = useApp((s) => s.settings.annotations);
   const setAnnotations = useApp((s) => s.setAnnotations);
   if (!any) return null;

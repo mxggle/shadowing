@@ -65,6 +65,7 @@ pub async fn phrase_search(
     paths: Vec<String>,
     query: String,
 ) -> Result<Vec<PhraseHit>, String> {
+    crate::plugins::exercise_dir(&app.state::<AppState>(), "phrases")?;
     tauri::async_runtime::spawn_blocking(move || search(&app.state::<AppState>(), paths, &query))
         .await
         .map_err(|e| e.to_string())
@@ -146,6 +147,7 @@ pub async fn phrase_preview(
     index: usize,
     text: String,
 ) -> Result<f64, String> {
+    crate::plugins::exercise_dir(&app.state::<AppState>(), "phrases")?;
     let player = app.state::<Player>();
     let previews = app.state::<Previews>();
     let id = previews

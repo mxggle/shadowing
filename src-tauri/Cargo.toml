@@ -1,6 +1,6 @@
 [package]
 name = "shadowing"
-version = "0.34.0"
+version = "0.34.1"
 edition = "2021"
 license = "MIT"
 
@@ -12,6 +12,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+tempfile = "3"
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
@@ -78,7 +79,6 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_
 windows = { version = "0.62", features = ["Media", "Win32_Foundation", "Win32_System_WinRT"] }
 
 [dev-dependencies]
-tempfile = "3"
 hound = "3.5"
 tokio = { version = "1", features = ["macros", "rt", "net", "io-util"] }
 
