@@ -95,6 +95,7 @@ pub struct Settings {
     /// before it existed stay Chinese, the only language those versions had (see `load`).
     #[serde(default = "chinese")]
     pub ui_language: String,
+    pub appearance: Appearance,
 }
 
 fn chinese() -> String {
@@ -150,6 +151,27 @@ impl Default for Settings {
             shortcuts: Default::default(),
             media_keys: true,
             ui_language: String::new(),
+            appearance: Appearance::System,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Appearance {
+    Light,
+    Dark,
+    // Keep the rest of the settings if a newer version adds another appearance.
+    #[serde(other)]
+    System,
+}
+
+impl Appearance {
+    pub fn theme(self) -> Option<tauri::Theme> {
+        match self {
+            Self::System => None,
+            Self::Light => Some(tauri::Theme::Light),
+            Self::Dark => Some(tauri::Theme::Dark),
         }
     }
 }
@@ -357,6 +379,26 @@ fn busy(e: &std::io::Error) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn appearance_follows_the_system_until_explicitly_chosen() {
+        let old: Settings = serde_json::from_str(r#"{"rate":0.8}"#).unwrap();
+        assert_eq!(old.appearance, Appearance::System);
+        let future: Settings =
+            serde_json::from_str(r#"{"appearance":"other","rate":0.8}"#).unwrap();
+        assert_eq!(future.appearance, Appearance::System);
+        assert_eq!(future.rate, 0.8);
+        for (name, theme) in [
+            ("light", Some(tauri::Theme::Light)),
+            ("dark", Some(tauri::Theme::Dark)),
+            ("system", None),
+        ] {
+            let settings: Settings =
+                serde_json::from_value(serde_json::json!({"appearance": name})).unwrap();
+            assert_eq!(settings.appearance.theme(), theme);
+            assert_eq!(serde_json::to_value(settings).unwrap()["appearance"], name);
+        }
+    }
 
     #[test]
     fn drilling_still_writes_a_paragraph_mode_older_versions_know() {

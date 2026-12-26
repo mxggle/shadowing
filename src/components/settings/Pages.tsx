@@ -3,24 +3,37 @@ import { getVersion } from "@tauri-apps/api/app";
 import { AlertTriangle, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { featureReady, setupKey } from "../../lib/aiReady";
-import type { Feature } from "../../lib/api";
+import type { Appearance, Feature } from "../../lib/api";
 import { t, tk } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
 import { useApp } from "../../store";
-import { Button, TextLink } from "../ui";
+import { Button, Select, TextLink } from "../ui";
 import { ActionRow, Group, Intro, Row } from "./parts";
 import { ProviderSetup } from "./ProviderSetup";
 import { RecordingsRow } from "./Recordings";
 import { LanguageSelect } from "../LanguageSelect";
 import { SupportCard } from "../SupportEntry";
 
-/** 通用: language, where recordings live, and the guided tours. */
+/** 通用: language, appearance, where recordings live, and the guided tours. */
 export function GeneralPage() {
+  const appearance = useApp((s) => s.settings.appearance);
   return (
     <>
       <Group>
         <Row title={t("界面语言")}>
           <LanguageSelect className="w-[180px] shrink-0" />
+        </Row>
+        <Row title={t("外观")}>
+          <Select
+            aria-label={t("外观")}
+            className="w-[180px] shrink-0"
+            value={appearance}
+            onChange={(e) => useApp.getState().setAppearance(e.target.value as Appearance)}
+          >
+            <option value="system">{t("跟随系统")}</option>
+            <option value="light">{t("浅色")}</option>
+            <option value="dark">{t("深色")}</option>
+          </Select>
         </Row>
       </Group>
       <Group title={t("录音")}>

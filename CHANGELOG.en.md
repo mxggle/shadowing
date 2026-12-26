@@ -4,6 +4,11 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Added
+- **Appearance** in Settings → General lets you choose Light or Dark, or follow the system (the default). Changes take effect immediately and carry over to the next launch.
+
 ## [0.32.0] - 2026-12-26
 
 ### Improved

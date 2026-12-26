@@ -76,6 +76,7 @@ export interface AppState extends TranscriptState, CorrectState, ReshapeState, P
   /** Opens (on `tab`, or the page last shown) or closes settings. */
   setSettingsOpen(open: boolean, tab?: SettingsTab): void;
   setUiLanguage(language: LangSetting): Promise<void>;
+  setAppearance(appearance: Settings["appearance"]): void;
   toggleShelf(): void;
   setAiConfig(config: AiConfig): void;
   /** Notes that a setup doesn't work, or with null that it does. */
@@ -277,7 +278,7 @@ export const useApp = create<AppState>((set, get) => {
     folder: null,
     missingFolder: null,
     progress: {},
-    settings: { rate: 1, playMode: "next", seekStep: SEEK_STEP_DEFAULT, transcribeLanguage: "", dailyGoals: [], recordMode: "listen", recordReplay: true, takeChain: true, paragraphMode: "read", paragraphDrill: true, drillRounds: 3, wordHighlight: true, recordDub: false, importVideo: 0, pictureHeight: 300, pictureLayout: "side", pictureMask: false, maskTop: 0.74, maskBottom: 0.96, pictureHidden: false, annotations: true, paceOn: false, pauseMode: "length", pauseLength: "standard", pauseSeconds: 2, pauseRatio: 1.5, pauseWait: "key", sentenceRepeats: 1, hideText: "show", hideHow: "hide", translation: "show", translateTo: "", bilingualSplit: true, shortcuts: {}, mediaKeys: true, uiLanguage: "" },
+    settings: { rate: 1, playMode: "next", seekStep: SEEK_STEP_DEFAULT, transcribeLanguage: "", dailyGoals: [], recordMode: "listen", recordReplay: true, takeChain: true, paragraphMode: "read", paragraphDrill: true, drillRounds: 3, wordHighlight: true, recordDub: false, importVideo: 0, pictureHeight: 300, pictureLayout: "side", pictureMask: false, maskTop: 0.74, maskBottom: 0.96, pictureHidden: false, annotations: true, paceOn: false, pauseMode: "length", pauseLength: "standard", pauseSeconds: 2, pauseRatio: 1.5, pauseWait: "key", sentenceRepeats: 1, hideText: "show", hideHow: "hide", translation: "show", translateTo: "", bilingualSplit: true, shortcuts: {}, mediaKeys: true, uiLanguage: "", appearance: "system" },
     current: null,
     playing: false,
     time: 0,
@@ -365,6 +366,11 @@ export const useApp = create<AppState>((set, get) => {
       // translation depends on the language you read (src-tauri/src/bilingual.rs): read it again.
       if (current && transcript?.source === "sidecar" && fromSubtitles(transcript)) void get().loadTranscript(current.path);
       else if (current) void get().loadExplanations(current.path);
+    },
+    setAppearance(appearance) {
+      persistSettings({ appearance });
+      // Let the native window and menus change with the webview, without the usual debounce.
+      flushSettings();
     },
     toggleShelf() {
       const shelfOpen = !get().shelfOpen;
