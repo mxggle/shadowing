@@ -1,21 +1,25 @@
 import { AlertCircle, BookOpenText, LoaderCircle, Pause, Square, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { t, tk } from "../lib/i18n";
-import { shortcut } from "../lib/platform";
 import { readingHow, readingRange, readingsFor, type ReadingHow, type ReadingScope } from "../lib/readings";
-import { drillNote } from "../lib/rounds";
+import { clampRounds, drillNote } from "../lib/rounds";
 import { sectionIndexOf, sectionName, sectionsOf } from "../lib/sections";
 import { sentenceIndexAt } from "../lib/sentences";
 import { useApp } from "../store";
 import { RoundsInput } from "./Drill";
 import { Button, fillNodes, IconButton, Kbd, TextLink } from "./ui";
 
-const MODES: { mode: ReadingHow; label: string; note: string }[] = [
-  { mode: "read", label: tk("自己读"), note: tk("不放原文，你按自己的速度读；停顿一下，高亮就跳到下一句。") },
-  { mode: "shadow", label: tk("跟着原文读"), note: tk("原文一直往下放，你跟着读（不戴耳机也可以，录进来的原文会被去掉）。") },
-  // The line depends on 每句几遍: drillNote.
-  { mode: "drill", label: tk("逐句跟读"), note: "" },
+// In the order to learn them. `note` is the tooltip with the details; 逐句跟读's depends on 每句几遍 (drillNote).
+const MODES: { mode: ReadingHow; label: string; line: string; note: string }[] = [
+  { mode: "drill", label: tk("逐句跟读"), line: tk("听一句，说一句，自动到下一句"), note: "" },
+  {
+    mode: "shadow",
+    label: tk("跟着原文读"),
+    line: tk("原文一直放，你贴着它同时说"),
+    note: tk("原文一直往下放，你跟着读（不戴耳机也可以，录进来的原文会被去掉）。"),
+  },
+  { mode: "read", label: tk("自己读"), line: tk("不放原文，你一个人读完整段"), note: tk("不放原文，你按自己的速度读；停顿一下，高亮就跳到下一句。") },
 ];
 
 /**
@@ -37,7 +41,7 @@ export function ReadingProblem() {
   );
 }
 
-/** In the list header: start reading a whole paragraph (or the text), with how and how much. */
+/** In the list header: practise a whole paragraph (or the text), picking how. */
 export function ReadingButton() {
   const open = useApp((s) => s.readingMenu);
   const setOpen = useApp.getState().setReadingMenu;
@@ -48,8 +52,8 @@ export function ReadingButton() {
     <div ref={root} className="relative">
       {/* The header's one practice action: filled and always named, never one more icon. */}
       <button
-        title={t("整段录音 ({key})", { key: shortcut("⇧M") })}
-        aria-label={t("整段录音")}
+        title={t("跟读这一段或全文")}
+        aria-label={t("跟读")}
         aria-haspopup="dialog"
         aria-expanded={open}
         disabled={busy}
@@ -57,16 +61,18 @@ export function ReadingButton() {
         className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2 text-[12px] font-medium whitespace-nowrap text-fg ${open ? "bg-press" : "btn disabled:opacity-35"}`}
       >
         <BookOpenText size={14} strokeWidth={2} aria-hidden />
-        {t("整段录音")}
+        {t("跟读")}
       </button>
       {open && <ReadingMenu onClose={() => setOpen(false)} />}
     </div>
   );
 }
 
+/** Each way to practise as a picture of who speaks when; picking one starts it. */
 function ReadingMenu({ onClose }: { onClose: () => void }) {
-  const mode = useApp((s) => readingHow(s.settings));
-  const note = useApp((s) => (mode === "drill" ? drillNote(s.settings.recordMode, s.settings.drillRounds) : t(MODES.find((m) => m.mode === mode)?.note ?? "")));
+  const last = useApp((s) => readingHow(s.settings));
+  const along = useApp((s) => s.settings.recordMode === "shadow");
+  const drill = useApp((s) => drillNote(s.settings.recordMode, clampRounds(s.settings.drillRounds)));
   const sections = useApp((s) => sectionsOf(s.transcript));
   const count = useApp((s) => s.transcript?.sentences.length ?? 0);
   const here = useApp((s) => s.loopSentence ?? Math.max(0, sentenceIndexAt(s.transcript?.sentences ?? [], s.time)));
@@ -76,17 +82,45 @@ function ReadingMenu({ onClose }: { onClose: () => void }) {
     const list = s.transcript?.sentences;
     return list?.[first] && list[end - 1] ? readingsFor(s.readings, list[first].start, list[end - 1].end).length : 0;
   });
+  // Nothing of yours on this track yet: say which to start with.
+  const fresh = useApp((s) => s.takes.length === 0 && s.readings.length === 0);
   const flowOpen = useApp((s) => s.flow?.path === s.current?.path);
-  const { startReading, setParagraphMode, showReading, openFlow } = useApp.getState();
+  const { startReading, startDrill, setParagraphMode, showReading, openFlow } = useApp.getState();
+  const start = (mode: ReadingHow) => {
+    onClose();
+    if (mode !== "drill") return void startReading({ scope, mode });
+    setParagraphMode(mode); // ⇧M does it again
+    startDrill({ scope });
+  };
   const latest = () => {
     const s = useApp.getState();
     const list = s.transcript!.sentences;
     return readingsFor(s.readings, list[first].start, list[end - 1].end).at(-1);
   };
+  // Under a video there may be little room below the button: as tall as fits, and it scrolls.
+  const box = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState<number>();
+  useLayoutEffect(() => {
+    const fit = () => {
+      const button = box.current?.parentElement?.getBoundingClientRect();
+      if (button) setRoom(window.innerHeight - button.bottom - 6 - 12);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   return (
-    <div className="absolute top-full right-0 z-20 mt-1.5 w-[320px] origin-top-right animate-pop-in rounded-[12px] bg-raised p-3 text-[13px] shadow-lift">
-      <p className="font-heading text-[14px] font-semibold">{t("整段录音")}</p>
-      <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{t("读一整段，系统按句子分开保存，读完逐句对比。")}</p>
+    <div
+      ref={box}
+      role="dialog"
+      aria-label={t("跟读")}
+      style={{ maxHeight: room }}
+      className="absolute top-full right-0 z-20 mt-1.5 w-[372px] origin-top-right animate-pop-in overflow-y-auto overscroll-contain rounded-[12px] bg-raised p-3 text-[13px] shadow-lift"
+    >
+      <div className="flex items-baseline gap-3">
+        <p className="font-heading text-[14px] font-semibold">{t("选一种，点了就开始")}</p>
+        <span className="tabular ml-auto shrink-0 text-[12px] text-muted">{t("{n} 句", { n: end - first })}</span>
+      </div>
       {sections.length > 1 && (
         <Choice
           label={t("读哪些")}
@@ -98,65 +132,114 @@ function ReadingMenu({ onClose }: { onClose: () => void }) {
           onChange={(v) => setScope(v as ReadingScope)}
         />
       )}
-      <Choice label={t("怎么读")} value={mode} options={MODES.map((m) => [m.mode, t(m.label)])} onChange={(v) => setParagraphMode(v as ReadingHow)} />
-      {mode === "drill" && (
-        <div className="mt-2.5 flex items-start gap-2">
-          <span className="mt-2 w-12 shrink-0 text-[12px] text-muted">{t("每句")}</span>
-          <RoundsInput />
+      <div className="mt-2.5 flex flex-col gap-1.5">
+        {MODES.map((m) => (
+          <div key={m.mode} className="rounded-[10px] shadow-[inset_0_0_0_1px_var(--line)] transition-shadow duration-150 hover:shadow-[inset_0_0_0_1px_var(--line-strong)]">
+            <button
+              title={m.mode === "drill" ? drill : t(m.note)}
+              onClick={() => start(m.mode)}
+              className="flex w-full items-center gap-3 rounded-[10px] p-2.5 text-left transition-colors duration-150 hover:bg-hover active:bg-press"
+            >
+              <WhoSpeaks how={m.mode} along={along} />
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-medium">
+                  {t(m.label)}
+                  {fresh && m.mode === "drill" && <span className="tint rounded-[5px] px-1.5 text-[11px] whitespace-nowrap text-muted">{t("新手推荐")}</span>}
+                  {last === m.mode && (
+                    <span className="ml-auto flex shrink-0 gap-0.5" aria-hidden>
+                      <Kbd>⇧</Kbd>
+                      <Kbd>M</Kbd>
+                    </span>
+                  )}
+                </span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-muted">{m.mode === "drill" && along ? t("原句一放你就跟着说，自动到下一句") : t(m.line)}</span>
+              </span>
+            </button>
+            {m.mode === "drill" && (
+              <div className="flex items-start gap-2 pr-2.5 pb-2.5 pl-[154px]">
+                <span className="mt-1.5 shrink-0 text-[12px] text-muted">{t("每句")}</span>
+                <RoundsInput />
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[12px] leading-snug text-faint">{t("录音按句子分开保存，录完可以逐句和原文对比。")}</p>
+      {(past > 0 || !flowOpen) && (
+        <div className="mt-1.5 flex items-center gap-3 text-[12px]">
+          {past > 0 && (
+            <TextLink
+              className="text-[12px]"
+              title={t("看上次的整段录音")}
+              onClick={() => {
+                onClose();
+                const r = latest();
+                if (r) showReading(r.id);
+              }}
+            >
+              {t("看上次的整段录音")}
+            </TextLink>
+          )}
+          {!flowOpen && (
+            <TextLink
+              className="ml-auto text-[12px]"
+              title={t("先完整听一遍，再逐句跟读，最后整段录音")}
+              onClick={() => {
+                onClose();
+                openFlow();
+              }}
+            >
+              {t("推荐练法")}
+            </TextLink>
+          )}
         </div>
       )}
-      <p className="mt-1.5 text-[12px] leading-relaxed text-faint">{note}</p>
-      <div className="mt-3 flex items-center gap-2">
-        <Button
-          primary
-          className="h-8 flex-1"
-          onClick={() => {
-            onClose();
-            void startReading({ scope });
-          }}
-        >
-          <span className="size-2 rounded-full bg-danger" />
-          {t("开始录 {n} 句", { n: end - first })}
-        </Button>
-        {past > 0 && mode !== "drill" && (
-          <Button
-            className="h-8"
-            title={t("看上次的整段录音")}
-            onClick={() => {
-              onClose();
-              const r = latest();
-              if (r) showReading(r.id);
-            }}
-          >
-            {t("上次的")}
-          </Button>
-        )}
-      </div>
-      <div className="mt-2 flex items-center text-[11px] text-faint">
-        <span>
-          {t("快捷键")} <Kbd>⇧</Kbd> <Kbd>M</Kbd>
-        </span>
-        {!flowOpen && (
-          <TextLink
-            className="ml-auto text-[11px]"
-            title={t("先完整听一遍，再逐句跟读，最后整段录音")}
-            onClick={() => {
-              onClose();
-              openFlow();
-            }}
-          >
-            {t("推荐练法")}
-          </TextLink>
-        )}
-      </div>
     </div>
+  );
+}
+
+/** [from, to] in percent of the picture's width: when the original sounds, and when you speak. */
+function lanesOf(how: ReadingHow, along: boolean): { original: [number, number][]; you: [number, number][] } {
+  if (how === "read") return { original: [], you: [[0, 100]] };
+  if (how === "shadow") return { original: [[0, 96]], you: [[4, 100]] };
+  // 逐句跟读 said along with the original (跟着说), or after it.
+  if (along) return { original: [[0, 42], [54, 96]], you: [[4, 46], [58, 100]] };
+  return { original: [[0, 22], [52, 74]], you: [[26, 48], [78, 100]] };
+}
+
+/** Two little waveforms, the original's over yours, and a line passing over them (still under Reduce Motion). */
+function WhoSpeaks({ how, along }: { how: ReadingHow; along: boolean }) {
+  const { original, you } = lanesOf(how, along);
+  return (
+    <span className="grid w-[132px] shrink-0 grid-cols-[auto_1fr] items-center gap-x-1.5 gap-y-1 text-[11px] leading-none" aria-hidden>
+      <span className="max-w-[44px] truncate text-faint">{t("原句")}</span>
+      <MiniWave spans={original} className="text-muted" />
+      <span className="max-w-[44px] truncate text-danger">{t("你")}</span>
+      <MiniWave spans={you} className="text-danger" />
+    </span>
+  );
+}
+
+function MiniWave({ spans, className }: { spans: [number, number][]; className: string }) {
+  const bars = Array.from({ length: 25 }, (_, i) => i * 4 + 1).filter((x) => spans.some(([a, b]) => x >= a && x <= b));
+  return (
+    <span className={`relative block h-5 overflow-hidden ${className}`}>
+      <svg viewBox="0 0 100 20" preserveAspectRatio="none" className="absolute inset-0 size-full">
+        {bars.length === 0 && <line x1="0" x2="100" y1="10" y2="10" stroke="var(--line-strong)" strokeWidth="1.5" strokeDasharray="2 3" />}
+        {bars.map((x) => {
+          const h = 5 + Math.abs(Math.sin(x * 1.7) * 9 + Math.sin(x * 0.23) * 4);
+          return <rect key={x} x={x - 1.1} y={10 - h / 2} width="2.2" height={h} rx="1.1" fill="currentColor" />;
+        })}
+      </svg>
+      <span className="absolute inset-0 animate-sweep border-l-[1.5px] border-fg motion-reduce:hidden" />
+    </span>
   );
 }
 
 function Choice({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
   return (
-    <div className="mt-2.5 flex items-center gap-2">
-      <span className="w-12 shrink-0 text-[12px] text-muted">{label}</span>
+    <div className="mt-2 flex items-center gap-2">
+      <span className="shrink-0 text-[12px] text-muted">{label}</span>
       <div className="tint flex min-h-7 min-w-0 flex-1 rounded-[8px] p-0.5" role="radiogroup" aria-label={label}>
         {options.map(([v, text]) => (
           <button

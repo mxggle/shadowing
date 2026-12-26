@@ -143,6 +143,13 @@
   --animate-pop-in: pop-in 180ms var(--ease-snappy);
   --animate-pop-up: pop-up 180ms var(--ease-snappy);
 
+  /* 跟读's pictures: the line passing over who speaks when. */
+  --animate-sweep: sweep 5s linear infinite;
+
+  @keyframes sweep {
+    from { translate: 0; }
+    to { translate: 100%; }
+  }
   @keyframes fade {
     from { opacity: 0; }
   }
