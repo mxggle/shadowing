@@ -1,13 +1,78 @@
-# Shadowing
+<div align="center">
 
-**把你的声音，放在母语者旁边听。**
+<img src="src-tauri/icons/icon.png" width="112" height="112" alt="Shadowing 应用图标">
 
-用本地音频练跟读（shadowing）的应用，有 macOS 版和 Windows 版：循环一句，跟着说，看看你说的和原句差在哪。日语、英语或其他语言都适用。
+<h1>Shadowing</h1>
 
-[English](README.md)
+<p><strong>把你的声音，放在母语者旁边听。</strong></p>
+<p>免费、开源的桌面跟读练习工具。循环一句，录下自己的声音，然后对照原声。</p>
 
-没有字幕、没有模型、没有 API Key 时，播放器也完整可用；字幕、转写和 AI 都是可选的。
-界面有简体中文、繁體中文、英文、日本語和한국어：跟随系统的语言，也可以在设置里切换。
+<p><a href="README.md">English</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a></p>
+
+<p>
+  <a href="https://github.com/mxggle/shadowing/releases/latest"><img src="https://img.shields.io/github/v/release/mxggle/shadowing?style=flat-square&label=release" alt="最新版本"></a>
+  <a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon-24292f?style=flat-square&logo=apple&logoColor=white" alt="下载 Apple Silicon Mac 版"></a>
+  <a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-windows-x64-setup.exe"><img src="https://img.shields.io/badge/Windows-x64-2563eb?style=flat-square" alt="下载 Windows x64 版"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/mxggle/shadowing?style=flat-square" alt="MIT 许可证"></a>
+</p>
+
+<p><a href="https://shadowing.nihongo.day">官方网站</a> · <a href="https://shadowing.nihongo.day#try">在浏览器中试用</a> · <a href="https://shadowing.nihongo.day/plugins">插件目录</a> · <a href="https://github.com/mxggle/shadowing/releases/latest">版本下载</a></p>
+
+<p><sub>Mac 版尚未通过 Apple 公证 · Windows 安装包尚未进行代码签名。请查看下方安装说明。</sub></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/hero-dark.webp">
+  <img src="site/shots/hero-light.webp" alt="Shadowing 日语会话界面：原声与跟读录音对齐显示两条波形" width="860">
+</picture>
+
+</div>
+
+用自己喜欢的音频练日语、英语或其他语言。核心播放、录音、回听和学习记录不需要账号、插件或 API Key；字幕、转写和 AI 都是可选的。界面支持简体中文、繁體中文、English、日本語和한국어，跟随系统语言，也可以在设置里切换。
+
+## 快速开始
+
+1. 从上面的下载入口选择系统对应的安装包。请先查看[安装说明](#安装)。
+2. 打开本地音频文件夹或自带示例，有字幕时选择一句，没有字幕时可设置 A–B 循环。
+3. 点句子旁的麦克风（或按 `M`）录音。原声和自己的声音可一起回听，也可分别播放。
+
+## 应用截图
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>录音和对比</b><br>
+      <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/take-dark.webp">
+  <img src="site/shots/take-light.webp" alt="跟读录音卡片中对齐的原声和自己声音波形">
+</picture>
+    </td>
+    <td width="50%" align="center">
+      <b>理解一句话</b><br>
+      <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/explain-dark.webp">
+  <img src="site/shots/explain-light.webp" alt="日语句子的译文及语法解释">
+</picture>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <b>整段练习</b><br>
+      <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/reading-dark.webp">
+  <img src="site/shots/reading-light.webp" alt="整段朗读和逐句录音对比">
+</picture>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <b>学习记录</b><br>
+      <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/practice-dark.webp">
+  <img src="site/shots/practice-light.webp" alt="含练习趋势图和日历的学习记录">
+</picture>
+    </td>
+  </tr>
+</table>
+
+<sub>截图来自官网的真实界面演示（简体中文界面，应用也支持其他界面语言）。其中包含较早版本演示图，并非从 v0.34.1 重新抓取；界面细节可能与最新版有所不同。</sub>
 
 ## 跟读录音
 
@@ -21,11 +86,13 @@
 
 ## 插件
 
-逐句跟读、整段录音、回听和练习记录都可以直接使用。需要其他功能时，打开「设置 → 插件」，选择插件，核对说明后安装。也可以解压可信的插件包，选择「从文件夹安装…」。已安装的插件可以停用、再次启用、更新或移除。移除保留练习记录、设置和插件数据。
+逐句跟读、整段录音、回听和练习记录都可以直接使用。所有插件默认不安装，由你按需选择。需要其他功能时，打开「设置 → 插件」，选择插件，核对说明后安装。也可以解压可信的插件包，选择「从文件夹安装…」。已安装的插件可以停用、再次启用、更新或移除。移除保留练习记录、设置和插件数据。
 
 以下三个插件需要 0.34.1 或更新版本。安装「接话对练」后，有两句以上字幕时可以在「跟读」里选择角色。安装「音高对照」后，有文字的单句录音卡片可以切换到「音高」。安装「跨节目听辨」后，可在侧栏搜索当前文件夹的字幕。
 
-现有字幕插件包括以下两项。
+现有字幕插件包括以下几项。
+
+- **日语注音**为日语字幕添加假名读音，兼容性与功能介绍见[插件目录](https://shadowing.nihongo.day/plugins)。
 
 - **口语缩略形式**在字幕下方显示日英口语的完整写法，例如 “we’re → we are” 和 “やっちゃった → やってしまった”。全程在本地匹配文字。
 - **总结和思维导图**从 0.2.0 起提供「五个实用表达」。点字幕右上角的「⋯」打开，最多选出五个表达，附上场景和替换例句，点一下回听出处。应用把字幕发给你为「句子解释」配置的 AI 服务，插件拿不到 Key。
@@ -35,7 +102,7 @@
 - 先安装导入插件。复制链接，回到应用按 `⌘V`，选好字幕和文件夹就能下载。
   - **播客导入**：Apple Podcasts 的单集或节目链接、节目的 RSS 地址、音频文件的直链；整个节目时从里面选一集。导入原始音频，节目在 RSS 里自带字幕时一起导入（大多数播客没有，导入后用转写生成）。
   - **YouTube 导入**：YouTube 原来的 m4a 音轨（不转码），有人工字幕时一起导入，也可以连画面一起。
-- 「设置 → 插件」列出[插件目录](https://shadowing.nihongo.day/plugins)里的插件，确认后安装，也可以在这里更新。已有导入插件时，粘贴一个它无法导入的链接，导入框会推荐能导入它的插件。下载的插件要和目录里写的大小、SHA-256 一致才会安装。插件的 zip 也在每个版本的 [Releases](../../releases) 附件里，可以在 设置 → 插件 → 从文件夹安装 里装。自己写插件见 [docs/plugin-dev.md](docs/plugin-dev.md)。
+- 「设置 → 插件」列出[插件目录](https://shadowing.nihongo.day/plugins)里的插件，确认后安装，也可以在这里更新。已有导入插件时，粘贴一个它无法导入的链接，导入框会推荐能导入它的插件。下载的插件要和目录里写的大小、SHA-256 一致才会安装。插件的 zip 也在每个版本的 [Releases](https://github.com/mxggle/shadowing/releases/latest) 附件里，可以在 设置 → 插件 → 从文件夹安装 里装。自己写插件见 [docs/plugin-dev.md](docs/plugin-dev.md)。
 - 部分插件会在电脑上运行程序，请只安装你信任的插件。只下载你有权使用的内容。
 
 ## 播放
@@ -64,7 +131,7 @@
 
 ## 安装
 
-**macOS**（Apple Silicon，macOS 11 及以上）：到 [Releases](../../releases) 下载 `.dmg`，双击打开后把 Shadowing 拖进“应用程序”。装好以后有新版本时应用里会提示，点一下就能更新。
+**macOS**（Apple Silicon，macOS 11 及以上）：到 [Releases](https://github.com/mxggle/shadowing/releases/latest) 下载 `.dmg`，双击打开后把 Shadowing 拖进“应用程序”。装好以后有新版本时应用里会提示，点一下就能更新。
 
 这个版本没有 Apple 公证，浏览器下载的会被系统拦下，有时提示“已损坏”。在终端运行下面这一行，它会重新下载最新版、装进“应用程序”并打开（不改系统设置，脚本在 [site/install.sh](site/install.sh)）：
 
@@ -74,7 +141,7 @@ curl -fsSL https://shadowing.nihongo.day/install.sh | bash
 
 已经拖进“应用程序”的，也可以只去掉隔离标记：`xattr -dr com.apple.quarantine /Applications/Shadowing.app`。
 
-**Windows**（64 位的 Windows 10 / 11）：到 [Releases](../../releases) 下载 `Shadowing-windows-x64-setup.exe` 运行，装在当前用户下，不需要管理员权限，以后同样在应用里更新。安装包还没有代码签名，SmartScreen 会先拦一下：点“更多信息”，再点“仍要运行”。Windows 版转写用云端服务。
+**Windows**（64 位的 Windows 10 / 11）：到 [Releases](https://github.com/mxggle/shadowing/releases/latest) 下载 `Shadowing-windows-x64-setup.exe` 运行，装在当前用户下，不需要管理员权限，以后同样在应用里更新。安装包还没有代码签名，SmartScreen 会先拦一下：点“更多信息”，再点“仍要运行”。Windows 版转写用云端服务。
 
 ## 从源码构建
 

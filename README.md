@@ -1,14 +1,78 @@
-# Shadowing
+<div align="center">
 
-**Hear your voice right next to a native speaker's.**
+<img src="src-tauri/icons/icon.png" width="112" height="112" alt="Shadowing app icon">
 
-Shadowing is an app for macOS and Windows for practicing shadowing with your own audio: loop a sentence, say it with the speaker,
-and see how your take lines up with the original. It works for Japanese, English or any other language.
+<h1>Shadowing</h1>
 
-[简体中文](README.zh-CN.md)
+<p><strong>Hear your voice right next to a native speaker’s.</strong></p>
+<p>A free, open-source desktop app for language shadowing. Loop a sentence, record yourself, and compare your voice with the original.</p>
 
-The player works fully without subtitles, models or API keys. Subtitles, transcription and AI are all optional.
-The interface is in English, Simplified Chinese, Traditional Chinese, Japanese or Korean: it follows your system's language, and you can switch it in Settings.
+<p><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a></p>
+
+<p>
+  <a href="https://github.com/mxggle/shadowing/releases/latest"><img src="https://img.shields.io/github/v/release/mxggle/shadowing?style=flat-square&label=release" alt="Latest release"></a>
+  <a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon-24292f?style=flat-square&logo=apple&logoColor=white" alt="Download for macOS Apple Silicon"></a>
+  <a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-windows-x64-setup.exe"><img src="https://img.shields.io/badge/Windows-x64-2563eb?style=flat-square" alt="Download for Windows x64"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/mxggle/shadowing?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p><a href="https://shadowing.nihongo.day/en">Official website</a> · <a href="https://shadowing.nihongo.day/en#try">Try in your browser</a> · <a href="https://shadowing.nihongo.day/plugins">Plugin directory</a> · <a href="https://github.com/mxggle/shadowing/releases/latest">Releases</a></p>
+
+<p><sub>Mac: not Apple-notarized · Windows: installer not code-signed. See installation notes below.</sub></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/hero-dark.webp">
+  <img src="site/shots/hero-light.webp" alt="Shadowing app showing a Japanese conversation and aligned waveforms for the original and a learner’s recording" width="860">
+</picture>
+
+</div>
+
+Use your own audio to practice Japanese, English, or any other language. The core player, recording, replay and practice history work without an account, plugins, or an API key. Subtitles, transcription, and AI are optional. The app interface supports English, Simplified Chinese, Traditional Chinese, Japanese and Korean, follows your system language, and can be changed in Settings.
+
+## Get started
+
+1. Download the installer for your system from the badges above. Check the [installation notes](#install) first.
+2. Open an audio folder or a bundled sample. Select a sentence, or set an A–B loop if you are practicing without subtitles.
+3. Press `M` or the microphone button by a sentence to record. Listen to the original and your recording together or separately.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Record and compare</b><br>
+      <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/take-dark.webp">
+  <img src="site/shots/take-light.webp" alt="Two aligned voice waveforms showing relative timing">
+</picture>
+    </td>
+    <td width="50%" align="center">
+      <b>Understand a sentence</b><br>
+      <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/explain-dark.webp">
+  <img src="site/shots/explain-light.webp" alt="Expanded translation and grammar explanation for a Japanese sentence">
+</picture>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <b>Practice a whole section</b><br>
+      <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/reading-dark.webp">
+  <img src="site/shots/reading-light.webp" alt="Full-section recording with individual sentence comparisons">
+</picture>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <b>Track your progress</b><br>
+      <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/practice-dark.webp">
+  <img src="site/shots/practice-light.webp" alt="Practice history with daily progress chart and calendar">
+</picture>
+    </td>
+  </tr>
+</table>
+
+<sub>Representative UI previews from the official website (Simplified Chinese interface; other interface languages are also supported). They include demo screens from earlier versions and were not freshly captured from v0.34.1; layout may differ from the latest release.</sub>
 
 ## Shadow recording
 
@@ -28,11 +92,13 @@ The interface is in English, Simplified Chinese, Traditional Chinese, Japanese o
 
 ## Plugins
 
-Sentence practice, recording, replay and history work with no plugins. In **Settings → Plugins**, choose a plugin and confirm its installation, or unzip a trusted package and use **Install from folder**. You can disable, enable, update or remove any installed plugin. Removal preserves practice history, settings and plugin data.
+Sentence practice, recording, replay and history work with no plugins. Plugins are optional and not installed by default. In **Settings → Plugins**, choose a plugin and confirm its installation, or unzip a trusted package and use **Install from folder**. You can disable, enable, update or remove any installed plugin. Removal preserves practice history, settings and plugin data.
 
 Three independent packages require version 0.34.1 or later. Install **Role-play** to choose a role under **Shadow** on a transcript with at least two lines. Install **Pitch comparison** for the Pitch view of a recorded sentence with text. Install **Listen across tracks** to search subtitles from the sidebar once you open a folder.
 
 Existing subtitle plugins include the following.
+
+- **Japanese furigana** adds reading annotations to Japanese subtitles; see the [plugin directory](https://shadowing.nihongo.day/plugins) for compatibility and details.
 
 - **Casual contractions** expands common English and Japanese forms under the text, such as “we’re → we are” and “やっちゃった → やってしまった”. It reads subtitles offline.
 - **Summary and mind map** adds **Five useful expressions** in version 0.2.0. Open it from the subtitles’ ⋯ menu to get up to five quotes with situations and variations. Click a quote to hear its source sentence. The app sends the subtitles to your configured Explanations AI service and keeps the key private.
@@ -48,7 +114,7 @@ Existing subtitle plugins include the following.
 - Settings → Plugins lists the plugins in the [plugin directory](https://shadowing.nihongo.day/plugins),
   where you can confirm installation or update a plugin. With an importer installed, the import sheet can suggest another for an unsupported link.
   A plugin is installed only when its download matches the size and SHA-256 in the directory. The zips are also attached to each
-  [release](../../releases) for Settings → Plugins → Install from folder. To write your own, see [docs/plugin-dev.md](docs/plugin-dev.md).
+  [release](https://github.com/mxggle/shadowing/releases/latest) for Settings → Plugins → Install from folder. To write your own, see [docs/plugin-dev.md](docs/plugin-dev.md).
 - Some plugins run programs on your computer. Only install plugins you trust, and only download content you have the right to use.
 
 ## Player
@@ -86,7 +152,7 @@ Existing subtitle plugins include the following.
 
 ## Install
 
-**macOS** (Apple Silicon, macOS 11 or later): download the `.dmg` from [Releases](../../releases), open it and drag
+**macOS** (Apple Silicon, macOS 11 or later): download the `.dmg` from [Releases](https://github.com/mxggle/shadowing/releases/latest), open it and drag
 Shadowing into Applications. After that, the app offers new versions itself and updates in one click.
 
 The app isn't notarized by Apple, so macOS blocks it when it's downloaded from a browser, sometimes saying it's "damaged".
@@ -100,7 +166,7 @@ curl -fsSL https://shadowing.nihongo.day/install.sh | bash
 If you already dragged it into Applications, removing the quarantine flag is enough:
 `xattr -dr com.apple.quarantine /Applications/Shadowing.app`.
 
-**Windows** (64-bit Windows 10 or 11): download `Shadowing-windows-x64-setup.exe` from [Releases](../../releases) and run it.
+**Windows** (64-bit Windows 10 or 11): download `Shadowing-windows-x64-setup.exe` from [Releases](https://github.com/mxggle/shadowing/releases/latest) and run it.
 It installs for your user, without admin rights, and updates itself the same way. The installer isn't code-signed yet, so
 SmartScreen stops it at first: click "More info", then "Run anyway". On Windows, transcription uses a cloud service.
 
