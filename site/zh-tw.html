@@ -558,7 +558,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>v0.34.1</b>查看更新內容<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#updates"><b>v0.34.1</b>外掛按需安裝<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">把你的聲音，</span><span class="ph">放在母語者身旁聽。</span></h1>
       <p class="lede">用喜歡的 Podcast、影片或錄音，練習任何語言。聽一句，跟著說，再和原音比較，聽聽節奏和停頓差在哪裡。</p>
       <div class="actions">
@@ -732,7 +732,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <section class="chapter" aria-labelledby="plugins-title">
           <div class="head">
             <div><p class="new">0.23 版：Podcast 匯入</p><h2 id="plugins-title"><span class="ph">核心功能之外，</span><span class="ph">全交給外掛模組。</span></h2></div>
-            <p>外掛模組為 Shadowing 加上它本身沒有的功能，任何人都能開發。目前有「YouTube 匯入」「Podcast 匯入」與「日語注音」，在 設定 → 外掛 裡點「安裝」就裝好。在其他地方複製影片或 Podcast 連結，回到應用程式按 <kbd>⌘V</kbd>，音訊與字幕就存進你的檔案夾；YouTube 影片還能連同畫面一起下載。</p>
+            <p>外掛模組為 Shadowing 加上它本身沒有的功能，任何人都能開發。目前有「YouTube 匯入」「Podcast 匯入」「日語注音」「總結和心智圖」「接話對練」「音高對照」等，在 設定 → 外掛 裡點「安裝」就裝好。在其他地方複製影片或 Podcast 連結，回到應用程式按 <kbd>⌘V</kbd>，音訊與字幕就存進你的檔案夾；YouTube 影片還能連同畫面一起下載。</p>
           </div>
           <div class="split flip">
             <figure class="shot imp">
@@ -794,9 +794,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <p>新版本發布時，應用程式啟動時會主動通知，點擊「更新並重新開啟」即可一鍵完成安裝，所有偏好設定、字幕與錄音資料均完整保留。</p>
       </div>
       <ol class="log">
-        <li><span class="v">0.34.1</span><time datetime="2026-12-26">12 月 26 日</time><p><a href="https://github.com/mxggle/shadowing/releases/tag/v0.34.1">查看更新內容</a></p></li>
-        <li><span class="v">0.34.0</span><time datetime="2026-12-26">12 月 26 日</time><p><a href="https://github.com/mxggle/shadowing/releases/tag/v0.34.0">查看更新內容</a></p></li>
-        <li><span class="v">0.33.0</span><time datetime="2026-12-26">12 月 26 日</time><p><a href="https://github.com/mxggle/shadowing/releases/tag/v0.33.0">查看更新內容</a></p></li>
+        <li><span class="v">0.34.1</span><time datetime="2026-12-26">12 月 26 日</time><p><b>外掛按需安裝。</b>新手導引不再預選外掛，啟動和升級也不會自動安裝。接話對練、音高對照和跨節目聽辨可以在「設定 → 外掛」裡單獨安裝。</p></li>
+        <li><span class="v">0.34.0</span><time datetime="2026-12-26">12 月 26 日</time><p><b>接話對練。</b>在「跟讀」裡選一個角色，藏起自己的台詞，聽對方說完再接話。還能比較音高起伏，或聽同一個說法在不同音檔裡的用法。</p></li>
+        <li><span class="v">0.33.0</span><time datetime="2026-12-26">12 月 26 日</time><p><b>淺色和深色模式。</b>在「設定 → 通用 → 外觀」裡選擇，預設跟隨系統。</p></li>
         <li><span class="v">0.32.0</span><time datetime="2026-12-26">12 月 26 日</time><p><b>三種跟讀方式，一看就懂。</b>打開「跟讀」，就能從動畫看出什麼時候聽、什麼時候開口。選好逐句跟讀、跟著原音讀或自己讀，就能直接開始。</p></li>
         <li><span class="v">0.31.0</span><time datetime="2026-12-25">12 月 25 日</time><p><b>把更多空間留給句子。</b>音檔名稱移到頂端，較少用到的功能收進選單，一次能看到更多句子。</p></li>
         <li><span class="v">0.30.1</span><time datetime="2026-12-25">12 月 25 日</time><p><b>AI 模型都從服務商即時取得，自己選。</b>設定裡的模型欄始終是下拉選單，列出這個服務現在提供的模型，推薦的排在最前面。應用幫你選的模型停用後，會自動換到還能用的。</p></li>
@@ -841,13 +841,13 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
     <section class="chapter" id="install" aria-labelledby="install-title">
       <div class="head">
         <h2 id="install-title">安裝說明</h2>
-        <p>Mac 版需配備 Apple Silicon 晶片（macOS 11 或以上），Windows 版需為 64 位元的 Windows 10 或 11。初次開啟時有四步導引流程：選擇學習語言、選擇轉寫方式（Mac 上會推薦並下載適合的本機模型）、登入 AI、以範例練習一次；中間兩步皆可隨時略過。</p>
+        <p>Mac 版需配備 Apple Silicon 晶片（macOS 11 或以上），Windows 版需為 64 位元的 Windows 10 或 11。初次開啟時有四步導引流程：選擇學習語言、選擇轉寫方式（Mac 上會推薦並下載適合的本機模型）、挑選外掛、以範例練習一次；中間兩步皆可隨時略過。</p>
       </div>
       <div class="split start">
       <div>
       <h3 class="os">macOS（Apple Silicon）</h3>
       <ol class="steps">
-        <li><h3>下載安裝檔</h3><p>點擊此處<a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">下載最新版本</a>，大小約 11 MB。</p></li>
+        <li><h3>下載安裝檔</h3><p>點擊此處<a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">下載最新版本</a>，大小約 12 MB。</p></li>
         <li><h3>拖移至「應用程式」</h3><p>按兩下載回的 .dmg 檔案，在打開的視窗中將 Shadowing 拖移至「應用程式」檔案夾。</p></li>
         <li>
           <h3>無法開啟或顯示「已損毀」時</h3>

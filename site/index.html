@@ -558,7 +558,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>v0.34.1</b>查看更新内容<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#updates"><b>v0.34.1</b>插件按需安装<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">把你的声音，</span><span class="ph">放在母语者旁边听。</span></h1>
       <p class="lede">用喜欢的播客、视频或录音，练习任何语言。听一句，跟着说，再和原声对比，听听节奏和停顿差在哪儿。</p>
       <div class="actions">
@@ -732,7 +732,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <section class="chapter" aria-labelledby="plugins-title">
           <div class="head">
             <div><p class="new">0.23 版：播客导入</p><h2 id="plugins-title"><span class="ph">应用做不到的，</span><span class="ph">交给插件。</span></h2></div>
-            <p>插件给 Shadowing 加上它本身不带的功能，谁都可以写。现在有「YouTube 导入」「播客导入」和「日语注音」，在 设置 → 插件 里点「安装」就装好。在别处复制一个视频或播客链接，回到应用按 <kbd>⌘V</kbd>，音频和字幕就进了你的文件夹；YouTube 视频还可以连画面一起下。</p>
+            <p>插件给 Shadowing 加上它本身不带的功能，谁都可以写。现在有「YouTube 导入」「播客导入」「日语注音」「总结和思维导图」「接话对练」「音高对照」等，在 设置 → 插件 里点「安装」就装好。在别处复制一个视频或播客链接，回到应用按 <kbd>⌘V</kbd>，音频和字幕就进了你的文件夹；YouTube 视频还可以连画面一起下。</p>
           </div>
           <div class="split flip">
             <figure class="shot imp">
@@ -794,9 +794,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <p>新版本发布后，应用打开时会提示，点“更新并重新打开”就装好，设置、字幕和录音都保留。</p>
       </div>
       <ol class="log">
-        <li><span class="v">0.34.1</span><time datetime="2026-12-26">12 月 26 日</time><p>插件按需安装。</p></li>
-        <li><span class="v">0.34.0</span><time datetime="2026-12-26">12 月 26 日</time><p>在「跟读 → 接话对练」选一个角色，藏起自己的台词，听对方说完再接话。</p></li>
-        <li><span class="v">0.33.0</span><time datetime="2026-12-26">12 月 26 日</time><p>浅色和深色模式都可以在「设置 → 通用 → 外观」里选择。</p></li>
+        <li><span class="v">0.34.1</span><time datetime="2026-12-26">12 月 26 日</time><p><b>插件按需安装。</b>新手引导不再预选插件，启动和升级也不会自动安装。接话对练、音高对照和跨节目听辨可以在「设置 → 插件」里单独装。</p></li>
+        <li><span class="v">0.34.0</span><time datetime="2026-12-26">12 月 26 日</time><p><b>接话对练。</b>在「跟读」里选一个角色，藏起自己的台词，听对方说完再接话。还能对比音高起伏，或听同一个表达在不同音频里的用法。</p></li>
+        <li><span class="v">0.33.0</span><time datetime="2026-12-26">12 月 26 日</time><p><b>浅色和深色模式。</b>在「设置 → 通用 → 外观」里选，默认跟随系统。</p></li>
         <li><span class="v">0.32.0</span><time datetime="2026-12-26">12 月 26 日</time><p><b>跟读一看就知道怎么用。</b>句子列表上方的「整段录音」改叫「跟读」，打开就是三种练法，每种配一幅小动画，画出原句和你各在什么时候出声：「逐句跟读」听一句说一句，「跟着原文读」和原文同时说，「自己读」不放原文。</p></li>
         <li><span class="v">0.31</span><time datetime="2026-12-25">12 月 25 日</time><p><b>界面精简，把地方让给句子。</b>把应用的每个界面审了一遍，很少看的信息不再占显眼的位置。</p></li>
         <li><span class="v">0.30.1</span><time datetime="2026-12-25">12 月 25 日</time><p><b>AI 模型都从服务商实时获取，自己选。</b>设置里的模型栏始终是下拉列表，列出的是这个服务现在提供的模型，推荐的排在最前面。</p></li>
@@ -852,13 +852,13 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
     <section class="chapter" id="install" aria-labelledby="install-title">
       <div class="head">
         <h2 id="install-title">安装</h2>
-        <p>Mac 版要 Apple Silicon（macOS 11 及以上），Windows 版要 64 位的 Windows 10 或 11。第一次打开有四步引导：选学习语言、选转写的方式（Mac 上推荐并下载一个本机模型）、登录 AI、用示例练一遍；中间两步都可以跳过。</p>
+        <p>Mac 版要 Apple Silicon（macOS 11 及以上），Windows 版要 64 位的 Windows 10 或 11。第一次打开有四步引导：选学习语言、选转写的方式（Mac 上推荐并下载一个本机模型）、挑插件、用示例练一遍；中间两步都可以跳过。</p>
       </div>
       <div class="split start">
       <div>
       <h3 class="os">macOS（Apple Silicon）</h3>
       <ol class="steps">
-        <li><h3>下载安装包</h3><p>点这里<a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">下载最新版</a>，大约 11 MB。</p></li>
+        <li><h3>下载安装包</h3><p>点这里<a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">下载最新版</a>，大约 12 MB。</p></li>
         <li><h3>拖进“应用程序”</h3><p>双击下载的 .dmg，在打开的窗口里把 Shadowing 拖到“应用程序”文件夹。</p></li>
         <li>
           <h3>打不开或提示“已损坏”</h3>

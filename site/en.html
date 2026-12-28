@@ -558,7 +558,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
   <main id="top">
     <section class="hero">
-      <a class="news" href="#updates"><b>v0.34.1</b>What’s new<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <a class="news" href="#updates"><b>v0.34.1</b>Plugins only when you want them<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
       <h1><span class="ph">Put your voice</span> <span class="ph">side by side with native speech.</span></h1>
       <p class="lede">Practice any language with your favorite podcasts, videos or recordings. Listen to a sentence, say it back, then compare your rhythm and pauses with the original.</p>
       <div class="actions">
@@ -732,7 +732,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <section class="chapter" aria-labelledby="plugins-title">
           <div class="head">
             <div><p class="new">New in 0.23: podcasts</p><h2 id="plugins-title"><span class="ph">What the core app doesn't do,</span> <span class="ph">plugins can.</span></h2></div>
-            <p>Plugins add what the core app doesn't do, and anyone can write one. Today there are “YouTube Import”, “Podcast Import” and “Japanese Furigana”; click “Install” in Settings → Plugins and it's ready. Copy a video or podcast link anywhere, press <kbd>⌘V</kbd> in the app, and the audio and subtitles land in your folder. For YouTube you can download the picture too.</p>
+            <p>Plugins add what the core app doesn't do, and anyone can write one. Today they include YouTube import, Podcast import, Japanese furigana, Summary and mind map, Role-play and Pitch comparison; click “Install” in Settings → Plugins and it's ready. Copy a video or podcast link anywhere, press <kbd>⌘V</kbd> in the app, and the audio and subtitles land in your folder. For YouTube you can download the picture too.</p>
           </div>
           <div class="split flip">
             <figure class="shot imp">
@@ -794,9 +794,9 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <p>When a new version lands, the app lets you know on launch. One click on “Update and reopen” installs it smoothly, preserving all your settings, subtitles, and practice takes.</p>
       </div>
       <ol class="log">
-        <li><span class="v">0.34.1</span><time datetime="2026-12-26">Dec 26</time><p>Install plugins when you need them. Sentence practice, recording and replay work without plugins.</p></li>
-        <li><span class="v">0.34.0</span><time datetime="2026-12-26">Dec 26</time><p>Pick a role in Shadow → Role-play and record replies with your lines hidden.</p></li>
-        <li><span class="v">0.33.0</span><time datetime="2026-12-26">Dec 26</time><p>Choose Light or Dark in Settings → General → Appearance, or keep the default to match your system.</p></li>
+        <li><span class="v">0.34.1</span><time datetime="2026-12-26">Dec 26</time><p><b>Plugins only when you want them.</b> Setup no longer preselects any, and launching or updating the app never installs them. Add Role-play, Pitch comparison or Listen across tracks in Settings → Plugins.</p></li>
+        <li><span class="v">0.34.0</span><time datetime="2026-12-26">Dec 26</time><p><b>Role-play.</b> Pick a role under Shadow, hide your lines and reply when the other speaker finishes. You can also compare pitch, or hear one phrase across different recordings.</p></li>
+        <li><span class="v">0.33.0</span><time datetime="2026-12-26">Dec 26</time><p><b>Light and dark appearance.</b> Choose one in Settings → General → Appearance, or keep matching your system.</p></li>
         <li><span class="v">0.32.0</span><time datetime="2026-12-26">Dec 26</time><p><b>Three ways to practise.</b> Open Shadow to see how sentence drills, reading along and reading on your own work. Choose one to start.</p></li>
         <li><span class="v">0.31.0</span><time datetime="2026-12-25">Dec 25</time><p><b>More room for sentences.</b> The track name now fits in the title bar. Less frequently used controls are tucked into menus.</p></li>
         <li><span class="v">0.30.1</span><time datetime="2026-12-25">Dec 25</time><p><b>AI models straight from the service.</b> The model list in settings always shows what the service offers right now, with a recommended one first. If a model the app selected for you is shut down, it switches to one that works.</p></li>
@@ -841,13 +841,13 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
     <section class="chapter" id="install" aria-labelledby="install-title">
       <div class="head">
         <h2 id="install-title">Installation</h2>
-        <p>macOS requires Apple Silicon (macOS 11+); Windows requires 64-bit Windows 10 or 11. First launch features a simple 4-step onboarding: choose your target language, set up transcription (with a recommended local model download on Mac), connect an AI provider, and try the sample practice. The middle two steps can be skipped anytime.</p>
+        <p>macOS requires Apple Silicon (macOS 11+); Windows requires 64-bit Windows 10 or 11. First launch features a simple 4-step onboarding: choose your target language, set up transcription (with a recommended local model download on Mac), pick any plugins you want, and try the sample practice. The middle two steps can be skipped anytime.</p>
       </div>
       <div class="split start">
       <div>
       <h3 class="os">macOS (Apple Silicon)</h3>
       <ol class="steps">
-        <li><h3>Download installer</h3><p><a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">Download the latest release</a> (~11 MB).</p></li>
+        <li><h3>Download installer</h3><p><a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">Download the latest release</a> (~12 MB).</p></li>
         <li><h3>Drag to Applications</h3><p>Open the downloaded .dmg and drag Shadowing into your Applications folder.</p></li>
         <li>
           <h3>Gatekeeper or “App is damaged” prompt</h3>
