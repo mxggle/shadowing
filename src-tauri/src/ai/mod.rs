@@ -176,7 +176,7 @@ impl Target {
 /// The service and model chosen under 「句子解释」, ready to call.
 pub async fn chat_target(state: &AppState, secrets: &Secrets) -> Result<(Target, String), String> {
     let choice = state.read(|d| d.ai.choice(Feature::Chat).clone());
-    let id = choice.provider.ok_or(crate::i18n::pick(
+    let id = choice.provider.clone().ok_or(crate::i18n::pick(
         "还没有设置「句子解释」用的 AI 服务",
         "Choose an AI service for explanations first.",
     ))?;
@@ -188,16 +188,22 @@ pub async fn chat_target(state: &AppState, secrets: &Secrets) -> Result<(Target,
         .into());
     }
     let target = Target::resolve(state, secrets, &id)?.ready(secrets).await?;
-    let model = current_model(state, &target, Feature::Chat).await;
+    let model = current_model(state, &target, Feature::Chat, choice).await;
     Ok((target, model))
 }
 
 /// The chosen model, still offered: when the app picked it and the service has dropped it since,
 /// today's suggestion takes its place (and is saved). Models the user picked are never swapped.
 /// Looks at the list once per model and launch; without a list, the model stays as it is.
-pub async fn current_model(state: &AppState, target: &Target, feature: Feature) -> String {
+/// Pass the choice used to resolve the target. Reading settings again after
+/// authorization could combine the previous provider with a newly picked model.
+pub async fn current_model(
+    state: &AppState,
+    target: &Target,
+    feature: Feature,
+    choice: Choice,
+) -> String {
     static CHECKED: Mutex<Vec<(&str, String)>> = Mutex::new(Vec::new());
-    let choice = state.read(|d| d.ai.choice(feature).clone());
     let seen = (target.preset.id, choice.model.clone());
     if choice.auto != Some(true) || CHECKED.lock().unwrap().contains(&seen) {
         return choice.model;

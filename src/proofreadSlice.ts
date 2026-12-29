@@ -29,6 +29,7 @@ type Get = () => AppState;
 type Set = (patch: Partial<AppState>) => void;
 
 export function createProofreadSlice(set: Set, get: Get): ProofreadState {
+  let run = 0;
   const pending = () => {
     const p = get().proofread;
     return p?.state === "done" ? p.suggestions : [];
@@ -55,27 +56,33 @@ export function createProofreadSlice(set: Set, get: Get): ProofreadState {
     },
 
     closeProofread() {
-      if (get().proofread?.state === "running") void api.proofread.cancel();
+      ++run;
+      const state = get().proofread?.state;
+      if (state === "running" || state === "failed") void api.proofread.cancel();
       set({ proofread: null });
     },
 
     async startProofread() {
-      const path = get().current?.path;
-      if (!path) return;
+      const { current, proofread } = get();
+      const path = current?.path;
+      if (!path || proofread?.path !== path || (proofread.state !== "ready" && proofread.state !== "failed")) return;
+      const mine = ++run;
       // The open correction first, so it's part of what is checked.
       if (get().editing) await get().saveEdit();
+      if (mine !== run || get().proofread !== proofread || get().current?.path !== path) return;
       set({ proofread: { path, state: "running", done: 0, total: 0 } });
+      const active = () => mine === run && get().proofread?.state === "running" && get().proofread?.path === path;
       try {
         const suggestions = await api.proofread.start(path);
-        if (get().proofread?.path === path) set({ proofread: { path, state: "done", suggestions } });
+        if (active()) set({ proofread: { path, state: "done", suggestions } });
       } catch (e) {
         const cancelled = isCancelled(e);
-        if (get().proofread?.path === path) set({ proofread: cancelled ? null : { path, state: "failed", message: String(e) } });
+        if (active()) set({ proofread: cancelled ? null : { path, state: "failed", message: String(e) } });
       }
     },
 
     cancelProofread() {
-      void api.proofread.cancel();
+      if (get().proofread?.state === "running") get().closeProofread();
     },
 
     async acceptSuggestion(s) {

@@ -52,6 +52,14 @@ class Handler(BaseHTTPRequestHandler):
             if b"Sentence to explain" in body:
                 self.reply({"choices": [{"message": {"role": "assistant", "content": EXPLANATION}}]})
                 return
+            if b"Lines to translate:" in body:
+                rows = [{"id": 2, "translation": "第二句"}, {"id": 1, "translation": "第一句"}]
+                self.reply({"choices": [{"message": {"content": json.dumps({"translations": rows})}}]})
+                return
+            # Exercise recovery from a 200 containing unrelated JSON.
+            if b"previous answer" not in body:
+                self.reply({"choices": [{"message": {"content": "{}"}}]})
+                return
             content = FIXES if "〔sentence〕".encode() in body else '{"fixes": []}'
             self.reply({"choices": [{"message": {"role": "assistant", "content": content}}]})
             return

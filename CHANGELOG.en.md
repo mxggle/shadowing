@@ -4,6 +4,14 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [0.34.2] - 2026-12-30
+
+### Fixed
+- **AI proofreading** handles more response formats and checks proposed edits against the model’s corrected sentence when available. Retry an interrupted check on the same transcript to resume from the unfinished section.
+- The confirmation shows the sentence count and selected model more clearly. Controls wrap below the message in narrow windows.
+- Translation, sentence explanations and cloud transcription handle incomplete responses more reliably. Retrying a translation keeps completed lines.
+- **Summary and mind map 0.2.1** keeps completed section summaries when the final summary is unusable. If you have the plugin, update it in Settings → Plugins.
+
 ## [0.34.1] - 2026-12-26
 
 ### Improved

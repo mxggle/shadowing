@@ -1,8 +1,8 @@
 //! The model's reply → what the learner sees: tidied, capped, and never empty.
 
-use crate::ai::chat;
+use crate::ai::chat::structured::{self, unreadable};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{json, Value};
 
 const MAX_PARTS: usize = 12;
 
@@ -29,24 +29,30 @@ pub struct Explanation {
     pub source: String,
 }
 
+pub(super) fn schema() -> Value {
+    let part = structured::object(json!({
+        "text":{"type":"string"}, "reading":{"type":"string"},
+        "meaning":{"type":"string"}, "note":{"type":"string"}
+    }));
+    structured::object(json!({
+        "translation":{"type":"string"}, "tone":{"type":"string"},
+        "parts":{"type":"array", "items":part}
+    }))
+}
+
 /// `sentence` is what was asked about: a piece the model lists must be in it.
 ///
 /// Read leniently, field by field: with a dozen pieces, a small model now and
 /// then repeats a key (the last one counts) or writes null, and that shouldn't
 /// cost the whole answer.
 pub(super) fn parse(reply: &str, sentence: &str) -> Result<Explanation, String> {
-    let unreadable = || {
-        crate::i18n::pick(
-            "AI 的回复不是要求的格式，可以再试一次或换一个模型",
-            "The AI's reply wasn't in the expected format. Try again or choose another model.",
-        )
-        .to_string()
-    };
-    let json: Value = chat::json_object(reply)
-        .and_then(|json| serde_json::from_str(json).ok())
-        .ok_or_else(unreadable)?;
+    let value = structured::decode(reply).ok_or_else(unreadable)?;
+    let json = value
+        .get("explanation")
+        .filter(|v| value["translation"].is_null() && v.is_object())
+        .unwrap_or(&value);
     let text = |v: &Value, key: &str| v[key].as_str().unwrap_or_default().trim().to_string();
-    let translation = text(&json, "translation");
+    let translation = text(json, "translation");
     if translation.is_empty() {
         return Err(unreadable());
     }
@@ -77,7 +83,7 @@ pub(super) fn parse(reply: &str, sentence: &str) -> Result<Explanation, String> 
     Ok(Explanation {
         translation,
         parts,
-        tone: text(&json, "tone"),
+        tone: text(json, "tone"),
         source: String::new(),
     })
 }

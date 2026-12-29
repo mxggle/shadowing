@@ -265,3 +265,14 @@ fn answers_move_with_their_sentences_when_one_is_cut_in_two() {
     saved::follow(dir.path(), "/b.mp3", |i| i).unwrap();
     assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
 }
+
+#[test]
+fn reads_a_wrapped_explanation_without_accepting_a_nested_draft() {
+    let wrapped =
+        r#"{"explanation":{"translation":"你好","parts":[{"text":"Hi","meaning":"你好"},],}}"#;
+    let answer = parse(wrapped, "Hi").unwrap();
+    assert_eq!(answer.translation, "你好");
+    assert_eq!(answer.parts.len(), 1);
+    assert!(parse(r#"{"parts":[{"translation":"wrong"}]}"#, "Hi").is_err());
+    assert!(parse(r#"{"translation":"Hi","error":{"code":"failed"}}"#, "Hi").is_err());
+}

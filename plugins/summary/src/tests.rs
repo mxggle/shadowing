@@ -173,4 +173,43 @@ fn long_transcripts_get_longer_parts_so_the_requests_fit_the_budget() {
     assert!(got.len() <= MAX_PARTS, "{}", got.len());
     // Every part and the last request, with retries to spare.
     assert!(got.len() + 1 < BUDGET);
+
+    let uneven = vec!["x".repeat(PART / 2); 48];
+    assert!(parts(&uneven, part_size(&uneven)).len() > BUDGET);
+    let packed = transcript_parts(&uneven);
+    assert!(packed.len() <= MAX_PARTS);
+    assert_eq!(packed.concat().lines().count(), uneven.len());
+}
+
+#[test]
+fn requires_substance_and_preserves_wrapped_summary_fields() {
+    for bad in [
+        r#"{}"#,
+        r#"{"error":"Bad request"}"#,
+        r#"{"summary":null,"points":[null,{"text":"  "}],"outline":[{}]}"#,
+        r#"{"title":"Only the title"}"#,
+        r#"{"summary":"cut off""#,
+        r#"[{"summary":"incomplete array"}"#,
+        r#"{"summary":"one"} {"summary":"two"}"#,
+    ] {
+        assert!(parse::<Full>(bad).is_err(), "{bad}");
+        assert!(parse::<Part>(bad).is_err(), "{bad}");
+        assert!(parse::<Whole>(bad).is_err(), "{bad}");
+    }
+    let wrapped = "Requested {summary}:\n```json\n{\"result\":{\"summary\":\"{Coffee}\"}}\n```";
+    assert_eq!(parse::<Full>(wrapped).unwrap().summary, "{Coffee}");
+    assert!(parse::<Part>(r#"{"data":{"points":[{"text":"One"}]}}"#).is_ok());
+    assert!(parse::<Full>(r#"{"outline":[{"text":"Only topic"}]}"#).is_ok());
+}
+
+#[test]
+fn invalid_indices_and_chapters_cannot_steal_a_topic_or_move_playback() {
+    let full: Full = parse(r#"{"summary":"OK","points":[{"at":"[1]"},{"at":"-1"},{"at":"wrong 1"},{"at":"T2"},{"at":"2.0"}]}"#).unwrap();
+    assert_eq!(
+        full.points.iter().map(|p| p.at).collect::<Vec<_>>(),
+        [Some(1), None, None, None, None]
+    );
+    let whole: Whole = parse(r#"{"summary":"OK","chapters":[{"text":" ","topics":[1,2]},{"text":"Bad","topics":["-2","P1"]}]}"#).unwrap();
+    let topics = vec![node("one", Some(1)), node("two", Some(2))];
+    assert_eq!(chapters(&whole, topics.clone()), topics);
 }

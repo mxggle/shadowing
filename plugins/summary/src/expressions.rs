@@ -12,14 +12,47 @@ const COUNT: usize = 5;
 
 #[derive(Deserialize)]
 pub struct Suggestions {
-    #[serde(deserialize_with = "reply::list")]
+    #[serde(deserialize_with = "expressions")]
     expressions: Vec<Expression>,
+}
+
+// An explicit empty list is a valid answer. A malformed list is retryable.
+fn expressions<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Expression>, D::Error> {
+    let items = Vec::<Value>::deserialize(d)?;
+    let empty = items.is_empty();
+    let parsed: Vec<_> = items
+        .into_iter()
+        .filter_map(|v| serde_json::from_value(v).ok())
+        .collect();
+    if !empty && parsed.is_empty() {
+        return Err(serde::de::Error::custom("no readable expression"));
+    }
+    Ok(parsed)
+}
+
+impl reply::Answer for Suggestions {
+    fn usable(&self) -> bool {
+        true
+    }
 }
 
 #[derive(Deserialize)]
 pub struct Ranking {
-    #[serde(deserialize_with = "reply::list")]
+    #[serde(deserialize_with = "picks")]
     picks: Vec<usize>,
+}
+
+fn picks<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<usize>, D::Error> {
+    Ok(Vec::<Value>::deserialize(d)?
+        .iter()
+        .filter_map(reply::number)
+        .collect())
+}
+
+impl reply::Answer for Ranking {
+    fn usable(&self) -> bool {
+        self.picks.iter().any(|&i| i > 0)
+    }
 }
 
 #[derive(Deserialize)]
@@ -34,18 +67,8 @@ struct Expression {
 // Some models copy the brackets from the transcript. Reject negative,
 // fractional and arbitrary labels rather than stripping punctuation.
 fn sentence_number<'de, D: serde::Deserializer<'de>>(d: D) -> Result<usize, D::Error> {
-    let value = Value::deserialize(d)?;
-    match value {
-        Value::String(s) => {
-            let n = s.trim();
-            n.strip_prefix('[')
-                .and_then(|v| v.strip_suffix(']'))
-                .unwrap_or(n)
-                .parse()
-                .map_err(serde::de::Error::custom)
-        }
-        _ => serde_json::from_value(value).map_err(serde::de::Error::custom),
-    }
+    reply::number(&Value::deserialize(d)?)
+        .ok_or_else(|| serde::de::Error::custom("invalid sentence number"))
 }
 
 // Don't recognize "art" in "start". Japanese quotes can touch other kana

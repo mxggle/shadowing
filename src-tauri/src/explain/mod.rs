@@ -10,7 +10,7 @@ pub mod saved;
 #[cfg(test)]
 mod tests;
 
-use crate::ai::chat::{self, Prompt};
+use crate::ai::chat::{structured, Prompt};
 use crate::ai::secrets::Secrets;
 use crate::ai::{self, Target};
 use crate::transcript::{self, Sentence};
@@ -196,8 +196,10 @@ pub async fn ask(
         user: &user_message(sentences, index),
         max_tokens: 3072,
     };
-    let text = chat::complete(target, model, &prompt).await?;
-    let mut explanation = reply::parse(&text, &sentences[index].text)?;
+    let (_, mut explanation) = structured::ask(target, model, &prompt, reply::schema(), |text| {
+        reply::parse(text, &sentences[index].text)
+    })
+    .await?;
     explanation.source = format!(
         "{}{} · {model}",
         if target.preset.local {

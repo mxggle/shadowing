@@ -40,7 +40,7 @@ pub async fn transcribe_start(
 ) -> Result<(), String> {
     let audio = state.audio(&path)?;
     let mut choice = state.read(|d| d.ai.transcribe.clone());
-    let provider = choice.provider.ok_or(crate::i18n::pick(
+    let provider = choice.provider.clone().ok_or(crate::i18n::pick(
         "还没有设置转写服务",
         "Choose a transcription service first.",
     ))?;
@@ -64,7 +64,8 @@ pub async fn transcribe_start(
         )
     } else {
         let target = Target::resolve(&state, &secrets, &provider)?;
-        choice.model = ai::current_model(&state, &target, Feature::Transcribe).await;
+        choice.model =
+            ai::current_model(&state, &target, Feature::Transcribe, choice.clone()).await;
         let model = &choice.model;
         let origin = format!("{} · {model}", target.preset.name.get());
         (Backend::Cloud(target), origin)

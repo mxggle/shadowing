@@ -176,26 +176,33 @@ fn cancelled_before_upload_sends_nothing() {
 }
 
 #[test]
-fn a_reply_without_segments_means_no_speech() {
-    let (url, _) = fake_server(|_| r#"{"text":"plain json only"}"#.into());
+fn an_untimed_piece_cannot_silently_disappear_from_a_long_transcript() {
+    let (url, seen) = fake_server(|n| {
+        if n == 1 {
+            r#"{"text":"plain json only"}"#.into()
+        } else {
+            r#"{"segments":[{"start":0,"end":1,"text":"Hello."}]}"#.into()
+        }
+    });
     let dir = tempfile::tempdir().unwrap();
     let audio = speech_like_wav(dir.path());
     let target = target(&url);
     let job = Job {
         audio: &audio,
         language: None,
-        plan: ChunkPlan {
-            max_secs: 20.0,
-            search_secs: 2.0,
-        },
+        plan: PLAN,
         cancel: Arc::new(AtomicBool::new(false)),
     };
-    // A reply with no segments parses, but yields no sentences.
     let err = run(
         &job,
         &mut cloud::Cloud::new(&target, "m"),
         Arc::new(|_, _| {}),
     )
     .unwrap_err();
-    assert_eq!(err, "没有识别出语音");
+    assert!(err.contains("verbose_json"), "{err}");
+    assert_eq!(
+        seen.lock().unwrap().len(),
+        2,
+        "stop at the incompatible piece"
+    );
 }

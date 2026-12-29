@@ -50,22 +50,28 @@ export function createTranslateSlice(set: Set, get: Get, persistSettings: (patch
       if (settings.translation === "off" || (transcript.bilingual && !settings.bilingualSplit)) return status(key, { state: "idle" });
       const kept = await api.savedTranslations(current.path, target).catch(() => ({}));
       if (mine !== generation) return;
-      set({ translations: { key, byText: kept, status: { state: "idle" } } });
-      const todo = untranslated(transcript.sentences, transcript.translations, kept);
+      // A failed cache write can leave an answer only in this open track.
+      // Keep it across retries, but never reuse it for another track or language.
+      const previous = get().translations;
+      let byText: Record<string, string> = previous.key === key ? { ...previous.byText, ...kept } : kept;
+      set({ translations: { key, byText, status: { state: "idle" } } });
+      const todo = untranslated(transcript.sentences, transcript.translations, byText);
       if (!todo.length) return;
       if (!featureReady("chat", get().ai, get().local)) return status(key, { state: "unset" });
-      let done = 0;
+      const missing = (i: number) => byText[transcript.sentences[i].text] === undefined;
+      let left = todo.length;
+      status(key, { state: "running", done: 0, total: todo.length });
       try {
-        let byText = kept;
-        for (const batch of batches(todo)) {
-          status(key, { state: "running", done, total: todo.length });
-          byText = await api.translateSentences(current.path, target, batch);
+        for (const indices of batches(todo)) {
+          const batch = indices.filter(missing);
+          if (!batch.length) continue;
+          const answers = await api.translateSentences(current.path, target, batch);
           if (mine !== generation) return;
-          done += batch.length;
-          set({ translations: { key, byText, status: { state: "running", done, total: todo.length } } });
+          byText = { ...byText, ...answers };
+          left = todo.filter(missing).length;
+          set({ translations: { key, byText, status: { state: "running", done: todo.length - left, total: todo.length } } });
         }
         // The model may leave a line out: say so, with 再试一次 asking only for those.
-        const left = untranslated(transcript.sentences, transcript.translations, byText).length;
         status(key, left ? { state: "failed", message: t("有 {n} 句 AI 没给出译文", { n: left }) } : { state: "idle" });
       } catch (e) {
         if (mine === generation) status(key, { state: "failed", message: String(e) });

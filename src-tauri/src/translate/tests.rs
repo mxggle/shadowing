@@ -84,3 +84,30 @@ fn kept_by_text_and_language() {
     assert!(saved::load(&dir, audio, &edited, "zh-Hans").is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn accepts_unambiguous_lists_but_never_shifts_missing_lines() {
+    let rows = r#"{"translations":[{"id":"3","translation":"C"},{"id":1,"translation":"A"}]}"#;
+    assert_eq!(
+        parse(rows, 3).unwrap(),
+        [Some("A".into()), None, Some("C".into())]
+    );
+    assert_eq!(
+        parse(r#"["A",""]"#, 2).unwrap(),
+        [Some("A".into()), Some("".into())]
+    );
+    assert_eq!(
+        parse(r#"{"data":{"1":{"translation":"A"},"2":null}}"#, 2).unwrap(),
+        [Some("A".into()), None]
+    );
+    for wrong in [
+        r#"["A"]"#,
+        r#"{"0":"A","1":"B"}"#,
+        r#"{"1":"A","3":"B"}"#,
+        r#"{"1":"a","01":"b"}"#,
+        r#"[{"id":1,"translation":"a"},{"id":1,"translation":"b"}]"#,
+        r#"{"result":"n/a"}"#,
+    ] {
+        assert!(parse(wrong, 2).is_err(), "{wrong}");
+    }
+}

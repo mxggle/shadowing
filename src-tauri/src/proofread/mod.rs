@@ -9,7 +9,7 @@ mod reply;
 #[cfg(test)]
 mod tests;
 
-use crate::ai::chat::{self, Prompt};
+use crate::ai::chat::{structured, Prompt};
 use crate::ai::secrets::Secrets;
 use crate::ai::{self, Target};
 use crate::i18n::Lang;
@@ -18,27 +18,28 @@ use crate::AppState;
 pub use reply::Suggestion;
 use serde::Serialize;
 use std::ops::Range;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, State};
+use tokio::sync::oneshot;
 
 const SYSTEM: &str = r#"You check a transcript made by speech recognition. A language learner will listen to the recording and repeat it word for word, so the text must say exactly what was said.
 
 Find only words the recognizer most likely misheard:
 - the wrong kanji or characters for the right sound (公園 for 講演, 来たい for 着たい),
 - a similar-sounding word that makes no sense in context (their for there),
-- a misspelled name or term.
+- a misspelled name or term whose spelling is clear from other lines.
 Read the whole transcript first: a later line often shows what an earlier word must be.
+You have no audio. Only suggest a change if the sounds are close AND the context rules out the original. If the original makes sense, keep it even if another word seems more likely. Never guess names or change only the writing style.
 
 Leave everything else exactly as it is: fillers, hesitations, repetitions, casual or dialect speech, grammar mistakes and punctuation. Never rephrase, tidy up or translate. When unsure, leave it.
 
 Text in 〔 〕 is where the recognizer itself was least sure. Check it first; it may still be right.
 
-Lines are "id: text". Reply with JSON only, no other text:
-{"fixes": [{"id": 12, "from": "公園", "to": "講演", "reason": "前后说的是去听讲座，应为「講演」"}]}
-- from: the shortest piece of that line to replace, copied exactly (without 〔 〕), that appears in the line only once
-- to: what it should say
+Lines are "id: text". Reply with JSON only, no other text. Example for "12: 公園を聴きに行く。":
+{"fixes": [{"id": 12, "from": "公園", "to": "講演", "after": "講演を聴きに行く。", "reason": "前后说的是去听讲座，应为「講演」"}]}
+- from: the complete misheard word including its ending, copied exactly (without 〔 〕), appearing only once in the line
+- to: the complete replacement word in the same grammatical form. Both words must be at most 12 characters each.
+- after: the entire line without the id or 〔 〕, with only this one replacement. Check that no part of the old word is left behind and no ending is duplicated. Preserve every other character.
 - reason: written in Simplified Chinese whatever the transcript's language (the learner reads Chinese), under 30 characters
 If nothing needs fixing, reply {"fixes": []}"#;
 
@@ -71,7 +72,42 @@ const CONTEXT_LINES: usize = 8;
 
 /// The proofreading under way, so it can be cancelled.
 #[derive(Default)]
-pub struct Proofreading(Mutex<Option<Arc<AtomicBool>>>);
+pub struct Proofreading(Mutex<Session>);
+
+#[derive(Default)]
+struct Session {
+    // Replacing or dropping the sender wakes the previous request immediately.
+    stop: Option<oneshot::Sender<()>>,
+    failed: Option<Checkpoint>,
+}
+
+/// At most one failed run in memory. Exact input match only, including the
+/// uncertainty markers and context. No credentials or raw model replies.
+#[derive(PartialEq)]
+struct Input {
+    path: String,
+    provider: &'static str,
+    url: String,
+    model: String,
+    lang: Lang,
+    sentences: Vec<Sentence>,
+}
+
+struct Checkpoint {
+    input: Input,
+    done: usize,
+    found: Vec<Suggestion>,
+}
+
+impl Session {
+    fn resume(&mut self, input: &Input) -> (usize, Vec<Suggestion>) {
+        self.failed
+            .take()
+            .filter(|c| c.input == *input)
+            .map(|c| (c.done, c.found))
+            .unwrap_or_default()
+    }
+}
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -154,15 +190,10 @@ pub async fn ask(
         user: &user_message(sentences, &own),
         max_tokens: 8192,
     };
-    let text = chat::complete(target, model, &prompt).await?;
-    let found = reply::check(sentences, own, reply::parse(&text)?);
+    let (text, fixes) =
+        structured::ask(target, model, &prompt, reply::schema(), reply::parse).await?;
+    let found = reply::check(sentences, own, fixes);
     Ok((text, found))
-}
-
-async fn cancelled(flag: &AtomicBool) {
-    while !flag.load(Ordering::Relaxed) {
-        tokio::time::sleep(Duration::from_millis(200)).await;
-    }
 }
 
 /// Proofreads a track's transcript with the explanation model; progress goes
@@ -179,36 +210,68 @@ pub async fn transcript_proofread(
         "这个音频没有字幕",
         "This audio has no subtitles.",
     ))?;
-    let (target, model) = ai::chat_target(&state, &secrets).await?;
-
-    let cancel = Arc::new(AtomicBool::new(false));
-    if let Some(earlier) = running.0.lock().unwrap().replace(cancel.clone()) {
-        earlier.store(true, Ordering::Relaxed);
-    }
-    // One language for the whole job, even if the interface switches halfway.
-    let lang = crate::i18n::lang();
-    let sentences = &transcript.sentences;
-    let parts = chunks(sentences);
-    let mut found = Vec::new();
-    for (k, own) in parts.iter().enumerate() {
+    let (stop, mut cancelled) = oneshot::channel();
+    running.0.lock().unwrap().stop = Some(stop);
+    let (target, model) = tokio::select! {
+        biased;
+        _ = &mut cancelled => return Err(crate::transcribe::cancelled_error()),
+        result = ai::chat_target(&state, &secrets) => result?,
+    };
+    let input = Input {
+        path,
+        provider: target.preset.id,
+        url: target.base_url.clone(),
+        model,
+        lang: crate::i18n::lang(),
+        sentences: transcript.sentences,
+    };
+    let parts = chunks(&input.sentences);
+    let (done, mut found) = {
+        let mut session = running.0.lock().unwrap();
+        if !matches!(
+            cancelled.try_recv(),
+            Err(oneshot::error::TryRecvError::Empty)
+        ) {
+            return Err(crate::transcribe::cancelled_error());
+        }
+        session.resume(&input)
+    };
+    for (k, own) in parts.iter().enumerate().skip(done) {
         let progress = Progress {
-            path: &path,
+            path: &input.path,
             done: k,
             total: parts.len(),
         };
         let _ = app.emit("proofread:progress", progress);
-        let (_, part) = tokio::select! {
-            r = ask(&target, &model, sentences, own.clone(), lang) => r?,
-            _ = cancelled(&cancel) => return Err(crate::transcribe::cancelled_error()),
+        let result = tokio::select! {
+            biased;
+            _ = &mut cancelled => return Err(crate::transcribe::cancelled_error()),
+            r = ask(&target, &input.model, &input.sentences, own.clone(), input.lang) => r,
         };
-        found.extend(part);
+        match result {
+            Ok((_, part)) => found.extend(part),
+            Err(error) => {
+                let mut session = running.0.lock().unwrap();
+                if k > 0
+                    && matches!(
+                        cancelled.try_recv(),
+                        Err(oneshot::error::TryRecvError::Empty)
+                    )
+                {
+                    session.failed = Some(Checkpoint {
+                        input,
+                        done: k,
+                        found,
+                    });
+                }
+                return Err(error);
+            }
+        }
     }
     Ok(found)
 }
 
 #[tauri::command]
 pub fn transcript_proofread_cancel(running: State<Proofreading>) {
-    if let Some(flag) = running.0.lock().unwrap().take() {
-        flag.store(true, Ordering::Relaxed);
-    }
+    *running.0.lock().unwrap() = Session::default();
 }

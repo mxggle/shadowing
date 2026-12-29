@@ -103,7 +103,7 @@ fn ranks_across_parts_preserving_global_playback_indices() {
             json!({"expressions":[example(0,"Line 0."),example(1,"Line 1."),example(2,"Line 2."),example(4,"Line 4.")]}),
             json!({"expressions":[]}),
             json!({"expressions":[example(4,"Line 4."),example(5,"Line 5."),example(6,"Line 6.")]}),
-            json!({"picks":[6,5,0,99,6,"bad",4,3]}),
+            json!({"picks":["[6]","5",0,99,6,"bad",4,3]}),
         ],
     );
     assert!(asked[2]["user"].as_str().unwrap().contains("[4] Line 4."));
@@ -149,4 +149,64 @@ fn accepts_bracketed_indices_and_quotes_inside_japanese_sentences() {
     let points = msg["result"]["points"].as_array().unwrap();
     assert_eq!(points.len(), 1);
     assert_eq!(points[0]["at"], 1);
+}
+
+#[test]
+fn empty_objects_use_the_existing_retry_and_preserve_readable_parts() {
+    let params = json!({"sentences":[{"text":"Coffee?"}]});
+    let (msg, _) = run(params, &[json!({}), json!({"summary":"Coffee break."})]);
+    assert_eq!(msg["result"]["summary"], "Coffee break.");
+
+    let params = json!({"sentences":[{"text":"x".repeat(12000)},{"text":"Bye!"}]});
+    let (msg, _) = run(
+        params,
+        &[
+            json!({"title":"Insufficient"}),
+            json!({"summary":"One."}),
+            json!({"summary":"Two."}),
+            json!({"error":"Error"}),
+            json!({}),
+        ],
+    );
+    assert_eq!(msg["result"]["summary"], "One.\n\nTwo.");
+}
+
+#[test]
+fn malformed_expressions_are_not_the_same_as_an_empty_list() {
+    let params = json!({"settings":{"mode":"expressions"},"sentences":[{"text":"Hello!"}]});
+    for bad in [
+        json!({"expressions":null}),
+        json!({"expressions":[null,{"at":"-1"}]}),
+    ] {
+        let (msg, _) = run(
+            params.clone(),
+            &[bad, json!({"expressions":[example(0, "Hello!")]})],
+        );
+        assert_eq!(msg["result"]["points"][0]["at"], 0);
+    }
+    let (msg, _) = run(params, &[json!({"expressions":[]})]);
+    assert!(msg["error"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("No suitable"));
+}
+
+#[test]
+fn retries_leave_room_for_every_remaining_part_and_the_final_request() {
+    let sentences = vec![json!({"text":"x".repeat(12000)}); 24];
+    let mut responses = Vec::new();
+    for i in 0..sentences.len() {
+        if i < shadowing_summary::BUDGET - sentences.len() - 1 {
+            responses.push(json!({}));
+        }
+        responses.push(json!({"summary":format!("Part {i}.")}));
+    }
+    responses.push(json!({"summary":"All covered."}));
+    let (msg, asked) = run(json!({"sentences":sentences}), &responses);
+    assert_eq!(asked.len(), shadowing_summary::BUDGET);
+    assert!(asked.last().unwrap()["user"]
+        .as_str()
+        .unwrap()
+        .contains("Part 23."));
+    assert_eq!(msg["result"]["summary"], "All covered.");
 }

@@ -1,11 +1,12 @@
 //! One piece of audio → OpenAI-compatible `/audio/transcriptions` (Groq,
 //! OpenAI whisper-1, self-hosted servers) with word and segment timestamps.
 
-use super::sentences::Verbose;
+use super::sentences::{Segment, Verbose, Word};
 use super::{cancelled_error, pcm, Piece, PieceProgress, Transcriber};
 use crate::ai::http::Endpoint;
 use crate::ai::Target;
 use reqwest::multipart::{Form, Part};
+use serde_json::Value;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -76,12 +77,62 @@ async fn request(
     };
     let body = endpoint.send_retrying(build, ATTEMPTS).await?;
     let name = endpoint.name;
-    serde_json::from_str(&body).map_err(|_| {
+    parse(&body).ok_or_else(|| {
         tr!(
             "{name} 没有返回带时间的结果，请确认模型支持 verbose_json（比如 whisper 系列）",
             "{name} didn't return timed results. Make sure the model supports verbose_json (the whisper models do)."
         )
     })
+}
+
+/// A 200 can still be a provider error or plain untimed JSON. Never let one
+/// such piece look like silence in an otherwise successful transcription.
+fn parse(body: &str) -> Option<Verbose> {
+    let mut reply: Value = serde_json::from_str(body).ok()?;
+    if !reply["error"].is_null() {
+        return None;
+    }
+    let has_segments = reply["segments"].is_array();
+    let mut segments: Vec<Segment> = match reply.get_mut("segments") {
+        Some(items) if !items.is_null() => serde_json::from_value(items.take()).ok()?,
+        _ => Vec::new(),
+    };
+    if segments.iter().any(|s| s.start < 0.0 || s.end < s.start)
+        || !segments.is_sorted_by_key(|s| s.start)
+    {
+        return None;
+    }
+
+    // Word times are optional. A malformed list must not distort the time
+    // scale or throw away an otherwise usable set of timed segments.
+    let has_words = reply["words"].as_array().is_some_and(|v| !v.is_empty());
+    let words = reply
+        .get_mut("words")
+        .and_then(|items| serde_json::from_value::<Vec<Word>>(items.take()).ok())
+        .filter(|items| {
+            items.iter().all(|w| w.start >= 0.0 && w.end >= w.start)
+                && items.is_sorted_by_key(|w| w.start)
+                && items
+                    .iter()
+                    .any(|w| w.word.chars().any(char::is_alphanumeric))
+        })
+        .unwrap_or_default();
+    if segments.iter().all(|s| s.text.trim().is_empty()) {
+        let text = reply["text"].as_str().map(str::trim);
+        if let Some(text) = text.filter(|s| !s.is_empty()) {
+            // Some servers give the full text and only word timestamps.
+            segments = vec![Segment {
+                text: text.into(),
+                start: words.first()?.start,
+                end: words.last()?.end,
+                avg_logprob: None,
+                no_speech_prob: None,
+            }];
+        } else if has_words || (!has_segments && text.is_none()) {
+            return None;
+        }
+    }
+    Some(Verbose { segments, words })
 }
 
 /// Prompt for the first piece. Whisper copies the style of its prompt; without
@@ -114,6 +165,43 @@ pub fn tail_prompt(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn explicit_silence_is_distinct_from_an_incompatible_reply() {
+        for body in [r#"{"text":""}"#, r#"{"segments":[]}"#] {
+            assert!(parse(body).unwrap().segments.is_empty());
+        }
+        for body in [
+            "{}",
+            r#"{"error":{"message":"unavailable"},"segments":[]}"#,
+            r#"{"text":"speech","segments":[]}"#,
+            r#"{"segments":[{"text":"Hello","start":1,"end":0}]}"#,
+            r#"{"segments":[{"text":"Hello","start":0}]}"#,
+            r#"{"text":"Hi there","words":[{"word":"Hi","start":1,"end":2},{"word":"there","start":0,"end":0.5}]}"#,
+        ] {
+            assert!(parse(body).is_none(), "{body}");
+        }
+    }
+
+    #[test]
+    fn word_only_timing_uses_the_returned_text() {
+        let got = parse(r#"{"text":"Hi!","words":[{"word":"Hi","start":0.3,"end":1}]}"#).unwrap();
+        assert_eq!(got.segments[0].text, "Hi!");
+        assert_eq!((got.segments[0].start, got.segments[0].end), (0.3, 1.0));
+    }
+
+    #[test]
+    fn malformed_optional_words_do_not_shift_other_pieces() {
+        use crate::transcribe::sentences::build;
+        let first = parse(r#"{"segments":[{"text":"Hi.","start":0.1,"end":1}],"words":[{"word":"Hi","start":0.3,"end":0.8}]}"#).unwrap();
+        let second = parse(r#"{"segments":[{"text":"Bye.","start":0.2,"end":1}],"words":[{"word":"Bye","start":0}]}"#).unwrap();
+        assert!(second.words.is_empty());
+        let got = build(vec![(0.0, first), (10.0, second)], &[]);
+        assert_eq!(got.len(), 2);
+        assert_eq!((got[0].start, got[0].end), (0.1, 1.0));
+        assert_eq!((got[1].start, got[1].end), (10.2, 11.0));
+        assert!(got.iter().all(|s| s.times.is_empty()));
+    }
 
     #[test]
     fn prompt_is_the_tail_of_the_text() {

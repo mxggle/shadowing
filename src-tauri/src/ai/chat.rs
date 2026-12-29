@@ -1,6 +1,9 @@
-//! One-shot chat completion over the two wire formats: OpenAI-compatible
+//! One-shot chat completion over three wire formats: OpenAI-compatible
 //! `/chat/completions` (OpenAI, Gemini, DeepSeek, OpenRouter, Ollama, LM Studio,
-//! custom) and Anthropic's own `/messages`.
+//! custom), Anthropic's own `/messages`, and ChatGPT's streamed `/responses`.
+
+mod format;
+pub(crate) mod structured;
 
 use super::providers::Api;
 use super::Target;
@@ -31,7 +34,15 @@ fn timeout(target: &Target, prompt: &Prompt<'_>) -> Duration {
 }
 
 pub async fn complete(target: &Target, model: &str, prompt: &Prompt<'_>) -> Result<String, String> {
-    let ep = target.endpoint();
+    complete_with_schema(target, model, prompt, None).await
+}
+
+async fn complete_with_schema(
+    target: &Target,
+    model: &str,
+    prompt: &Prompt<'_>,
+    schema: Option<Value>,
+) -> Result<String, String> {
     let wait = timeout(target, prompt);
     let name = target.preset.name.get();
     match target.preset.api {
@@ -50,10 +61,8 @@ pub async fn complete(target: &Target, model: &str, prompt: &Prompt<'_>) -> Resu
                 ],
             });
             body[limit] = json!(prompt.max_tokens);
-            let text = ep
-                .send(ep.post("/chat/completions").json(&body).timeout(wait))
-                .await?;
-            openai_text(&text).ok_or_else(|| unreadable(name))
+            let text = format::send(target, "/chat/completions", body, schema, wait).await?;
+            openai_text(&text, name)
         }
         Api::Anthropic => {
             let body = json!({
@@ -62,10 +71,8 @@ pub async fn complete(target: &Target, model: &str, prompt: &Prompt<'_>) -> Resu
                 "system": prompt.system,
                 "messages": [{ "role": "user", "content": prompt.user }],
             });
-            let text = ep
-                .send(ep.post("/messages").json(&body).timeout(wait))
-                .await?;
-            anthropic_text(&text).ok_or_else(|| unreadable(name))
+            let text = format::send(target, "/messages", body, schema, wait).await?;
+            anthropic_text(&text, name)
         }
         Api::Responses => {
             // This route requires streaming and no server-side storage; length limits aren't accepted.
@@ -76,9 +83,7 @@ pub async fn complete(target: &Target, model: &str, prompt: &Prompt<'_>) -> Resu
                 "store": false,
                 "stream": true,
             });
-            let text = ep
-                .send(ep.post("/responses").json(&body).timeout(wait))
-                .await?;
+            let text = format::send(target, "/responses", body, schema, wait).await?;
             super::chatgpt::read_stream(&text)
         }
         Api::Builtin => Err(crate::i18n::pick(
@@ -89,12 +94,6 @@ pub async fn complete(target: &Target, model: &str, prompt: &Prompt<'_>) -> Resu
     }
 }
 
-/// The JSON object in a reply, even when wrapped in ``` fences or a sentence of prose.
-pub fn json_object(reply: &str) -> Option<&str> {
-    let (a, b) = (reply.find('{')?, reply.rfind('}')?);
-    (a < b).then(|| &reply[a..=b])
-}
-
 fn unreadable(name: &str) -> String {
     tr!(
         "{name} 的回复无法识别，或者回答为空（可能被截断）",
@@ -102,127 +101,108 @@ fn unreadable(name: &str) -> String {
     )
 }
 
-fn openai_text(body: &str) -> Option<String> {
-    let v: Value = serde_json::from_str(body).ok()?;
-    let content = v["choices"][0]["message"]["content"].as_str()?;
-    non_empty(strip_thinking(content))
+pub(crate) fn truncated(name: &str) -> String {
+    tr!(
+        "{name} 的回答被截断，请缩短内容或换一个模型",
+        "The reply from {name} was cut off. Try a shorter input or another model."
+    )
 }
 
-fn anthropic_text(body: &str) -> Option<String> {
-    let v: Value = serde_json::from_str(body).ok()?;
-    let text: String = v["content"]
-        .as_array()?
-        .iter()
-        .filter(|b| b["type"] == "text")
-        .filter_map(|b| b["text"].as_str())
-        .collect();
-    non_empty(text)
+pub(crate) fn refused(name: &str) -> String {
+    tr!(
+        "{name} 未提供回答，请检查内容或换一个模型",
+        "{name} didn't provide an answer. Check the content or try another model."
+    )
 }
 
-fn non_empty(s: String) -> Option<String> {
-    let s = s.trim().to_string();
-    (!s.is_empty()).then_some(s)
-}
-
-/// Some local reasoning models put their thinking inline as `<think>…</think>`.
-fn strip_thinking(s: &str) -> String {
-    match (s.find("<think>"), s.find("</think>")) {
-        (Some(a), Some(b)) if a < b => format!("{}{}", &s[..a], &s[b + "</think>".len()..]),
-        (None, Some(b)) => s[b + "</think>".len()..].to_string(),
-        _ => s.to_string(),
+/// A model can stop at a valid-looking JSON boundary and still have more to say.
+/// Some compatible servers omit the reason entirely.
+fn check_stop(reason: &Value, name: &str) -> Result<(), String> {
+    match reason
+        .as_str()
+        .unwrap_or_default()
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "length" | "max_tokens" | "max_output_tokens" | "model_context_window_exceeded" => {
+            Err(truncated(name))
+        }
+        "content_filter" | "refusal" | "safety" | "blocked" => Err(refused(name)),
+        "tool_calls"
+        | "function_call"
+        | "tool_use"
+        | "pause_turn"
+        | "error"
+        | "insufficient_system_resource" => Err(unreadable(name)),
+        _ => Ok(()),
     }
+}
+
+fn openai_text(body: &str, name: &str) -> Result<String, String> {
+    let v: Value = serde_json::from_str(body).map_err(|_| unreadable(name))?;
+    let choice = &v["choices"][0];
+    let message = &choice["message"];
+    if !v["error"].is_null() || !choice["error"].is_null() {
+        return Err(unreadable(name));
+    }
+    if message["refusal"]
+        .as_str()
+        .is_some_and(|s| !s.trim().is_empty())
+    {
+        return Err(refused(name));
+    }
+    check_stop(&choice["finish_reason"], name)?;
+    match &message["content"] {
+        Value::String(s) => answer(s, name),
+        blocks => block_text(blocks, name),
+    }
+}
+
+fn anthropic_text(body: &str, name: &str) -> Result<String, String> {
+    let v: Value = serde_json::from_str(body).map_err(|_| unreadable(name))?;
+    if !v["error"].is_null() {
+        return Err(unreadable(name));
+    }
+    check_stop(&v["stop_reason"], name)?;
+    block_text(&v["content"], name)
+}
+
+/// Collect only user-visible text. Thinking blocks can contain draft answers.
+pub(super) fn block_text(blocks: &Value, name: &str) -> Result<String, String> {
+    let mut text = String::new();
+    for part in blocks.as_array().ok_or_else(|| unreadable(name))? {
+        match part["type"].as_str() {
+            Some("text" | "output_text") => {
+                text.push_str(part["text"].as_str().ok_or_else(|| unreadable(name))?);
+            }
+            Some("refusal") => return Err(refused(name)),
+            _ => {}
+        }
+    }
+    answer(&text, name)
+}
+
+/// Some local reasoning models put one or more thinking blocks before the
+/// answer. Never interpret an unfinished block as the final response.
+pub(super) fn answer(text: &str, name: &str) -> Result<String, String> {
+    let mut s = text.trim();
+    // A server may have consumed the initial opening tag as part of its prompt.
+    if !s.starts_with(['{', '[', '`']) && !s.starts_with("<think>") {
+        if let Some((_, rest)) = s.split_once("</think>") {
+            s = rest.trim_start();
+        }
+    }
+    while let Some(reasoning) = s.strip_prefix("<think>") {
+        let (_, rest) = reasoning
+            .split_once("</think>")
+            .ok_or_else(|| truncated(name))?;
+        s = rest.trim_start();
+    }
+    if s.is_empty() {
+        return Err(unreadable(name));
+    }
+    Ok(s.to_string())
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_openai_style_replies_without_thinking() {
-        let body = r#"{"choices":[{"message":{"role":"assistant","content":"<think>hmm</think>\n天气真好呢。"}}]}"#;
-        assert_eq!(openai_text(body).unwrap(), "天气真好呢。");
-        assert!(openai_text(r#"{"choices":[{"message":{"content":""}}]}"#).is_none());
-        assert!(openai_text("not json").is_none());
-    }
-
-    /// Answers one request with `reply` and hands back the raw request.
-    async fn serve_once(reply: &'static str) -> (String, tokio::task::JoinHandle<String>) {
-        use tokio::io::{AsyncReadExt, AsyncWriteExt};
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let url = format!("http://{}", listener.local_addr().unwrap());
-        let handle = tokio::spawn(async move {
-            let (mut sock, _) = listener.accept().await.unwrap();
-            let mut req = Vec::new();
-            let mut buf = vec![0; 8192];
-            // Read until the JSON body (which ends in '}') has arrived.
-            while !req.ends_with(b"}") {
-                let n = sock.read(&mut buf).await.unwrap();
-                req.extend_from_slice(&buf[..n]);
-            }
-            let res = format!("HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\n\r\n{reply}", reply.len());
-            sock.write_all(res.as_bytes()).await.unwrap();
-            String::from_utf8_lossy(&req).into_owned()
-        });
-        (url, handle)
-    }
-
-    fn target(id: &str, url: &str) -> Target {
-        Target {
-            preset: super::super::providers::find(id).unwrap(),
-            base_url: url.into(),
-            key: Some("k".into()),
-        }
-    }
-
-    const PROMPT: Prompt = Prompt {
-        system: "sys",
-        user: "今日は",
-        max_tokens: 64,
-    };
-
-    #[tokio::test]
-    async fn openai_gets_max_completion_tokens_others_max_tokens() {
-        for (id, field) in [
-            ("openai", "\"max_completion_tokens\":64"),
-            ("deepseek", "\"max_tokens\":64"),
-        ] {
-            let (url, req) = serve_once(r#"{"choices":[{"message":{"content":"好"}}]}"#).await;
-            assert_eq!(
-                complete(&target(id, &url), "m", &PROMPT).await.unwrap(),
-                "好"
-            );
-            let req = req.await.unwrap();
-            assert!(req.starts_with("POST /chat/completions "), "{id}");
-            assert!(
-                req.contains(field) && req.contains("\"role\":\"system\""),
-                "{id}: {req}"
-            );
-        }
-    }
-
-    #[tokio::test]
-    async fn anthropic_sends_system_separately() {
-        let (url, req) = serve_once(r#"{"content":[{"type":"text","text":"好"}]}"#).await;
-        assert_eq!(
-            complete(&target("anthropic", &url), "claude", &PROMPT)
-                .await
-                .unwrap(),
-            "好"
-        );
-        let req = req.await.unwrap();
-        assert!(
-            req.starts_with("POST /messages ") && req.contains("\"system\":\"sys\""),
-            "{req}"
-        );
-        assert!(
-            req.contains("\"max_tokens\":64") && req.contains("x-api-key: k"),
-            "{req}"
-        );
-    }
-
-    #[test]
-    fn reads_anthropic_text_blocks() {
-        let body = r#"{"content":[{"type":"thinking","thinking":"x"},{"type":"text","text":"今天天气"},{"type":"text","text":"很好。"}]}"#;
-        assert_eq!(anthropic_text(body).unwrap(), "今天天气很好。");
-    }
-}
+mod tests;

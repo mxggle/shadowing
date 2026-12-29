@@ -7,6 +7,8 @@
 //! and this install's host id.
 
 pub mod sign_in;
+mod stream;
+pub use stream::read_stream;
 
 use super::oauth;
 use super::secrets::Secrets;
@@ -225,64 +227,6 @@ async fn revoke(c: &Credentials) -> Result<(), String> {
         .is_success()
         .then_some(())
         .ok_or_else(|| res.status().to_string())
-}
-
-/// Text from a streamed Responses API reply (`stream: true` is required here).
-pub fn read_stream(body: &str) -> Result<String, String> {
-    let mut text = String::new();
-    for line in body.lines() {
-        let Some(data) = line.strip_prefix("data:") else {
-            continue;
-        };
-        let Ok(event) = serde_json::from_str::<Value>(data.trim()) else {
-            continue;
-        };
-        match event["type"].as_str().unwrap_or_default() {
-            "response.output_text.delta" => {
-                text.push_str(event["delta"].as_str().unwrap_or_default())
-            }
-            "response.completed" => return Ok(text.trim().to_string()),
-            "response.incomplete" => {
-                return Err(crate::i18n::pick(
-                    "ChatGPT 的回答不完整，请重试",
-                    "ChatGPT's answer was incomplete. Try again.",
-                )
-                .into())
-            }
-            "response.failed" | "error" => {
-                let error = &event["response"]["error"];
-                let code = error["code"]
-                    .as_str()
-                    .or(event["code"].as_str())
-                    .unwrap_or_default();
-                return Err(match code {
-                    "subscription_sharing_usage_limit_exceeded" => crate::i18n::pick(
-                        "ChatGPT 套餐额度暂时用完了，请稍后再试",
-                        "You've used up your ChatGPT plan's usage limit for now. Try again later.",
-                    )
-                    .into(),
-                    "subscription_sharing_usage_unavailable" => crate::i18n::pick(
-                        "这个 ChatGPT 账号现在不能共享额度给其他应用",
-                        "This ChatGPT account can't share its usage with other apps right now.",
-                    )
-                    .into(),
-                    _ => {
-                        let reason = error["message"].as_str().unwrap_or(code);
-                        tr!(
-                            "ChatGPT 回答失败：{reason}",
-                            "ChatGPT couldn't answer: {reason}"
-                        )
-                    }
-                });
-            }
-            _ => {}
-        }
-    }
-    Err(crate::i18n::pick(
-        "ChatGPT 的回答中断了，请重试",
-        "ChatGPT's answer was cut off. Try again.",
-    )
-    .into())
 }
 
 /// Model slugs offered to this account (`visibility == "list"`).
