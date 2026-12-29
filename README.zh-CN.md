@@ -117,4 +117,11 @@ npm run smoke -- <文件夹>   # 构建调试版，在真实应用里跑自测�
 
 ## 许可
 
-[MIT](LICENSE)
+Shadowing 的源码公开，使用 [PolyForm Perimeter 1.0.0](LICENSE) 协议。
+你可以查看、使用、修改和分享代码，工作中使用也可以，但不能用它向别人提供和 Shadowing 竞争的产品，免费的也不行。
+
+- v0.34.2 及更早的版本以 MIT 协议发布，仍然按 MIT 使用。
+- [plugins/](plugins/) 里的内容仍是 [MIT](plugins/LICENSE)，可以拿来改成你自己的插件。
+- 第三方代码（包括 `src-tauri/vendor/`）仍按各自的协议。
+
+以上只是概括，以 [LICENSE](LICENSE) 原文为准。
