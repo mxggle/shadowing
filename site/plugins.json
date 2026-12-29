@@ -208,9 +208,9 @@
       "official": true,
       "description": "用「句子解释」的 AI 服务生成总结和思维导图，或从字幕中挑出五个实用表达，附上使用场景和替换示例。点击即可回听原句。",
       "source": "https://github.com/mxggle/shadowing/tree/main/plugins/summary",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "minAppVersion": "0.34.0",
-      "released": "2026-12-26",
+      "released": "2026-12-29",
       "permissions": {
         "network": [],
         "runs": "不联网、不运行别的程序；字幕由应用发给你设置的 AI 服务",
@@ -218,14 +218,14 @@
       },
       "packages": {
         "darwin-arm64": {
-          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.0/Shadowing-Summary-plugin-0.2.0-macos-arm64.zip",
-          "sha256": "619f978ce5e07c787c84d51b6b725cc21714c60d8aa4e95f4be035daefbbaa2b",
-          "size": 220806
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.2/Shadowing-Summary-plugin-0.2.1-macos-arm64.zip",
+          "sha256": "8afaae25264382f7222067e63df4e06efdd29bf3ee1f89b0769e6d79859bee12",
+          "size": 225375
         },
         "windows-x86_64": {
-          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.0/Shadowing-Summary-plugin-0.2.0-windows-x86_64.zip",
-          "sha256": "cf90aa97f3012a3375c1741ff6590b89fae1fdafaf5ddec3201bc4abd0c1fd67",
-          "size": 154480
+          "url": "https://github.com/mxggle/shadowing/releases/download/v0.34.2/Shadowing-Summary-plugin-0.2.1-windows-x86_64.zip",
+          "sha256": "f07b6c924b9f22bba1b32a18bca9be60254f2ba391561993c4e51d545d8cf1e2",
+          "size": 161181
         }
       },
       "locales": {
