@@ -2,7 +2,7 @@
 //! failures turned into short Chinese messages a learner can act on.
 
 use super::providers::Api;
-use serde::Deserialize;
+use serde_json::Value;
 use std::sync::OnceLock;
 use std::time::Duration;
 
@@ -49,11 +49,19 @@ impl Endpoint<'_> {
         }
     }
 
-    /// Sends and returns the body of a successful response, or a readable error.
-    pub async fn send(&self, req: reqwest::RequestBuilder) -> Result<String, String> {
+    pub(super) async fn send_status(
+        &self,
+        req: reqwest::RequestBuilder,
+    ) -> Result<(u16, String), String> {
         let res = req.send().await.map_err(|e| self.transport_error(&e))?;
         let status = res.status().as_u16();
         let body = res.text().await.map_err(|e| self.transport_error(&e))?;
+        Ok((status, body))
+    }
+
+    /// Sends and returns the body of a successful response, or a readable error.
+    pub async fn send(&self, req: reqwest::RequestBuilder) -> Result<String, String> {
+        let (status, body) = self.send_status(req).await?;
         if (200..300).contains(&status) {
             Ok(body)
         } else {
@@ -122,14 +130,6 @@ impl Endpoint<'_> {
 
     /// Model ids from `GET /models`; both API styles return `{ data: [{ id }] }`.
     pub async fn list_models(&self) -> Result<Vec<String>, String> {
-        #[derive(Deserialize)]
-        struct List {
-            data: Vec<Item>,
-        }
-        #[derive(Deserialize)]
-        struct Item {
-            id: String,
-        }
         let path = match self.api {
             Api::Anthropic => "/models?limit=1000",
             Api::OpenAi | Api::Builtin | Api::Responses => "/models",
@@ -144,13 +144,25 @@ impl Endpoint<'_> {
                 )
             });
         }
-        let list: List = serde_json::from_str(&body).map_err(|_| {
+        let unreadable = || {
             tr!(
                 "{name} 返回的模型列表无法识别，请检查地址",
                 "The model list from {name} couldn't be read. Check the address."
             )
-        })?;
-        Ok(list.data.into_iter().map(|m| m.id).collect())
+        };
+        let list: Value = serde_json::from_str(&body).map_err(|_| unreadable())?;
+        let items = list["data"].as_array().ok_or_else(unreadable)?;
+        let ids: Vec<_> = items
+            .iter()
+            .filter_map(|m| m["id"].as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .collect();
+        if !list["error"].is_null() || (!items.is_empty() && ids.is_empty()) {
+            return Err(unreadable());
+        }
+        Ok(ids)
     }
 }
 
@@ -252,7 +264,11 @@ mod tests {
 
     #[tokio::test]
     async fn lists_models_with_bearer_auth() {
-        let (url, req) = one_shot("200 OK", r#"{"data":[{"id":"a"},{"id":"whisper-1"}]}"#).await;
+        let (url, req) = one_shot(
+            "200 OK",
+            r#"{"data":[{"id":"a"},{},{"id":null},{"id":" "},{"id":"whisper-1"}]}"#,
+        )
+        .await;
         let models = endpoint(Api::OpenAi, &url, Some("sk-test"))
             .list_models()
             .await

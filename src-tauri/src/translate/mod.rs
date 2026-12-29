@@ -8,7 +8,10 @@ mod saved;
 #[cfg(test)]
 mod tests;
 
-use crate::ai::chat::{self, Prompt};
+use crate::ai::chat::{
+    structured::{self, unreadable},
+    Prompt,
+};
 use crate::ai::secrets::Secrets;
 use crate::ai::{self, Target};
 use crate::transcript::{self, Sentence, Translations};
@@ -70,31 +73,66 @@ fn user_message(sentences: &[Sentence], indices: &[usize]) -> String {
     out
 }
 
-/// The model's reply → the translation of each line it answered (by position in the batch).
+fn schema(count: usize) -> Value {
+    let fields = (1..=count)
+        .map(|n| (n.to_string(), serde_json::json!({"type": "string"})))
+        .collect();
+    structured::object(Value::Object(fields))
+}
+
+/// Require unambiguous line numbers, or a complete list in the requested order.
+/// Never shift later translations up when a model omits a line.
 fn parse(reply: &str, count: usize) -> Result<Vec<Option<String>>, String> {
-    let json: Value = chat::json_object(reply)
-        .and_then(|j| serde_json::from_str(j).ok())
-        .ok_or_else(|| {
-            crate::i18n::pick(
-                "AI 的回复不是要求的格式，可以再试一次或换一个模型",
-                "The AI's reply wasn't in the expected format. Try again or choose another model.",
-            )
-            .to_string()
-        })?;
-    // Some models wrap the answer ({"translations": {…}}).
-    let json = match json.as_object() {
-        Some(o) if o.len() == 1 && o.values().all(Value::is_object) => {
-            o.values().next().cloned().unwrap_or_default()
-        }
-        _ => json,
+    let value = structured::decode(reply).ok_or_else(unreadable)?;
+    let payload = match value.as_object() {
+        Some(o) if o.len() == 1 && o.contains_key("translations") => &value["translations"],
+        _ => &value,
     };
-    Ok((1..=count)
-        .map(|n| {
-            json[n.to_string()]
-                .as_str()
-                .map(|t| t.trim().replace('\n', " "))
-        })
-        .collect())
+    let clean = |v: &Value| v.as_str().map(|s| s.trim().replace(['\n', '\r'], " "));
+    let mut answers = vec![None; count];
+    let mut seen = vec![false; count];
+    let mut add = |id: usize, text: &Value| -> Result<(), String> {
+        // A zero-based or duplicate numbering scheme is not safe to guess.
+        if !(1..=count).contains(&id) || seen[id - 1] {
+            return Err(unreadable());
+        }
+        seen[id - 1] = true;
+        answers[id - 1] = clean(text);
+        Ok(())
+    };
+    match payload {
+        Value::Object(map) => {
+            for (key, v) in map {
+                if let Ok(id) = key.trim().parse::<usize>() {
+                    add(id, v.get("translation").unwrap_or(v))?;
+                }
+            }
+        }
+        Value::Array(rows) if rows.len() == count && rows.iter().all(Value::is_string) => {
+            answers = rows.iter().map(clean).collect();
+        }
+        Value::Array(rows) => {
+            for row in rows {
+                let id = match &row["id"] {
+                    Value::Number(n) => n.as_u64().and_then(|i| usize::try_from(i).ok()),
+                    Value::String(s) => s.trim().parse().ok(),
+                    _ => None,
+                };
+                if let Some(id) = id {
+                    add(id, &row["translation"])?;
+                }
+            }
+        }
+        _ => return Err(unreadable()),
+    }
+    if answers.iter().all(Option::is_none) {
+        return Err(crate::i18n::pick(
+            "AI 没有给出译文，可以再试一次或换一个模型",
+            "The AI gave no translations. Try again or choose another model.",
+        )
+        .into());
+    }
+    Ok(answers)
 }
 
 /// Translates sentences `indices` (at most `BATCH`) of a track into `lang`, keeps the answers
@@ -125,15 +163,11 @@ pub async fn translate_sentences(
             .zip(answers)
             .filter_map(|(&i, a)| Some((sentences[i].text.clone(), a?)))
             .collect();
-        if found.is_empty() {
-            return Err(crate::i18n::pick(
-                "AI 没有给出译文，可以再试一次或换一个模型",
-                "The AI gave no translations. Try again or choose another model.",
-            )
-            .into());
-        }
-        if let Err(e) = saved::save(&dir(&state), &audio, &sentences, &lang, found) {
+        if let Err(e) = saved::save(&dir(&state), &audio, &sentences, &lang, found.clone()) {
             eprintln!("could not keep the translations: {e}");
+            let mut available = saved::load(&dir(&state), &audio, &sentences, &lang);
+            available.extend(found);
+            return Ok(available);
         }
     }
     Ok(saved::load(&dir(&state), &audio, &sentences, &lang))
@@ -150,7 +184,7 @@ pub fn translations_saved(
     Ok(saved::load(&dir(&state), &audio, &sentences, &lang))
 }
 
-async fn ask(
+pub(crate) async fn ask(
     target: &Target,
     model: &str,
     language: &str,
@@ -163,8 +197,11 @@ async fn ask(
         user: &user_message(sentences, indices),
         max_tokens: 8192,
     };
-    let reply = chat::complete(target, model, &prompt).await?;
-    parse(&reply, indices.len())
+    let (_, answers) = structured::ask(target, model, &prompt, schema(indices.len()), |text| {
+        parse(text, indices.len())
+    })
+    .await?;
+    Ok(answers)
 }
 
 fn dir(state: &AppState) -> std::path::PathBuf {

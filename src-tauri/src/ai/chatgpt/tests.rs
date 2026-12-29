@@ -106,3 +106,45 @@ async fn token_requests_are_form_encoded_and_parsed() {
     assert!(req.contains("application/x-www-form-urlencoded"), "{req}");
     assert!(req.contains("grant_type=refresh_token&client_id=oaiapp_1&refresh_token=rt1&resource=https%3A%2F%2Fapi.openai.com%2Fv1"), "{req}");
 }
+
+#[test]
+fn completed_output_is_authoritative_when_deltas_are_missing_or_partial() {
+    let done = r#"data: {"type":"response.completed","response":{"status":"completed","output":[{"type":"reasoning","text":"draft"},{"type":"message","phase":"commentary","content":[{"type":"output_text","text":"checking"}]},{"type":"message","status":"completed","content":[{"type":"output_text","text":"final"}]}]}}"#;
+    assert_eq!(read_stream(done).unwrap(), "final");
+    let partial = r#"data: {"type":"response.output_text.delta","delta":"fi"}"#;
+    assert_eq!(
+        read_stream(&format!("{partial}\ndata: broken\n{done}")).unwrap(),
+        "final"
+    );
+}
+
+#[test]
+fn finished_text_is_not_duplicated_or_returned_before_completion() {
+    let delta = r#"data: {"type":"response.output_text.delta","delta":"final"}"#;
+    let text = r#"data: {"type":"response.output_text.done","text":"final"}"#;
+    let end = r#"data: {"type":"response.completed","response":{}}"#;
+    assert!(read_stream(text).is_err());
+    assert_eq!(read_stream(&format!("{text}\n{end}")).unwrap(), "final");
+    assert_eq!(
+        read_stream(&format!("{delta}\n{text}\n{end}")).unwrap(),
+        "final"
+    );
+    let broken = r#"data: {"type":"response.output_text.delta","delta":"partial"}"#;
+    assert!(read_stream(&format!("{broken}\n{text}\n{end}")).is_err());
+}
+
+#[test]
+fn damaged_empty_or_refused_streams_never_yield_partial_answers() {
+    let partial = r#"data: {"type":"response.output_text.delta","delta":"{}"}"#;
+    let done = r#"data: {"type":"response.completed","response":{}}"#;
+    assert!(read_stream(done).is_err());
+    assert!(read_stream(&format!("{partial}\ndata: broken\n{done}")).is_err());
+    for event in [
+        r#"data: {"type":"response.incomplete","response":{"incomplete_details":{"reason":"max_output_tokens"}}}"#,
+        r#"data: {"type":"response.completed","response":{"status":"incomplete"}}"#,
+        r#"data: {"type":"response.completed","response":{"output":[{"type":"message","content":[{"type":"refusal","refusal":"no"}]}]}}"#,
+        r#"data: {"type":"response.refusal.delta","delta":"no"}"#,
+    ] {
+        assert!(read_stream(&format!("{partial}\n{event}\n{done}")).is_err());
+    }
+}

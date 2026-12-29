@@ -33,6 +33,19 @@ pub struct Sentence {
     pub speaker: Option<u8>,
 }
 
+/// When many lines just exceed half the limit, greedy packing can produce
+/// nearly twice as many parts as estimated. Doubling only in this case keeps
+/// every line and restores the retry budget.
+pub fn transcript_parts(lines: &[String]) -> Vec<String> {
+    let size = part_size(lines);
+    let pieces = parts(lines, size);
+    if pieces.len() > MAX_PARTS {
+        parts(lines, size.saturating_mul(2))
+    } else {
+        pieces
+    }
+}
+
 /// The transcript as the service reads it: one line per sentence, numbered, so
 /// it can say where a point is made; who speaks when there is more than one voice.
 pub fn lines(sentences: &[Sentence]) -> Vec<String> {
@@ -106,6 +119,9 @@ pub fn chapters(whole: &Whole, topics: Vec<Node>) -> Vec<Node> {
     let mut slots: Vec<Option<Node>> = topics.into_iter().map(Some).collect();
     let mut out: Vec<(usize, Node)> = Vec::new();
     for chapter in &whole.chapters {
+        if chapter.text.trim().is_empty() {
+            continue;
+        }
         let mut children: Vec<Node> = Vec::new();
         let mut first = usize::MAX;
         for &t in &chapter.topics {
@@ -118,7 +134,7 @@ pub fn chapters(whole: &Whole, topics: Vec<Node>) -> Vec<Node> {
                 children.push(node);
             }
         }
-        if children.is_empty() || chapter.text.trim().is_empty() {
+        if children.is_empty() {
             continue;
         }
         let at = children.iter().filter_map(|c| c.at).min();

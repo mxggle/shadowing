@@ -53,6 +53,10 @@ export async function aiScenario({ check, waitFor, tracks }: Kit) {
   // fix, sent only if the unsure word was marked; accepting it is an ordinary edit.
   await api.ai.setBaseUrl("custom-chat", "http://127.0.0.1:18765/v1");
   app().setAiConfig(await api.ai.choose("chat", "custom-chat", "fake-chat"));
+  const report = await api.ai.test("chat");
+  check("connection test validates a structured explanation", report.reply === "测试译文");
+  const translations = await api.translateSentences(untranscribed.path, "zh-Hans", [0, 1]);
+  check("numbered translations stay on the requested lines", translations["Fake sentence one."] === "第一句" && translations["Fake two."] === "第二句");
   app().openProofread();
   await app().startProofread();
   const proofread = app().proofread;

@@ -12,11 +12,9 @@ use crate::timing;
 use crate::transcript::Sentence;
 use serde::Deserialize;
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default)]
 pub struct Verbose {
-    #[serde(default)]
     pub segments: Vec<Segment>,
-    #[serde(default)]
     pub words: Vec<Word>,
 }
 
@@ -53,6 +51,15 @@ fn is_hallucination(s: &Segment) -> bool {
 pub fn build(pieces: Vec<(f64, Verbose)>, db: &[f32]) -> Vec<Sentence> {
     let mut segments = Vec::new();
     let mut words = Vec::new();
+    // One clock spans the entire transcript. If some speech has only segment
+    // times, scaling the remaining words across every piece misaligns them all.
+    let use_words = pieces.iter().all(|(_, piece)| {
+        !piece.words.is_empty()
+            || piece
+                .segments
+                .iter()
+                .all(|s| is_hallucination(s) || s.text.trim().is_empty())
+    });
     for (offset, v) in pieces {
         let dropped: Vec<(f64, f64)> = v
             .segments
@@ -70,6 +77,9 @@ pub fn build(pieces: Vec<(f64, Verbose)>, db: &[f32]) -> Vec<Sentence> {
                     ..s
                 }),
         );
+        if !use_words {
+            continue;
+        }
         words.extend(
             v.words
                 .into_iter()

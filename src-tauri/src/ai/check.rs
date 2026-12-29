@@ -1,7 +1,6 @@
 //! Checking a service works: list its models and, for explanations, actually
 //! explain a sample sentence. Also spots local servers that are running.
 
-use super::chat::{self, Prompt};
 use super::providers::{self, Api, Feature, PRESETS};
 use super::secrets::Secrets;
 use super::Target;
@@ -31,21 +30,23 @@ fn sample_sentence(language: &str) -> &'static str {
     }
 }
 
-const SAMPLE_SYSTEM: &str =
-    "你是耐心的语言老师。用简体中文解释用户给出的句子：先给出自然的中文翻译，\
-     再用一两句话讲一个最值得注意的语法点或用法。总共不超过 100 字，不要用 Markdown 标题。";
-const SAMPLE_SYSTEM_EN: &str = "You are a patient language teacher. Explain the user's sentence in English: \
-     first a natural English translation, then one or two sentences on the grammar point or usage most worth noticing. \
-     Under 80 words in all, no Markdown headings.";
-
-/// `SAMPLE_SYSTEM` in the interface language (the other languages from the English).
-fn sample_system() -> String {
-    use crate::i18n::Lang;
-    match crate::i18n::lang() {
-        Lang::Zh => SAMPLE_SYSTEM.to_string(),
-        Lang::ZhHant => SAMPLE_SYSTEM.replace("简体中文", "繁體中文"),
-        lang => SAMPLE_SYSTEM_EN.replace("English", lang.english_name()),
+/// Exercise the same schema, transport and validation as a learner's request.
+/// Use a built-in example and do not store it in the learner's history.
+pub(super) async fn trial(target: &Target, model: &str, sample: &str) -> Result<String, String> {
+    let sentence = crate::transcript::Sentence {
+        start: 0.0,
+        end: 1.0,
+        text: sample.to_string(),
+        speaker: None,
+        unsure: Vec::new(),
+        times: Vec::new(),
+    };
+    let explanation = crate::explain::ask(target, model, &[sentence], 0).await?;
+    let mut answer = explanation.translation;
+    if let Some(part) = explanation.parts.iter().find(|p| !p.note.is_empty()) {
+        answer.push_str(&format!("\n{} · {}", part.text, part.note));
     }
+    Ok(answer)
 }
 
 /// Checks the chosen service for a feature: key, address, model, and (for
@@ -95,12 +96,7 @@ pub async fn ai_test(
         return Err(crate::i18n::pick("还没有选择模型", "Choose a model first.").into());
     }
     let sample = sample_sentence(&state.read(|d| d.settings.transcribe_language.clone()));
-    let prompt = Prompt {
-        system: &sample_system(),
-        user: sample,
-        max_tokens: 1024,
-    };
-    let reply = chat::complete(&target, &choice.model, &prompt).await?;
+    let reply = trial(&target, &choice.model, sample).await?;
     Ok(TestReport {
         model_found: models.is_empty() || models.contains(&choice.model),
         models: models.len(),

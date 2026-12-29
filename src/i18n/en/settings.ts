@@ -198,10 +198,10 @@ export const settings: Record<string, Entry> = {
   找出可能听错的字: "Find words that may be misheard",
   "AI 校对用「句子解释」的服务，还没有设置好。": "AI proofreading uses the Explanations service, which isn't set up yet.",
   去设置: "Open Settings",
-  "把这 {count} 句文字交给本机的 {label}，找出可能听错的字。只给建议，改不改由你决定。": ({ n }) =>
-    `Send {count} ${one(n) ? "sentence" : "sentences"} to {label} on {device} to find words that may be misheard. It only suggests; you decide what to change.`,
-  "把这 {count} 句文字发给 {label}，找出可能听错的字。只给建议，改不改由你决定。": ({ n }) =>
-    `Send {count} ${one(n) ? "sentence" : "sentences"} to {label} to find words that may be misheard. It only suggests; you decide what to change.`,
+  "用本机的 {label} 校对 {count} 句字幕": ({ n }) => `Proofread {count} ${one(n) ? "sentence" : "sentences"} with {label} on {device}`,
+  "将 {count} 句字幕发送给 {label}": ({ n }) => `Send {count} ${one(n) ? "sentence" : "sentences"} to {label}`,
+  "AI 会标出可能听错的字，由你决定是否修改。": "AI flags words it may have misheard. You decide what to change.",
+  "AI 校对失败": "AI proofreading failed",
   开始校对: "Start proofreading",
   "正在校对…": "Proofreading…",
   "AI 没有发现明显听错的字。": "AI found nothing that seems misheard.",

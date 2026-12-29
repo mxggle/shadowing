@@ -62,6 +62,74 @@ fn replies_are_read_through_fences_prose_and_string_ids() {
 }
 
 #[test]
+fn one_malformed_fix_does_not_discard_the_rest() {
+    let sentences = [sentence("寝蔵アート"), sentence("来たい")];
+    let reply = r#"{"fixes": [
+        {"id": 0, "from": "寝蔵", "to": "寝相", "reason": null},
+        null,
+        {"id": 1, "from": "来たい", "to": ["着たい"]},
+        {"id": "1", "from": "来たい", "to": "着たい", "reason": "衣服"}
+    ]}"#;
+    let found = check(&sentences, 0..2, parse(reply).unwrap());
+    assert_eq!(found.len(), 2);
+    assert_eq!(found[0].to, "寝相");
+    assert_eq!(found[0].reason, "");
+    assert_eq!(found[1].to, "着たい");
+    assert_eq!(found[1].reason, "衣服");
+}
+
+#[test]
+fn predicted_line_must_match_the_exact_word_edit() {
+    let sentences = [
+        sentence("この服を来たい。"),
+        sentence("She enjoys sailing."),
+        sentence("会場で公園を聴く。"),
+    ];
+    let reply = r#"{"fixes":[
+        {"id":0,"from":"来","to":"着たい","after":"この服を着たい。"},
+        {"id":1,"from":"sail","to":"singing","after":"She enjoys singing."},
+        {"id":2,"from":"公園","to":"講演","after":"別の会場で講演を聴く。"},
+        {"id":2,"from":"公園","to":"講演","after":false},
+        {"id":2,"from":"公園","to":"講演","after":"会場で〔講演〕を聴く。"},
+        {"id":0,"from":"来たい","to":"着たい","after":"この服を着たい。"}
+    ]}"#;
+    let found = check(&sentences, 0..3, parse(reply).unwrap());
+    assert_eq!(found.len(), 2);
+    assert_eq!(found[0].from, "公園");
+    assert_eq!(found[1].from, "来たい");
+}
+
+#[test]
+fn bare_lists_still_require_exact_matches() {
+    let sentences = [sentence("お皿どうぞ。")];
+    let reply = r#"```json
+    [
+        {"id": "0", "from": "お皿", "to": "おさら"},
+        {"id": 0, "from": "公園", "to": "講演"}
+    ]
+    ```"#;
+    let found = check(&sentences, 0..1, parse(reply).unwrap());
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].from, "お皿");
+    assert!(parse("[]").unwrap().is_empty());
+}
+
+#[test]
+fn unusable_replies_are_not_a_clean_proofread() {
+    for reply in [
+        r#"{}"#,
+        r#"{"translation":"hello"}"#,
+        r#"{"fixes":null}"#,
+        r#"{"fixes":[{"id":null,"from":"a","to":"b"}]}"#,
+        r#"{"fixes":[{"id":0,"from":"a"}]}"#,
+        r#"{"fixes":[{"id":0,"from":"a","to":"b"}"#,
+        r#"[{"id":0,"from":"a","to":"b"}"#,
+    ] {
+        assert!(parse(reply).is_err(), "{reply}");
+    }
+}
+
+#[test]
 fn only_small_exact_fixes_in_the_chunk_survive() {
     let sentences = [
         sentence("ねえ、寝蔵アート"),
@@ -114,4 +182,58 @@ fn reasons_come_in_the_interface_language() {
     ));
     let hant = super::system(Lang::ZhHant);
     assert!(hant.contains("written in Traditional Chinese") && hant.contains("應為"));
+}
+
+#[test]
+fn retries_reuse_only_completed_chunks_for_the_exact_same_request() {
+    let input = || Input {
+        path: "a".into(),
+        provider: "custom-chat",
+        url: "local".into(),
+        model: "m".into(),
+        lang: Lang::Zh,
+        sentences: vec![sentence("来たい")],
+    };
+    let failed = || Session {
+        stop: None,
+        failed: Some(Checkpoint {
+            input: input(),
+            done: 1,
+            found: vec![Suggestion {
+                index: 0,
+                from: "来たい".into(),
+                to: "着たい".into(),
+                reason: String::new(),
+            }],
+        }),
+    };
+    let mut session = failed();
+    let (done, found) = session.resume(&input());
+    assert_eq!(done, 1);
+    assert_eq!(found[0].to, "着たい");
+    assert_eq!(session.resume(&input()), (0, vec![]));
+    for changed in [
+        Input {
+            model: "other".into(),
+            ..input()
+        },
+        Input {
+            lang: Lang::En,
+            ..input()
+        },
+        Input {
+            sentences: vec![sentence("違う")],
+            ..input()
+        },
+        Input {
+            url: "elsewhere".into(),
+            ..input()
+        },
+        Input {
+            path: "b".into(),
+            ..input()
+        },
+    ] {
+        assert_eq!(failed().resume(&changed), (0, vec![]));
+    }
 }

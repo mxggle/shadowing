@@ -2,10 +2,10 @@
 //! exact, word-level fixes: the model never touches times, sentence breaks, or
 //! anything it can't point to precisely.
 
-use crate::ai::chat;
+use crate::ai::chat::structured::{self, unreadable};
 use crate::transcript::Sentence;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde::Serialize;
+use serde_json::{json, Value};
 use std::ops::Range;
 
 /// Longer `from` / `to` than this (in characters) is a rewrite, not a misheard word.
@@ -21,44 +21,59 @@ pub struct Suggestion {
     pub reason: String,
 }
 
-#[derive(Deserialize)]
-struct Reply {
-    #[serde(default)]
-    fixes: Vec<Fix>,
+/// Constrain the model where supported. Still validate each suggestion locally.
+pub(super) fn schema() -> Value {
+    let fix = structured::object(json!({
+        "id": {"type":"integer"},
+        "from": {"type":"string"},
+        "to": {"type":"string"},
+        "after": {"type":"string"},
+        "reason": {"type":"string"}
+    }));
+    structured::object(json!({"fixes": {"type":"array", "items":fix}}))
 }
 
-#[derive(Deserialize)]
 pub(super) struct Fix {
-    id: Value,
+    index: usize,
     from: String,
     to: String,
-    #[serde(default)]
+    after: Option<String>,
     reason: String,
 }
 
-impl Fix {
-    /// The line number, sent back as 12 or "12".
-    fn index(&self) -> Option<usize> {
-        match &self.id {
-            Value::Number(n) => n.as_u64().map(|n| n as usize),
-            Value::String(s) => s.trim().parse().ok(),
-            _ => None,
-        }
-    }
+fn fix(value: &Value) -> Option<Fix> {
+    let index = match &value["id"] {
+        Value::Number(n) => usize::try_from(n.as_u64()?).ok()?,
+        Value::String(s) => s.trim().parse().ok()?,
+        _ => return None,
+    };
+    Some(Fix {
+        index,
+        from: value["from"].as_str()?.into(),
+        to: value["to"].as_str()?.into(),
+        // Plain chat endpoints sometimes return only the original four fields.
+        after: match value.get("after") {
+            Some(line) => Some(line.as_str()?.to_owned()),
+            None => None,
+        },
+        reason: value["reason"].as_str().unwrap_or_default().into(),
+    })
 }
 
-/// The JSON in a reply, even when wrapped in ``` fences or a sentence of prose.
+/// Accept a bare list as well as the requested object, including in Markdown fences.
+/// An explicit empty list means no fixes. An unreadable list needs a retry.
 pub(super) fn parse(reply: &str) -> Result<Vec<Fix>, String> {
-    chat::json_object(reply)
-        .and_then(|json| serde_json::from_str::<Reply>(json).ok())
-        .map(|r| r.fixes)
-        .ok_or_else(|| {
-            crate::i18n::pick(
-                "AI 的回复不是要求的格式，可以再试一次或换一个模型",
-                "The AI's reply wasn't in the expected format. Try again or choose another model.",
-            )
-            .to_string()
-        })
+    let value = structured::decode(reply).ok_or_else(unreadable)?;
+    let items = value
+        .get("fixes")
+        .unwrap_or(&value)
+        .as_array()
+        .ok_or_else(unreadable)?;
+    let fixes: Vec<_> = items.iter().filter_map(fix).collect();
+    if !items.is_empty() && fixes.is_empty() {
+        return Err(unreadable());
+    }
+    Ok(fixes)
 }
 
 /// Text as sent, without the 〔 〕 that mark what the transcriber was unsure of.
@@ -75,9 +90,10 @@ fn letters(s: &str) -> String {
 pub(super) fn check(sentences: &[Sentence], own: Range<usize>, fixes: Vec<Fix>) -> Vec<Suggestion> {
     let mut out: Vec<Suggestion> = Vec::new();
     for fix in fixes {
-        let Some(index) = fix.index().filter(|i| own.contains(i)) else {
+        let index = fix.index;
+        if !own.contains(&index) {
             continue;
-        };
+        }
         let (from, to) = (clean(&fix.from), clean(&fix.to));
         let short = |s: &str| (1..=MAX_CHARS).contains(&s.chars().count());
         let fits = short(&from)
@@ -86,6 +102,14 @@ pub(super) fn check(sentences: &[Sentence], own: Range<usize>, fixes: Vec<Fix>) 
             && sentences[index].text.matches(from.as_str()).count() == 1;
         if !fits || out.iter().any(|s| s.index == index && s.from == from) {
             continue;
+        }
+        // A unique match may still be only a word stem. Use the predicted line
+        // as a cross-check only. Never apply it as a full-sentence rewrite.
+        if let Some(after) = fix.after {
+            let applied = sentences[index].text.replacen(&from, &to, 1);
+            if clean(&applied) != clean(&after) {
+                continue;
+            }
         }
         let reason = fix.reason.trim().chars().take(60).collect();
         out.push(Suggestion {

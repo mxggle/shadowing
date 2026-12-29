@@ -9,7 +9,7 @@ use shadowing_summary::expressions::{Candidates, Suggestions};
 use shadowing_summary::reply::{self, Full, Part, Whole};
 use shadowing_summary::words::{self, Say};
 use shadowing_summary::{
-    answer, chapters, digest, lines, part_size, parts, picked, prompt, Sentence, BUDGET,
+    answer, chapters, digest, lines, picked, prompt, transcript_parts, Sentence, BUDGET,
 };
 use std::io::{BufRead, Lines, StdinLock, Write};
 
@@ -67,7 +67,7 @@ impl App {
 
     /// Asks, and once more if the answer can't be read and the app's budget still leaves room
     /// for the `after` requests that must follow.
-    fn ask_for<T: serde::de::DeserializeOwned>(
+    fn ask_for<T: reply::Answer>(
         &mut self,
         system: &str,
         user: &str,
@@ -138,7 +138,7 @@ impl App {
         }
         let unreadable = || words::say(lang, Say::Unreadable).to_string();
         let numbered = lines(&sentences);
-        let pieces = parts(&numbered, part_size(&numbered));
+        let pieces = transcript_parts(&numbered);
         if params["settings"]["mode"] == "expressions" {
             return self.expressions(lang, &write_in, title, &sentences, &pieces);
         }
@@ -180,22 +180,23 @@ impl App {
         }
         progress(words::say(lang, Say::Writing), pieces.len(), steps);
         let (text, points, topics) = digest(&said);
-        let whole: Whole = self
+        let mut whole: Whole = self
             .ask_for(
                 &prompt::whole(&write_in),
                 &prompt::digest(title, &text),
                 3072,
                 0,
             )?
-            // The parts are still worth showing as they are.
-            .unwrap_or_else(|| Whole {
-                summary: said
-                    .iter()
-                    .map(|p| p.summary.trim())
-                    .collect::<Vec<_>>()
-                    .join("\n\n"),
-                ..Whole::default()
-            });
+            .unwrap_or_default();
+        // A partial answer may contain useful chapter groupings but no summary.
+        if whole.summary.trim().is_empty() {
+            whole.summary = said
+                .iter()
+                .map(|p| p.summary.trim())
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join("\n\n");
+        }
         let points = picked(&whole, &points);
         Ok(answer(
             &whole.title,

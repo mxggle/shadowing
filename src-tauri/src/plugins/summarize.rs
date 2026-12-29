@@ -176,7 +176,15 @@ pub async fn plugins_summarize(
     if expected.as_deref().is_some_and(|v| v != variant) {
         return Err(crate::transcribe::cancelled_error());
     }
-    let (target, model) = ai::chat_target(&state, &secrets).await?;
+    let cancel = Arc::new(AtomicBool::new(false));
+    if let Some(earlier) = running.0.lock().unwrap().replace(cancel.clone()) {
+        earlier.store(true, Ordering::Relaxed);
+    }
+    let (target, model) = tokio::select! {
+        biased;
+        _ = cancelled(&cancel) => return Err(crate::transcribe::cancelled_error()),
+        result = ai::chat_target(&state, &secrets) => result?,
+    };
     let source = format!(
         "{}{} · {model}",
         if target.preset.local {
@@ -187,10 +195,6 @@ pub async fn plugins_summarize(
         target.preset.name.get()
     );
 
-    let cancel = Arc::new(AtomicBool::new(false));
-    if let Some(earlier) = running.0.lock().unwrap().replace(cancel.clone()) {
-        earlier.store(true, Ordering::Relaxed);
-    }
     let lang = crate::i18n::current();
     let title = std::path::Path::new(&audio)
         .file_stem()

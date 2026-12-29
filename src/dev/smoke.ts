@@ -44,6 +44,8 @@ async function scenario() {
   // A dedicated empty smoke folder runs only the bundled, offline practice checks.
   if (app().folder?.name === "shadowing-smoke-practice") return practiceScenario({ check, waitFor });
   const tracks = app().folder?.tracks ?? [];
+  // AI-only run with one synthetic "10 English CBR.mp3" and the loopback fixture.
+  if (app().folder?.name === "shadowing-smoke-ai") return aiScenario({ check, waitFor, tracks });
   devLog(`smoke: ${tracks.length} tracks: ${tracks.map((t) => `${t.relDir}/${t.name}`).join(" | ")}`);
   const kinds = tracks.map((t) => t.kind).join(",");
   check("scan finds 6 audio files, a video and a WebM, skips .txt", tracks.length === 8 && kinds.split("audio").length === 7, kinds);
