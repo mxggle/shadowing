@@ -2,7 +2,7 @@
 name = "shadowing"
 version = "0.34.2"
 edition = "2021"
-license = "MIT"
+license-file = "../LICENSE"
 
 [lib]
 name = "shadowing_lib"

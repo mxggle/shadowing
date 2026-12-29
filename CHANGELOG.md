@@ -3,6 +3,11 @@
 这里记录每个版本对使用者可见的变化。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 变更
+- Shadowing 的代码从这一版起改用 **PolyForm Perimeter 1.0.0** 协议：源码仍然公开，但不能用它做和 Shadowing 竞争的产品。应用照常免费使用。0.34.2 及更早的版本和官方插件仍是 MIT。
+
 ## [0.34.2] - 2026-12-30
 
 ### 修复
