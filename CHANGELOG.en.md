@@ -4,6 +4,11 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [Unreleased]
+
+### Changed
+- From this version, Shadowing's code is under the **PolyForm Perimeter License 1.0.0**: the source stays public, but it can't be used to offer a product that competes with Shadowing. The app is still free to use. Version 0.34.2 and earlier and the official plugins stay under MIT.
+
 ## [0.34.2] - 2026-12-30
 
 ### Fixed

@@ -161,4 +161,11 @@ npm run smoke -- <folder>   # build a debug app and run the in-app self-test (ma
 
 ## License
 
-[MIT](LICENSE)
+Shadowing is source-available under the [PolyForm Perimeter License 1.0.0](LICENSE).
+You can read, use, change and share the code, at work too, but you can't use it to offer others a product that competes with Shadowing, even a free one.
+
+- Versions up to and including v0.34.2 were released under the MIT License and stay under it.
+- Everything in [plugins/](plugins/) is still [MIT](plugins/LICENSE), so you can start your own plugin from it.
+- Third-party code, including `src-tauri/vendor/`, keeps its own license.
+
+This is a summary; the [LICENSE](LICENSE) file is what applies.
