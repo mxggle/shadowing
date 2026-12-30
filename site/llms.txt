@@ -1,6 +1,6 @@
 # Shadowing
 
-> Shadowing is a free, source-available desktop app for macOS and Windows for practicing shadowing — listening to native speech and repeating it almost at the same time — with your own audio. Its core is shadow recording: record yourself saying a sentence and see your waveform lined up under the original, with how many seconds you lagged and whether you were faster or slower. It works for Japanese, English or any other language.
+> Shadowing is a free, source-available desktop app for macOS and Windows for practicing shadowing — listening to native speech and repeating it almost at the same time — with your own audio or materials from the built-in Library. Its core is shadow recording: record yourself saying a sentence and see your waveform lined up under the original, with how many seconds you lagged and whether you were faster or slower. It works for Japanese, English or any other language.
 
 Site in Simplified Chinese (default), Traditional Chinese, English, Japanese and Korean. Made by an independent developer; the app is under active development with frequent releases and in-app updates.
 
@@ -10,6 +10,7 @@ Site in Simplified Chinese (default), Traditional Chinese, English, Japanese and
 - Price: free, no account needed. Source code: https://github.com/mxggle/shadowing (public; PolyForm Perimeter License 1.0.0 after v0.34.2: any use except offering a competing product. v0.34.2 and earlier are MIT)
 - Interface languages: English, Simplified Chinese, Traditional Chinese, Japanese and Korean (follows the system language). Practice language: any language you have audio for.
 - Shadow recording: "listen, then speak" or "speak along" modes; no headphones needed (the original that leaks into the mic is removed after recording); three ways to practice a section: a sentence drill, reading along with the original, or reading on your own, then have the take split back into sentences to compare each one.
+- The built-in Library lists podcasts, YouTube videos and learning sites by study language. Filter podcast episodes by duration or timed transcript availability. Save a public link to add your own source. The app checks for catalog updates daily when Library is open and keeps a local copy for offline browsing.
 - Player: open a folder of audio (mp3, m4a and more) or video (mp4, mov); loop a sentence or an A–B range; change speed 0.5–2.0× without changing pitch.
 - Subtitles: SRT, VTT and LRC files with the same name are picked up; audio without subtitles can be transcribed (on the Mac with Whisper, or with a cloud service). Edit, split and merge sentences.
 - Optional AI: explain a sentence (translation, chunk-by-chunk meaning and grammar, tone), per-sentence translations, proofreading. Uses the user's own AI service (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Ollama, LM Studio, compatible servers) or a ChatGPT sign-in.
@@ -26,6 +27,7 @@ Site in Simplified Chinese (default), Traditional Chinese, English, Japanese and
 - [日本語](https://shadowing.nihongo.day/ja): the same page in Japanese
 - [繁體中文](https://shadowing.nihongo.day/zh-tw): the same page in Traditional Chinese
 - [한국어](https://shadowing.nihongo.day/ko): the same page in Korean
+- [Library catalog](https://shadowing.nihongo.day/library/v1.json) (JSON)
 - [Plugin directory](https://shadowing.nihongo.day/plugins): available plugins and how to write one
 - [Articles (Chinese)](https://shadowing.nihongo.day/blog): development notes, e.g. how shadow recording works without headphones
 
