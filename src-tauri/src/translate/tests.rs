@@ -111,3 +111,75 @@ fn accepts_unambiguous_lists_but_never_shifts_missing_lines() {
         assert!(parse(wrong, 2).is_err(), "{wrong}");
     }
 }
+
+#[test]
+fn checks_chinese_translations_without_rejecting_quoted_terms_or_intentional_blanks() {
+    for lang in ["zh-Hans", "zh-Hant"] {
+        for (source, answer) in [
+            ("私も怖かったもん。", "私も怖かったもん。"),
+            ("そうなの?", "そうなの？"),
+            ("静電気?", "静電気？"),
+            ("あ、ザーッと。", "あ、ザーっと。"),
+            ("That hurt.", "痛かった。"),
+            ("雨の日は読書にぴったり", "下雨天最适合待在家里看喜欢の书。"),
+            ("こんばんは", "「こんばんは」"),
+            ("うん", "  "),
+            ("I like this new song.", ""),
+        ] {
+            assert!(
+                !quality::usable(lang, source, answer),
+                "{source} → {answer}"
+            );
+        }
+        for (source, answer) in [
+            ("私も怖かったもん。", "我也吓了一跳啊。"),
+            ("ありがとうの意味は？", "“ありがとう”是什么意思？"),
+            ("はいかいいえ", "请用「はい」或「いいえ」回答。"),
+            ("うん", "嗯。"),
+            ("中文原句", ""),
+            ("…", ""),
+            ("12:30", "12:30"),
+            ("OK", "OK"),
+            ("ケンです", "我是 Sample Radio 的阿健。"),
+            ("名前", "安娜・李"),
+        ] {
+            assert!(quality::usable(lang, source, answer), "{source} → {answer}");
+        }
+    }
+    assert!(quality::usable("ja", "そうなの？", ""));
+    assert!(quality::usable("ja", "是吗？", "そうなの？"));
+    assert!(quality::usable("en", "Good morning.", ""));
+}
+
+#[test]
+fn old_bad_translations_are_missing_until_replaced_without_losing_other_languages() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    let audio = "/old.mp3";
+    let lines = ["怖かった。", "そうなの？", "猫です。", "中文"].map(s);
+    let keep = |lang, entries: &[(usize, &str)]| {
+        let found = entries
+            .iter()
+            .map(|&(i, a)| (lines[i].text.clone(), a.into()))
+            .collect();
+        saved::save(dir, audio, &lines, lang, found).unwrap();
+    };
+    keep(
+        "zh-Hans",
+        &[(0, "怖かった。"), (1, ""), (2, "是猫。"), (3, "")],
+    );
+    let cached = saved::load(dir, audio, &lines, "zh-Hans");
+    assert_eq!(cached.len(), 2);
+    assert_eq!(cached["猫です。"], "是猫。");
+    assert_eq!(cached["中文"], "");
+    assert!(saved::any(dir, audio, "怖かった。").is_none());
+    keep("en", &[(0, "It was scary.")]);
+    keep("zh-Hans", &[(0, "吓了一跳。"), (1, "是吗？")]);
+    let repaired = saved::load(dir, audio, &lines, "zh-Hans");
+    assert_eq!(repaired.len(), 4);
+    assert_eq!(repaired["怖かった。"], "吓了一跳。");
+    assert_eq!(
+        saved::load(dir, audio, &lines, "en")["怖かった。"],
+        "It was scary."
+    );
+}
