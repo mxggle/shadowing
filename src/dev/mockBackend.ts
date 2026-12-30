@@ -3,6 +3,7 @@
 import { emit } from "@tauri-apps/api/event";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import type { AiConfig, Explanation, Feature, PracticeSession, Preset, SavedExplanation, Section, SentenceEdit, Snapshot, Suggestion, Track, Transcript } from "../lib/api";
+import { version } from "../../package.json";
 import { fresh, samples, sampleTranscripts, scenes } from "./mockSamples";
 import { mockRecord, seedTakes, stopClip } from "./mockRecorder";
 import { mockPlugins } from "./mockPlugins";
@@ -326,6 +327,8 @@ export function installMockBackend() {
   const folder = fresh ? null : { root, name: "日本語ポッドキャスト", tracks };
   // ?missing: the last folder can't be opened (moved, or its drive unplugged).
   const missing = new URLSearchParams(location.search).has("missing");
+  // ?seen=0.34.2 simulates a skipped feature release. ?seen=<current> starts after the notice.
+  const seen = new URLSearchParams(location.search).get("seen");
   const known = mockFolders(folder, fresh, missing);
   const snapshot: Snapshot = {
     folder: missing ? null : folder,
@@ -337,7 +340,7 @@ export function installMockBackend() {
       [tracks[0].path]: { position: 178, duration: 180, updatedAt: 0 },
       [tracks[1].path]: { position: 64, duration: 200, updatedAt: 0 },
     },
-    guide: { welcomed: !fresh, language: fresh ? "" : "ja", practiced: !fresh, tips: [], seenVersion: "" },
+    guide: { welcomed: !fresh, language: fresh ? "" : "ja", practiced: !fresh, tips: [], seenVersion: seen ?? "" },
     // ?en shows the interface in English.
     // ?en, or ?lang=ja (zh-Hant, en, ja, ko) to preview another interface language.
     uiLang: (new URLSearchParams(location.search).get("lang") as Lang | null) ?? (new URLSearchParams(location.search).has("en") ? "en" : "zh"),
@@ -583,10 +586,10 @@ export function installMockBackend() {
         case "smoke_mode":
           return false;
         case "plugin:app|version":
-          return "0.3.0";
+          return seen ? version : "0.3.0";
         // A newer version is always out; installing downloads for a few seconds, then can't relaunch a browser tab.
         case "update_check":
-          if (new URLSearchParams(location.search).has("plugins")) return null;
+          if (seen || new URLSearchParams(location.search).has("plugins")) return null;
           return { version: "0.4.0", current: "0.3.0", notes: "### 新增\n- 应用内更新：打开时检查，菜单和设置里也能手动检查。\n- 学习记录：今天、最近 7 天练了多久。\n\n### 修复\n- 第三条\n- 第四条\n- 第五条", notesEn: "### Added\n- In-app updates: checked at launch, or by hand from the menu and settings.\n- Practice log: how long you practised today and in the last 7 days.\n\n### Fixed\n- Third\n- Fourth\n- Fifth" };
         case "feedback_diagnostics":
           return [

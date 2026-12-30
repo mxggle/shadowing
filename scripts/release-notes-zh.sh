@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The Chinese half of the release notes (scripts/release-notes.sh puts it in a 「中文」 fold under the English):
-# this version's CHANGELOG.md section, then the install steps. With the Windows installer's SHA-256 the steps cover
+# the featured CHANGELOG.md sections, then the install steps. With the Windows installer's SHA-256 the steps cover
 # Windows too; without it they're the Mac-only ones.
 # Usage: scripts/release-notes-zh.sh <X.Y.Z> [sha256 of the dmg] [sha256 of the Windows setup .exe]
 set -euo pipefail
@@ -15,17 +15,7 @@ podcast_version=$(node -p 'require("./plugins/podcast/manifest.json").version')
 summary_version=$(node -p 'require("./plugins/summary/manifest.json").version')
 contractions_version=$(node -p 'require("./plugins/contractions/manifest.json").version')
 
-# Everything under "## [X.Y.Z] - date" up to the next version heading or the link list at the end.
-section=$(awk -v v="$version" '
-  index($0, "## [" v "]") == 1 { on = 1; next }
-  on && (/^## \[/ || /^\[[^]]+\]: /) { exit }
-  on { print }
-' CHANGELOG.md | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
-
-if [ -z "$(printf '%s' "$section" | tr -d '[:space:]')" ]; then
-  echo "CHANGELOG.md has no section for $version" >&2
-  exit 1
-fi
+section=$(scripts/release-notes.sh --changes "$version")
 
 cat <<EOF
 $section

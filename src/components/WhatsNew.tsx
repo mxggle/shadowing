@@ -1,13 +1,15 @@
-import { ChevronRight, X } from "lucide-react";
+import { ArrowRight, ChevronRight, X } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { dateLabel, type Inline, type NoteItem, type Release } from "../lib/changelog";
+import { getSavedSources } from "../lib/discovery";
+import { featuredReleases } from "../lib/featuredReleases.mjs";
 import { t } from "../lib/i18n";
-import { releases } from "../releases";
+import { LIBRARY_RELEASE, releases } from "../releases";
 import { useApp } from "../store";
 import { SupportCard } from "./SupportEntry";
 import { IconButton, Kbd } from "./ui";
 
-/** 新功能: what each version brought (the CHANGELOG.md bundled with the app); the newest open, older ones a click away. */
+/** 新功能: what each version brought (the CHANGELOG.md bundled with the app); the current and feature releases open. */
 export function WhatsNewDialog() {
   const open = useApp((s) => s.newsOpen);
   const setOpen = useApp((s) => s.setNewsOpen);
@@ -27,7 +29,9 @@ export function WhatsNewDialog() {
   }, [open, setOpen]);
 
   if (!open) return null;
-  const [latest, ...older] = releases();
+  const all = releases();
+  const featured = featuredReleases(all);
+  const older = all.filter((r) => !featured.includes(r));
   return (
     <div
       className="fixed inset-0 z-30 flex animate-fade justify-center bg-black/25 px-6 pt-[7vh] pb-6 dark:bg-black/50"
@@ -48,12 +52,12 @@ export function WhatsNewDialog() {
           </IconButton>
         </header>
         <div className="scrollbar-none overflow-y-auto px-6 pt-5 pb-6">
-          {latest ? (
-            <>
-              <Heading release={latest} />
-              <Notes release={latest} />
-            </>
-          ) : (
+          {featured.length ? featured.map((r) => (
+            <section key={r.version} className="not-first:mt-5 not-first:border-t not-first:border-line not-first:pt-5">
+              <Heading release={r} />
+              <Notes release={r} />
+            </section>
+          )) : (
             <p className="text-[13px] text-muted">{t("这个版本没有带更新说明。")}</p>
           )}
           {older.length > 0 && (
@@ -100,9 +104,22 @@ function Heading({ release }: { release: Release }) {
   );
 }
 
-function Notes({ release }: { release: Release }) {
+function ReplayLibraryTour() {
+  const canReplay = useApp((s) => s.guide.welcomed && !s.rec && !s.live && !s.drill && !s.practicing && !s.discoveryOpen);
+  const replay = useApp((s) => s.startLibraryTour);
+  const [readable] = useState(() => getSavedSources() !== null);
+  if (!canReplay || !readable) return null;
+  return (
+    <button onClick={replay} className="flex w-fit items-center gap-1.5 rounded-lg bg-fill px-3 py-2 text-[13px] font-medium hover:bg-press">
+      {t("查看素材库引导")}<ArrowRight size={14} aria-hidden />
+    </button>
+  );
+}
+
+export function Notes({ release, replay = true }: { release: Release; replay?: boolean }) {
   return (
     <div className="flex flex-col gap-4 pt-3">
+      {replay && release.version === LIBRARY_RELEASE && <ReplayLibraryTour />}
       {release.groups.map((g, i) => (
         <section key={i}>
           {g.title && <h4 className="text-[12px] font-medium text-faint">{g.title}</h4>}

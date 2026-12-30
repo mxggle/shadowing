@@ -3,6 +3,7 @@
 import type { AudioEngine } from "./audio/engine";
 import { NO_LOOP } from "./audio/logic";
 import { api, type Guide, type Track } from "./lib/api";
+import { getSavedSources } from "./lib/discovery";
 import { t, tk } from "./lib/i18n";
 import { hideHowOf, hideModeOf } from "./lib/hide";
 import { keymap, keyName } from "./lib/keymap";
@@ -59,7 +60,14 @@ const HINT_MS = 6000;
 /** A nudge asks something, so it stays a little longer. */
 const NUDGE_MS = 10000;
 
+const LIBRARY_TIP = "librarySources";
+
 export interface GuideState {
+  /** Wait for an idle, visible entry point before counting the tour as seen. */
+  libraryTour: "pending" | "library" | "source" | null;
+  queueLibraryTour(): void;
+  startLibraryTour(): void;
+  endLibraryTour(): void;
   guide: Guide;
   /** The onboarding step on screen; kept here because changing the language draws everything again. */
   welcomeStep: number;
@@ -121,6 +129,22 @@ export function createGuideSlice(set: Set, get: Get, engine: AudioEngine): Guide
 
   return {
     guide: { welcomed: false, language: "", practiced: false, tips: [], seenVersion: "" },
+    libraryTour: null,
+    queueLibraryTour() {
+      const { guide } = get();
+      if (guide.welcomed && !guide.tips.includes(LIBRARY_TIP) && getSavedSources()?.length === 0)
+        set({ libraryTour: "pending" });
+    },
+    startLibraryTour() {
+      const s = get();
+      if (!s.guide.welcomed || s.rec || s.live || s.drill || s.practicing || s.discoveryOpen) return;
+      // Manual replay may reveal the sidebar without changing the saved preference.
+      set({ newsOpen: false, libraryTour: "library", shelfOpen: s.shelfOpen || !!s.folder || !!s.current?.scene });
+      if (!s.guide.tips.includes(LIBRARY_TIP)) s.saveGuide({ tips: [...s.guide.tips, LIBRARY_TIP] });
+    },
+    endLibraryTour() {
+      set({ libraryTour: null });
+    },
     welcomeStep: 0,
     sample: null,
     scenes: [],

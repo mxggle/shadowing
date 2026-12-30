@@ -111,7 +111,9 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
   return {
     plugins: [],
     discoveryOpen: false,
-    setDiscoveryOpen: (discoveryOpen) => set({ discoveryOpen }),
+    setDiscoveryOpen(discoveryOpen) {
+      set({ discoveryOpen, libraryTour: discoveryOpen && get().libraryTour === "library" ? "source" : null });
+    },
     linkImport: null,
     downloads: [],
     starter: {},

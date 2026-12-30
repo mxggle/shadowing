@@ -5,6 +5,8 @@ import changelogEn from "../CHANGELOG.en.md?raw";
 import { parseChangelog } from "./lib/changelog";
 import { readsChinese } from "./lib/i18n";
 
+export const LIBRARY_RELEASE = "0.35.0";
+
 const zh = parseChangelog(changelog);
 const en = parseChangelog(changelogEn);
 
