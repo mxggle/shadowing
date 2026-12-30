@@ -12,6 +12,9 @@ This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every versio
 ### Improved
 - What's New opens the latest release and the most recent feature release in full. Update notices group changes by version so features stay visible through successive patches.
 
+### Fixed
+- Selecting audio or video in the sidebar or using Previous or Next now takes you back to the selected track from the sentence book or summary. Reviewing a saved sentence still keeps the book open.
+
 ## [0.35.1] - 2026-12-30
 
 ### Fixed
