@@ -1,19 +1,21 @@
 // Switching between folders opened before (the folder name at the top of the sidebar,
 // or ⌘O): pinned ones and the last few, each coming back to the track you were on.
 // Rust keeps the list (src-tauri/src/folders.rs); lib/folders.ts has the rules.
-import { api, type FolderEntry, type OpenedFolder } from "./lib/api";
+import { api, type FolderEntry, type OpenedFolder, type Track } from "./lib/api";
 import { others } from "./lib/folders";
 import type { AppState } from "./store";
 
 export interface FolderState {
   /** Folders to switch to: pinned, then the recent ones; the open one among them. */
   folders: FolderEntry[];
+  /** An explicit choice from the shelf or player returns to the media view. */
+  selectTrack(track: Track | null, autoplay?: boolean): void;
   switcherOpen: boolean;
   setSwitcherOpen(open: boolean): void;
   /** ⌘O: the switcher, or the native dialog when there is no other folder to switch to. */
   openSwitcher(): void;
   /**
-   * Opens a folder from the list. `track`: the one to open there (null: none);
+   * Opens a folder from the list. `track`: the one to open there (null keeps the book in charge),
    * left out, the one you were on there last time. False when it couldn't open.
    */
   switchFolder(path: string, track?: string | null): Promise<boolean>;
@@ -34,6 +36,13 @@ export function createFolderSlice(set: Set, get: Get, enterFolder: EnterFolder):
   return {
     folders: [],
     switcherOpen: false,
+
+    selectTrack(track, autoplay = true) {
+      // Review and automatic playback can load audio without navigating away from the book.
+      // A manual pick also clears a pending review, even when reselecting the same file.
+      set({ bookOpen: false, bookAt: null, summaryOpen: false });
+      if (track) get().open(track, autoplay);
+    },
 
     setSwitcherOpen(switcherOpen) {
       set({ switcherOpen });

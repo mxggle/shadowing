@@ -80,8 +80,7 @@ function ScenePicker({ close }: { close: () => void }) {
                   const app = useApp.getState();
                   if (app.rec || app.live || app.drill || app.dialoguePath) return;
                   close();
-                  app.setBookOpen(false);
-                  app.open(track, false);
+                  app.selectTrack(track, false);
                 }}>
                 <span className="tint grid size-9 shrink-0 place-items-center rounded-[10px]"><Icon size={17} strokeWidth={1.75} /></span>
                 <span className="min-w-0 grow">

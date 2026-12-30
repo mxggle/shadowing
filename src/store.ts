@@ -262,9 +262,10 @@ export const useApp = create<AppState>((set, get) => {
     engine.unload();
     set({ takes: [], readings: [], rec: null, live: null, recordAt: null, folder, folders, missingFolder: null, current: null, playing: false, time: 0, duration: 0, loop: NO_LOOP, repeats: 0, error: null, transcript: null, loopSentence: null, loopSection: null, practicing: false });
     if (!get().guide.welcomed) get().saveGuide({ welcomed: true });
-    const want = track === undefined ? lastTrack : track;
-    const resume = folder.tracks.find((t) => t.path === want && playable(t));
-    if (resume) get().open(resume, false);
+    // A cross-folder book review picks its own track after this folder is ready.
+    if (track === null) return;
+    const resume = folder.tracks.find((t) => t.path === (track ?? lastTrack) && playable(t));
+    get().selectTrack(resume ?? null, false);
   }
 
   /** `from`: the transcript sentence or section this loop repeats, if any. */
@@ -454,7 +455,7 @@ export const useApp = create<AppState>((set, get) => {
       const { current, folder } = get();
       if (!current) {
         const first = folder?.tracks.find(playable);
-        if (first) get().open(first);
+        if (first) get().selectTrack(first);
         return;
       }
       if (!playable(current) || get().paceToggle()) return;
@@ -486,7 +487,10 @@ export const useApp = create<AppState>((set, get) => {
       const next = trackAfter(settings.playMode, i, tracks.length, direction, ended);
       // Starting the same track again (repeat one, or a one-track list): the engine restarts it from 0.
       if (ended && (settings.playMode === "one" || next === i)) engine.play();
-      else if (next !== null) get().open(tracks[next], true);
+      else if (next !== null) {
+        if (ended) get().open(tracks[next]);
+        else get().selectTrack(tracks[next]);
+      }
     },
 
     setRate(rate) {

@@ -189,7 +189,6 @@ export default function Discovery() {
       const app = useApp.getState();
       if (app.folder === before) return;
       if (!app.shelfOpen) app.toggleShelf();
-      app.setBookOpen(false);
       close();
     } catch (e) {
       setError(String(e));
