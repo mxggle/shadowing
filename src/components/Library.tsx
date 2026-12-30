@@ -7,6 +7,7 @@ import { placeDownloads } from "../lib/imports";
 import { isWindows, shortcut } from "../lib/platform";
 import { useApp } from "../store";
 import { AddMenu } from "./AddMenu";
+import { DiscoveryButton } from "./DiscoveryButton";
 import { FolderSwitcher } from "./FolderSwitcher";
 import { PhraseButton, SceneButton } from "./ExerciseEntries";
 import { BookShelfRow } from "./Book";
@@ -45,6 +46,7 @@ function NoFolder() {
         <ShelfToggle />
       </div>
       <div className="flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto px-5 pt-3">
+        <DiscoveryButton />
         <p className="text-[13px] leading-relaxed text-muted">
           {t("你的音频会列在这里。")}
           <br />
@@ -102,6 +104,7 @@ function FolderView({ folder }: { folder: FolderListing }) {
         <AddMenu />
       </div>
 
+      <div className="mx-2.5 mb-2 border-b border-line pb-2"><DiscoveryButton /></div>
       <div className="flex items-center justify-between gap-2 pr-5 pb-1 pl-3.5">
         <FolderSwitcher folder={folder} />
         <span className={`tabular shrink-0 font-mono text-[11px] text-faint ${onHover}`}>{folder.tracks.length}</span>

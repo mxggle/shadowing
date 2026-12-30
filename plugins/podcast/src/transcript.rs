@@ -6,7 +6,8 @@ use crate::feed::Transcript;
 use crate::words::say;
 use serde::Deserialize;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// Preference order within a language: VTT and SRT can be kept as-is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {
     Vtt,
     Srt,
@@ -41,25 +42,34 @@ impl Kind {
     }
 }
 
-/// The transcript to offer: one with times, in the show's language when there are
-/// several, WebVTT before SRT before JSON (closest to what the app reads).
+/// The same fallback is used to offer a language and to find it again at download.
+pub fn language<'a>(t: &'a Transcript, show: Option<&'a str>) -> &'a str {
+    t.language.as_deref().or(show).unwrap_or("und")
+}
+
+/// One usable timed link per language, with the show's default first. Keep the
+/// first link when a feed repeats the same format in the same language.
+pub fn choices<'a>(
+    transcripts: &'a [Transcript],
+    show: Option<&str>,
+) -> Vec<(&'a Transcript, Kind)> {
+    let mut choices: Vec<_> = transcripts
+        .iter()
+        .filter(|t| crate::link::parts(&t.url).is_some())
+        .filter_map(|t| Some((t, Kind::of(t)?)))
+        .collect();
+    choices.sort_by_key(|(t, kind)| (show.is_some_and(|s| language(t, show) != s), *kind));
+    let mut seen = std::collections::HashSet::new();
+    choices.retain(|(t, _)| seen.insert(language(t, show)));
+    choices
+}
+
+/// Default timed transcript for callers checking availability without a selection.
 pub fn pick<'a>(
     transcripts: &'a [Transcript],
     language: Option<&str>,
 ) -> Option<(&'a Transcript, Kind)> {
-    let rank = |k: Kind| match k {
-        Kind::Vtt => 0,
-        Kind::Srt => 1,
-        Kind::Json => 2,
-    };
-    transcripts
-        .iter()
-        .filter_map(|t| Some((t, Kind::of(t)?)))
-        .min_by_key(|(t, k)| {
-            let other_language =
-                matches!((t.language.as_deref(), language), (Some(a), Some(b)) if a != b);
-            (other_language, rank(*k))
-        })
+    choices(transcripts, language).into_iter().next()
 }
 
 #[derive(Deserialize)]
@@ -202,6 +212,27 @@ mod tests {
             )
             .map(|p| p.1),
             Some(Kind::Vtt)
+        );
+    }
+
+    #[test]
+    fn best_usable_format_is_chosen_separately_per_language() {
+        let list = [
+            tr("https://e.fm/en.json", "", Some("en")),
+            tr("https://e.fm/en.srt", "", None),
+            tr("", "text/vtt", Some("en")),
+            tr("https://e.fm/ja.srt", "", Some("ja")),
+            tr("https://e.fm/ja.vtt", "", Some("ja")),
+            tr("https://e.fm/alternative.vtt", "", Some("ja")),
+            tr("https://e.fm/fr.json", "", Some("fr")),
+        ];
+        assert_eq!(
+            choices(&list, Some("en")),
+            vec![
+                (&list[1], Kind::Srt),
+                (&list[4], Kind::Vtt),
+                (&list[6], Kind::Json)
+            ]
         );
     }
 

@@ -5,6 +5,7 @@ mod anki;
 mod audio;
 mod bilingual;
 mod book;
+mod discovery;
 mod explain;
 mod feedback;
 mod feedback_shots;
@@ -427,6 +428,10 @@ pub fn run() {
             set_bilingual_split,
             log_line,
             guide::guide_save,
+            discovery::catalog::discovery_catalog,
+            discovery::discovery_read,
+            discovery::discovery_cover,
+            discovery::discovery_open,
             anki::anki_add,
             book::book_get,
             book::book_save,
@@ -491,6 +496,7 @@ pub fn run() {
             plugins::summarize::plugins_summary,
             plugins::options::plugins_set_setting,
             plugins::import::import_clipboard,
+            plugins::import::import_route,
             plugins::import::import_resolve,
             plugins::import::import_start,
             plugins::import::import_cancel,

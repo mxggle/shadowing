@@ -3,6 +3,7 @@
 import { emit } from "@tauri-apps/api/event";
 import { fresh } from "./mockSamples";
 import { getLang } from "../lib/i18n";
+import { parseSource } from "../lib/discovery";
 import type { Annotation, CatalogPlugin, FolderListing, ImportStatus, PluginInfo, Resolved, Summary, SummaryProgress } from "../lib/api";
 
 const INSTALLED: PluginInfo[] = [
@@ -162,7 +163,15 @@ const practice: PluginInfo[] = Object.entries(plans).map(([path, exercise]) => (
 }));
 const LIST = [...INSTALLED.map(listed), PODCAST, ...practice.map((p) => ({ ...listed(p), size: p.bytes }))];
 const catalog = (): CatalogPlugin[] => LIST.map((p) => ({ ...p, installed: plugins.find((i) => i.id === p.id)?.version ?? null }));
-const isPodcast = (url: string) => /podcasts\.apple\.com|rss|feed|\.mp3/.test(url);
+const isPodcast = (url: string) => /podcasts\.apple\.com|rss|feed|\.xml/.test(url);
+function mockRoute(url: string, feed?: string) {
+  const source = parseSource(url, "other", []);
+  const direct = source?.kind === "audio" || source?.kind === "video" ? source : undefined;
+  const id = direct ? undefined : feed || isPodcast(url) ? "podcast" : source?.kind === "yt" ? "youtube" : undefined;
+  const plugin = plugins.find((p) => p.id === id && !p.problem);
+  const route = direct ? "direct" : !plugin ? "unknown" : plugin.disabled ? "disabled" : "plugin";
+  return { id, direct, route };
+}
 const episodes = [
   { title: "#42 カフェで注文", duration: 1834, date: "2026-12-09" },
   { title: "#41 電話とメール", duration: 754, date: "2026-12-02" },
@@ -269,6 +278,35 @@ export async function mockPlugins(cmd: string, a: Record<string, never>, folder:
 
 async function answerFor(cmd: string, a: Record<string, never>, folder: FolderListing | null): Promise<unknown> {
   switch (cmd) {
+    case "discovery_catalog": {
+      // Exercise actual HTTP caching against the local website in browser development.
+      const headers = new Headers({ Accept: "application/json" });
+      if (a.etag) headers.set("If-None-Match", a.etag);
+      if (a.manual) headers.set("Cache-Control", "no-cache");
+      const response = await fetch("/site/library/v1.json", { headers, cache: "no-store" });
+      const etag = response.headers.get("ETag");
+      if (response.status === 304) return { text: null, etag };
+      if (response.status !== 200) throw "catalog";
+      return { text: await response.text(), etag };
+    }
+    case "discovery_cover":
+      // Only the browser mock loads public catalog art directly. Native
+      // WebViews only receive a validated data URI from the Rust command.
+      return a.url;
+    case "discovery_read": {
+      const url = a.url as string;
+      const { catalog } = await import("../lib/discoveryCatalog");
+      const source = catalog.find((s) => s.url === url);
+      const feed = source?.kind === "feed" || isPodcast(url);
+      if (!source && !feed) throw "metadata";
+      return {
+        title: source?.title ?? "", language: source?.language ?? null, cover: source?.cover ?? null,
+        author: source?.author ?? "", feedUrl: feed ? url : null,
+        episodes: feed ? episodes.map((e, i) => ({ ...e, url: url + "#episode=" + (42 - i), timed: i === 0, video: false })) : [],
+      };
+    }
+    case "discovery_open":
+      return null;
     case "plugins_list":
       return plugins;
     case "plugins_pick":
@@ -286,7 +324,7 @@ async function answerFor(cmd: string, a: Record<string, never>, folder: FolderLi
       await wait(400);
       return catalog();
     case "plugins_suggest":
-      return catalog().find((p) => !p.installed && p.id === (isPodcast(a.url) ? "podcast" : /youtu/.test(a.url) ? "youtube" : "")) ?? null;
+      return catalog().find((p) => !p.installed && p.id === mockRoute(a.url, a.libraryFeed).id) ?? null;
     case "plugins_install_listed":
       await wait(1200);
       if (!plugins.some((p) => p.id === a.id))
@@ -318,12 +356,19 @@ async function answerFor(cmd: string, a: Record<string, never>, folder: FolderLi
       return plugins;
     case "import_clipboard":
       return "https://www.youtube.com/watch?v=FFMoTdeD1aM";
+    case "import_route":
+      return mockRoute(a.url, a.libraryFeed).route;
     case "import_cancel":
       cancelled = true;
       return null;
     case "import_resolve": {
       const url = a.url as string;
-      if (isPodcast(url)) {
+      const { direct } = mockRoute(url, a.libraryFeed);
+      if (direct) return {
+        title: direct.title, duration: null, uploader: null, language: null,
+        folder: "", plugin: "", via: "", subtitles: [],
+      } satisfies Resolved;
+      if (isPodcast(url) || a.libraryFeed) {
         if (!plugins.some((p) => !p.disabled && p.id === "podcast")) throw "没有能导入这个链接的插件";
         status({ state: "resolving", message: "读取节目", done: 0, total: 0 });
         await wait(700);
@@ -338,6 +383,8 @@ async function answerFor(cmd: string, a: Record<string, never>, folder: FolderLi
     }
     case "import_start": {
       if (!folder) throw "请先打开一个文件夹，导入的音频会放在里面";
+      const { direct } = mockRoute(a.url, a.libraryFeed);
+      const video = a.video || direct?.kind === "video";
       cancelled = false;
       const total = 11_299_164;
       void (async () => {
@@ -347,14 +394,14 @@ async function answerFor(cmd: string, a: Record<string, never>, folder: FolderLi
         }
         for (let done = 0; done <= total; done += 700_000) {
           if (cancelled) return status({ state: "cancelled", title: a.title });
-          status({ state: "downloading", title: a.title, message: a.video ? "下载画面和声音" : "下载音频", done, total });
+          status({ state: "downloading", title: a.title, message: video ? "下载画面和声音" : "下载音频", done, total });
           await wait(300);
         }
         const name = a.title as string;
         const relDir = (a.folder as string).trim();
         // With the picture (`video`: its height), an mp4 the mock plays as its test pattern.
-        const kind = a.video ? "video" : "audio";
-        const path = `${folder.root}/${relDir ? relDir + "/" : ""}${name}.${a.video ? "mp4" : "m4a"}`;
+        const kind = video ? "video" : "audio";
+        const path = `${folder.root}/${relDir ? relDir + "/" : ""}${name}.${video ? "mp4" : "m4a"}`;
         if (!folder.tracks.some((t) => t.path === path)) folder.tracks.push({ path, name, relDir, size: total, kind });
         status({ state: "done", title: name, path, subtitles: !!a.subtitles });
       })();

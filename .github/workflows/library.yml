@@ -1,0 +1,41 @@
+name: Library catalog
+
+on:
+  pull_request:
+    paths:
+      - "site/library/**"
+      - "src/lib/discovery*.ts"
+      - "src/lib/libraryCatalog*.ts"
+      - "src/lib/paths.ts"
+      - "package*.json"
+      - "vite.config.ts"
+      - ".github/workflows/library.yml"
+  push:
+    branches: [main]
+    paths:
+      - "site/library/**"
+      - "src/lib/discovery*.ts"
+      - "src/lib/libraryCatalog*.ts"
+      - "src/lib/paths.ts"
+      - "package*.json"
+      - "vite.config.ts"
+      - ".github/workflows/library.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the 1 MiB file limit
+        run: test "$(wc -c < site/library/v1.json)" -le 1048576
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --dir src/lib discoveryCatalog.test.ts libraryCatalog.test.ts discovery.test.ts

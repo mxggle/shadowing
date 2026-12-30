@@ -1,6 +1,6 @@
 [package]
 name = "shadowing"
-version = "0.34.2"
+version = "0.35.0"
 edition = "2021"
 license-file = "../LICENSE"
 
@@ -27,9 +27,14 @@ rtrb = "0.3.2"
 # AI providers (src/ai): HTTP from Rust so keys never reach the WebView; keys saved by src/ai/secrets.rs
 # or the Windows Credential Manager (the platform stores are below).
 reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "http2", "json", "multipart", "form", "system-proxy"] }
+# Discovery: parse feeds and public links and serve bounded raster covers to the WebView.
+base64 = "0.22"
+quick-xml = "0.42"
+shadowing-podcast = { path = "../plugins/podcast" }
+url = "2"
 keyring-core = "1.0.0"
-# Already in the tree via Tauri; named directly for retry back-off and cancellable uploads.
-tokio = { version = "1", features = ["time", "macros", "sync"] }
+# Also used for DNS resolution in discovery's public-only HTTP client.
+tokio = { version = "1", features = ["time", "macros", "sync", "net"] }
 # Verifies downloaded model files against their published SHA-256.
 sha2 = "0.10"
 # RAM (sysctl) and free disk space (statfs) for choosing a model on macOS; already in the tree.

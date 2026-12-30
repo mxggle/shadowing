@@ -11,6 +11,7 @@ import { Button, TextLink } from "../ui";
 import { ModelStep } from "./OnboardingSteps";
 import { PluginStep } from "./PluginStep";
 import { BigButton, Preview } from "./Welcome";
+import { DiscoveryButton } from "../DiscoveryButton";
 
 const LANGUAGES: [string, string][] = [
   ["ja", tk("日语")],
@@ -148,9 +149,12 @@ function Intro({ onNext }: { onNext: () => void }) {
             );
           })}
         </div>
-        <BigButton disabled={!guide.language} onClick={onNext}>
-          {t("下一步")}
-        </BigButton>
+        <div className="flex flex-wrap items-end gap-3">
+          <BigButton disabled={!guide.language} onClick={onNext}>
+            {t("下一步")}
+          </BigButton>
+          <div className="pb-1"><DiscoveryButton /></div>
+        </div>
         <TextLink className="mt-6" onClick={() => void chooseFolder()}>
           {t("跳过引导，直接打开我的音频文件夹")}
         </TextLink>
@@ -233,7 +237,8 @@ function Start({ onBack }: { onBack: () => void }) {
       </BigButton>
       <p className="mt-2.5 text-[12px] text-faint">{t("约 1 分钟：播放、放慢、循环一句、每句停一下、跟读。")}</p>
       {error && <p className="mt-3 rounded-[8px] bg-danger-soft px-3 py-1.5 text-[12px] break-all text-danger">{error}</p>}
-      <div className="mt-7 flex items-center gap-5">
+      <div className="mt-4 self-start"><DiscoveryButton /></div>
+      <div className="mt-5 flex items-center gap-5">
         <TextLink onClick={() => void chooseFolder()}>{t("直接打开我的音频文件夹")}</TextLink>
         <TextLink onClick={onBack}>{t("上一步")}</TextLink>
       </div>

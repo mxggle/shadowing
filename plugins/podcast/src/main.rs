@@ -56,15 +56,12 @@ fn download(ctx: &Ctx, url: &str, out: &Path, subtitles: Option<&str>) -> Result
     let (ext, video) = episode::audio_file(e)?;
     let mut files = Vec::new();
     // The transcript first: small, and a broken one shouldn't cost the audio download.
-    if subtitles.is_some() {
-        if let Some((t, kind)) = episode::transcript(&found) {
-            let lang = episode::transcript_language(&found, t);
-            match fetch_transcript(ctx, &t.url, kind, out, &lang) {
-                Ok(name) => files.push(json!({ "path": name, "kind": "subtitle", "lang": lang })),
-                // Without it the episode can still be transcribed in the app.
-                Err(e) if e != CANCELLED => eprintln!("transcript: {e}"),
-                Err(e) => return Err(e),
-            }
+    if let Some((lang, t, kind)) = episode::selected_transcript(&found, subtitles) {
+        match fetch_transcript(ctx, &t.url, kind, out, lang) {
+            Ok(name) => files.push(json!({ "path": name, "kind": "subtitle", "lang": lang })),
+            // Without it the episode can still be transcribed in the app.
+            Err(e) if e != CANCELLED => eprintln!("transcript: {e}"),
+            Err(e) => return Err(e),
         }
     }
     let name = format!("episode.{ext}");

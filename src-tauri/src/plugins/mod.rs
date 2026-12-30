@@ -11,6 +11,7 @@ pub mod accept;
 pub mod annotate;
 pub mod catalog;
 mod clipboard;
+mod direct;
 pub mod exercise;
 pub mod get;
 pub mod import;
@@ -96,9 +97,32 @@ pub fn installed(state: &AppState) -> Vec<Installed> {
 /// The installed plugin (and its importer) that takes this link: one whose pattern
 /// names the link's site before one that takes any site (YouTube before 播客 for a
 /// YouTube link, even when the podcast plugin's `https://*/*feed*` fits too).
-pub fn importer_for(state: &AppState, url: &str) -> Option<(Installed, Importer)> {
+pub fn importer_for(
+    state: &AppState,
+    url: &str,
+    library_feed: Option<&str>,
+) -> Option<(Installed, Importer)> {
+    choose_importer(
+        installed(state),
+        url,
+        library_feed,
+        crate::discovery::verified_feed,
+    )
+}
+
+fn choose_importer(
+    plugins: Vec<Installed>,
+    url: &str,
+    library_feed: Option<&str>,
+    verified: impl FnOnce(&str) -> bool,
+) -> Option<(Installed, Importer)> {
     let mut any_site = None;
-    for p in installed(state) {
+    let mut podcast = None;
+    for p in plugins {
+        let library_podcast = library_feed.is_some() && p.manifest.id == "podcast";
+        if install::disabled(&p.dir) {
+            continue;
+        }
         match p.manifest.importer_for(url) {
             Some((importer, true)) => {
                 let importer = importer.clone();
@@ -108,10 +132,41 @@ pub fn importer_for(state: &AppState, url: &str) -> Option<(Installed, Importer)
                 let importer = importer.clone();
                 any_site = Some((p, importer));
             }
+            None if library_podcast => podcast = Some(p),
             _ => {}
         }
     }
-    any_site
+    // A public RSS URL can be opaque. Only the Library may fall back to the
+    // podcast importer, for the verified feed or its encoded episode link.
+    any_site.or_else(|| {
+        let plugin = podcast?;
+        let feed = library_feed?;
+        if feed.contains('#') || !is_feed_choice(url, feed) || !verified(feed) {
+            return None;
+        }
+        let importer = plugin
+            .manifest
+            .contributes
+            .importers
+            .iter()
+            .find(|i| i.id == "episode")?
+            .clone();
+        Some((plugin, importer))
+    })
+}
+
+fn is_feed_choice(url: &str, feed: &str) -> bool {
+    use shadowing_podcast::episode;
+    url == feed
+        || episode::split(url)
+            .1
+            .is_some_and(|guid| !guid.is_empty() && episode::choice_url(feed, &guid) == url)
+}
+
+fn verified_choice(url: &str, feed: Option<&str>) -> bool {
+    feed.is_some_and(|base| {
+        !base.contains('#') && is_feed_choice(url, base) && crate::discovery::verified_feed(base)
+    })
 }
 
 #[derive(Serialize)]
@@ -261,3 +316,68 @@ pub fn exercise_dir(state: &AppState, kind: &str) -> Result<PathBuf, String> {
 
 #[cfg(test)]
 mod real_tests;
+
+#[cfg(test)]
+mod importer_tests {
+    use super::*;
+
+    const FEED: &str = "https://audio.example.org/SKq37?show=14";
+
+    fn podcast(dir: &Path) -> Installed {
+        Installed {
+            dir: dir.into(),
+            manifest: serde_json::from_str(include_str!("../../../plugins/podcast/manifest.json"))
+                .unwrap(),
+        }
+    }
+
+    #[test]
+    fn library_routing_requires_the_exact_verified_feed_or_its_episode() {
+        let dir = tempfile::tempdir().unwrap();
+        let route = |url: &str, feed: Option<&str>, verified: bool| {
+            choose_importer(vec![podcast(dir.path())], url, feed, |base| {
+                verified && base == FEED
+            })
+            .map(|(_, importer)| importer.id)
+        };
+        assert_eq!(route(FEED, None, true), None);
+        assert_eq!(route(FEED, Some(FEED), false), None);
+        for url in [FEED, &format!("{FEED}#episode=id%3A%E6%97%A5-._~")] {
+            assert_eq!(route(url, Some(FEED), true).as_deref(), Some("episode"));
+        }
+        for suffix in [
+            "2",
+            "&x=3",
+            "#other",
+            "#episode=",
+            "#episode=%zz",
+            "#episode=x#episode=y",
+        ] {
+            assert_eq!(route(&format!("{FEED}{suffix}"), Some(FEED), true), None);
+        }
+        fs::write(dir.path().join(".disabled"), []).unwrap();
+        assert_eq!(route(FEED, Some(FEED), true), None);
+    }
+
+    #[test]
+    fn library_routing_respects_existing_matchers_and_plugin_identity() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut other = podcast(dir.path());
+        other.manifest.id = "other".into();
+        assert!(choose_importer(vec![other], FEED, Some(FEED), |_| true).is_none());
+        let mut exact = podcast(dir.path());
+        exact.manifest.id = "exact".into();
+        exact.manifest.contributes.importers[0].matches = vec![FEED.into()];
+        let mut base_only = podcast(dir.path());
+        base_only.manifest.contributes.importers[0].matches = vec![FEED.into()];
+        let choice = shadowing_podcast::episode::choice_url(FEED, "今日 #1");
+        assert!(choose_importer(vec![base_only], &choice, Some(FEED), |_| true).is_some());
+        let matched = choose_importer(
+            vec![podcast(dir.path()), exact],
+            FEED,
+            Some(FEED),
+            |_| panic!(),
+        );
+        assert_eq!(matched.unwrap().0.manifest.id, "exact");
+    }
+}

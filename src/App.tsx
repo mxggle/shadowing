@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import { AnkiHelpDialog } from "./components/AnkiHelp";
 import { FeedbackDialog } from "./components/Feedback";
 import { AiWizard } from "./components/guide/AiWizard";
@@ -31,6 +31,7 @@ import { useApp } from "./store";
 /** The top bar's left edge once the sidebar is closed: room for the Mac's window buttons; Windows has its own title bar above. */
 const BAR_START_CLOSED = isWindows ? "pl-3" : "pl-[84px]";
 
+const Discovery = lazy(() => import("./components/Discovery"));
 let booted = false; // StrictMode runs effects twice in dev
 
 /** Everything is drawn again in the new language when it changes (text is looked up while drawing). */
@@ -40,7 +41,13 @@ export default function App() {
   useLayoutEffect(() => {
     document.documentElement.dataset.appearance = appearance;
   }, [appearance]);
-  return <Shell key={lang} />;
+  const discovery = useApp((s) => s.discoveryOpen);
+  return (
+    <>
+      <Shell key={lang} />
+      {discovery && <Suspense fallback={null}><Discovery key={lang} /></Suspense>}
+    </>
+  );
 }
 
 function Shell() {
@@ -75,6 +82,7 @@ function Shell() {
     return (
       <>
         <Welcome />
+        <SettingsDialog />
         <AiWizard />
         <ImportDialog />
         <WhatsNewDialog />

@@ -4,7 +4,15 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.35.0] - 2026-12-30
+
+### Added
+- Open the **Library** to find podcasts, YouTube videos and learning sites in the language you’re studying. Start with 135 sources across seven languages. For a short practice session, filter podcast episodes by length or look for timed transcripts.
+- Save a source with the plus button, or paste a public link to fetch its title and cover. The catalog checks for updates daily and has a refresh button. You can browse the last saved catalog offline. Your own sources stay separate on this device.
+- Import public links to audio and video files directly. Podcast and YouTube imports use their respective plugins when needed.
+
+### Improved
+- **Podcast Import 0.2.0** lets you choose a language when an episode offers timed transcripts in several languages. Update the plugin in Settings → Plugins.
 
 ### Changed
 - From this version, Shadowing's code is under the **PolyForm Perimeter License 1.0.0**: the source stays public, but it can't be used to offer a product that competes with Shadowing. The app is still free to use. Version 0.34.2 and earlier and the official plugins stay under MIT.
