@@ -14,12 +14,12 @@ describe("featured releases", () => {
     expect(featuredReleases([])).toEqual([]);
   });
 
-  it("embeds both complete releases in both languages for the updater", () => {
+  it.each(["0.35.1", "0.35.2"])("embeds the full %s and feature notes in both languages", (version) => {
     for (const md of [zh, en]) {
-      const notes = updateNotes(md, "0.35.1");
+      const notes = updateNotes(md, version);
       const pair = parseChangelog(notes);
-      expect(pair.map((r) => r.version)).toEqual(["0.35.1", "0.35.0"]);
-      expect(pair).toEqual(parseChangelog(md).filter((r) => ["0.35.1", "0.35.0"].includes(r.version)));
+      expect(pair.map((r) => r.version)).toEqual([version, "0.35.0"]);
+      expect(pair).toEqual(parseChangelog(md).filter((r) => [version, "0.35.0"].includes(r.version)));
       expect(notes).not.toMatch(/^(?:## \[(?:Unreleased|未发布)\]|\[.*\]: )/m);
     }
   });
