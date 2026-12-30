@@ -4046,7 +4046,7 @@ dependencies = [
 
 [[package]]
 name = "shadowing"
-version = "0.35.0"
+version = "0.35.1"
 dependencies = [
  "apple-native-keyring-store",
  "base64 0.22.1",
