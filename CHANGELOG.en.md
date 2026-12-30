@@ -4,6 +4,11 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [0.35.1] - 2026-12-30
+
+### Fixed
+- **Chinese translations** could repeat the original Japanese or leave a line blank. Shadowing now retries affected lines once and keeps the other translations. It also checks saved translations when you reopen a track.
+
 ## [0.35.0] - 2026-12-30
 
 ### Added
