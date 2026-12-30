@@ -13,7 +13,8 @@
   <a href="#install">Download</a> ·
   <a href="https://shadowing.nihongo.day/en#try">Try online</a> ·
   <a href="CHANGELOG.en.md">What's new</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.ja.md">日本語</a>
   <br>
   <a href="#library">Library</a> ·
   <a href="#plugins">Plugins</a> ·
