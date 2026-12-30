@@ -4,6 +4,7 @@
 //! (`translations/`, saved.rs), keyed by the sentence's text. Subtitles that come with a
 //! translation (bilingual.rs) don't need any of this.
 
+mod quality;
 mod saved;
 #[cfg(test)]
 mod tests;
@@ -48,7 +49,7 @@ fn system(language: &str) -> String {
     format!(
         r#"You translate the transcript of a recording for a language learner who is shadowing it (listening, then repeating it aloud) and reads {language}.
 Translate each numbered line into natural {language}. Keep the speaker's tone (casual stays casual, polite stays polite), and use the lines around it to resolve who or what is meant, but translate each line on its own: never merge, split or skip lines.
-If a line is already in {language}, its translation is "".
+Never repeat a source line as its translation, even with corrected spelling or punctuation. Use "" only when the whole line is already in {language}. Translate short replies and interjections too.
 The transcript was made by speech recognition, so translate a word that looks misheard as what it most likely is.
 Reply with JSON only, no other text, one key per numbered line: {{"1": "…", "2": "…"}}"#
     )
@@ -146,7 +147,7 @@ pub async fn translate_sentences(
     lang: String,
     indices: Vec<usize>,
 ) -> Result<Translations, String> {
-    let name = language(&lang)?;
+    language(&lang)?;
     let (audio, sentences) = track(&state, &path)?;
     let mut indices: Vec<usize> = indices
         .into_iter()
@@ -157,7 +158,7 @@ pub async fn translate_sentences(
     indices.truncate(BATCH);
     if !indices.is_empty() {
         let (target, model) = ai::chat_target(&state, &secrets).await?;
-        let answers = ask(&target, &model, name, &sentences, &indices).await?;
+        let answers = ask(&target, &model, &lang, &sentences, &indices).await?;
         let found: Vec<(String, String)> = indices
             .iter()
             .zip(answers)
@@ -187,20 +188,63 @@ pub fn translations_saved(
 pub(crate) async fn ask(
     target: &Target,
     model: &str,
-    language: &str,
+    lang: &str,
     sentences: &[Sentence],
     indices: &[usize],
 ) -> Result<Vec<Option<String>>, String> {
-    let system = system(language);
+    let name = language(lang)?;
+    let system = system(name);
     let prompt = Prompt {
         system: &system,
         user: &user_message(sentences, indices),
         max_tokens: 8192,
     };
-    let (_, answers) = structured::ask(target, model, &prompt, schema(indices.len()), |text| {
+    let (_, mut answers) = structured::ask(target, model, &prompt, schema(indices.len()), |text| {
         parse(text, indices.len())
     })
     .await?;
+
+    // A well-formed answer can still be a copy of the transcript. Keep the good
+    // lines and retry only rejected ones, with fresh numbering and no model output.
+    let mut retry = Vec::new();
+    let mut slots = Vec::new();
+    for (slot, (&i, answer)) in indices.iter().zip(&mut answers).enumerate() {
+        if answer
+            .as_ref()
+            .is_some_and(|a| !quality::usable(lang, &sentences[i].text, a))
+        {
+            *answer = None;
+            retry.push(i);
+            slots.push(slot);
+        }
+    }
+    if retry.is_empty() {
+        return Ok(answers);
+    }
+    let reminder = format!(
+        "{system}\nThe previous translations were missing or in the wrong language. Write the meaning in {name}, even if the source uses some Chinese characters. Do not return Japanese text."
+    );
+    let prompt = Prompt {
+        system: &reminder,
+        user: &user_message(sentences, &retry),
+        ..prompt
+    };
+    // One extra generation at most. If it fails, still let the caller save
+    // successful siblings. Missing lines remain eligible for the UI's retry.
+    let result =
+        crate::ai::chat::complete_with_schema(target, model, &prompt, Some(schema(retry.len())))
+            .await
+            .and_then(|text| parse(&text, retry.len()));
+    match result {
+        Ok(replacements) => {
+            for ((slot, i), replacement) in slots.into_iter().zip(retry).zip(replacements) {
+                answers[slot] =
+                    replacement.filter(|a| quality::usable(lang, &sentences[i].text, a));
+            }
+        }
+        Err(e) if answers.iter().all(Option::is_none) => return Err(e),
+        Err(_) => {}
+    }
     Ok(answers)
 }
 

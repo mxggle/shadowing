@@ -56,6 +56,7 @@ pub fn load(dir: &Path, audio: &str, sentences: &[Sentence], lang: &str) -> Tran
     read(dir, audio)
         .into_iter()
         .filter(|k| k.lang == lang && texts.contains(k.text.as_str()))
+        .filter(|k| super::quality::usable(&k.lang, &k.text, &k.translation))
         .map(|k| (k.text, k.translation))
         .collect()
 }
@@ -95,6 +96,7 @@ pub fn any(dir: &Path, audio: &str, text: &str) -> Option<String> {
     let mut found: Vec<Kept> = read(dir, audio)
         .into_iter()
         .filter(|k| k.text == text && !k.translation.is_empty())
+        .filter(|k| super::quality::usable(&k.lang, &k.text, &k.translation))
         .collect();
     found.sort_by_key(|k| !k.lang.starts_with(ui));
     found.into_iter().next().map(|k| k.translation)

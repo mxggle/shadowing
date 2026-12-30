@@ -37,7 +37,7 @@ pub async fn complete(target: &Target, model: &str, prompt: &Prompt<'_>) -> Resu
     complete_with_schema(target, model, prompt, None).await
 }
 
-async fn complete_with_schema(
+pub(crate) async fn complete_with_schema(
     target: &Target,
     model: &str,
     prompt: &Prompt<'_>,

@@ -93,7 +93,7 @@ async fn all_presets_proofread_explain_and_translate() {
             .await
             .unwrap();
         assert_eq!(sample, "想穿\n来たい · 检查原文");
-        let got = translate::ask(&service, "m", "Chinese", &lines, &[0])
+        let got = translate::ask(&service, "m", "zh-Hans", &lines, &[0])
             .await
             .unwrap();
         assert_eq!(got, [Some("想穿".into())]);
@@ -186,4 +186,76 @@ async fn rate_limits_credential_errors_and_truncation_are_not_replayed() {
         truncated("OpenAI")
     );
     req.await.unwrap();
+}
+
+#[tokio::test]
+async fn translation_retries_just_invalid_lines_once_and_keeps_original_positions() {
+    let lines = [
+        "前の文。",
+        "うん。",
+        "忘れちゃった。",
+        "元気？",
+        "そうなの？",
+        "中文",
+    ]
+    .map(|text| Sentence {
+        start: 0.,
+        end: 1.,
+        text: text.into(),
+        speaker: None,
+        unsure: vec![],
+        times: vec![],
+    });
+    for (status, retry, expected) in [
+        (
+            200,
+            r#"{"2":"是吗？","1":"忘了。"}"#,
+            [Some("忘了。"), Some("是吗？")],
+        ),
+        (
+            200,
+            r#"{"1":"忘れちゃった。","2":"是吗？"}"#,
+            [None, Some("是吗？")],
+        ),
+        (200, "malformed", [None, None]),
+        (429, "quota", [None, None]),
+    ] {
+        let first = r#"{"1":"嗯。","2":"忘れちゃった。","3":"还好吗？","4":"","5":""}"#;
+        let (url, requests) = serve(vec![
+            (200, response(Api::OpenAi, first)),
+            (status, response(Api::OpenAi, retry)),
+        ])
+        .await;
+        let got = translate::ask(
+            &target("openai", &url),
+            "m",
+            "zh-Hans",
+            &lines,
+            &[1, 2, 3, 4, 5],
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            got.iter().map(|s| s.as_deref()).collect::<Vec<_>>(),
+            [
+                Some("嗯。"),
+                expected[0],
+                Some("还好吗？"),
+                expected[1],
+                Some("")
+            ]
+        );
+        let req = requests.await.unwrap();
+        let second = body(&req[1]);
+        let user = second["messages"][1]["content"].as_str().unwrap();
+        assert!(user.ends_with("Lines to translate:\n1. 忘れちゃった。\n2. そうなの？\n"));
+        assert!(second["messages"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("Simplified Chinese"));
+        assert_eq!(
+            second["response_format"]["json_schema"]["schema"]["required"],
+            json!(["1", "2"])
+        );
+    }
 }
