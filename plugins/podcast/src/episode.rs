@@ -141,17 +141,21 @@ pub fn find(
     })
 }
 
-/// The transcript offered for the episode, if it has one with times.
-pub fn transcript(found: &Found) -> Option<(&Transcript, Kind)> {
-    transcript::pick(&found.episode.transcripts, found.show.language.as_deref())
+fn transcripts(found: &Found) -> impl Iterator<Item = (&str, &Transcript, Kind)> {
+    let show = found.show.language.as_deref();
+    transcript::choices(&found.episode.transcripts, show)
+        .into_iter()
+        .map(move |(t, kind)| (transcript::language(t, show), t, kind))
 }
 
-/// The subtitle language: the transcript's, else the show's.
-pub fn transcript_language(found: &Found, t: &Transcript) -> String {
-    t.language
-        .clone()
-        .or_else(|| found.show.language.clone())
-        .unwrap_or_else(|| "und".into())
+/// A feed can change between resolve and run. If the selected language
+/// disappears, import the audio alone instead of substituting another language.
+pub fn selected_transcript<'a>(
+    found: &'a Found,
+    requested: Option<&str>,
+) -> Option<(&'a str, &'a Transcript, Kind)> {
+    let requested = requested?;
+    transcripts(found).find(|(lang, _, _)| lang.eq_ignore_ascii_case(requested))
 }
 
 /// What the file is saved as, and whether it is a video.
@@ -185,9 +189,8 @@ fn unplayable() -> String {
 /// `import/resolve`'s answer (docs/plugin-dev.md).
 pub fn resolved(found: &Found) -> Value {
     let e = &found.episode;
-    let subtitles: Vec<Value> = transcript(found)
-        .map(|(t, _)| json!({ "lang": transcript_language(found, t), "name": "" }))
-        .into_iter()
+    let subtitles: Vec<Value> = transcripts(found)
+        .map(|(lang, _, _)| json!({ "lang": lang, "name": "" }))
         .collect();
     let mut answer = json!({
         "title": if e.title.is_empty() { "podcast" } else { &e.title },
@@ -279,6 +282,59 @@ mod tests {
         assert_eq!(picked.episode.title, "#41 電話 & メール");
         assert_eq!(resolved(&picked)["subtitles"], json!([]));
         assert_eq!(resolved(&picked)["chosen"], second);
+    }
+
+    #[test]
+    fn bilingual_feed_offers_both_languages_and_downloads_the_selection() {
+        let xml = r#"<rss xmlns:podcast="https://podcastindex.org/namespace/1.0">
+          <channel><language>en-US</language><item>
+            <enclosure url="https://e.fm/story.mp3" />
+            <podcast:transcript language="ja-JP" url="https://e.fm/story.json" />
+            <podcast:transcript language="ja" url="https://e.fm/story.vtt" />
+            <podcast:transcript language="en" url="https://e.fm/story.vtt?lang=en" />
+            <podcast:transcript language="fr" url="https://e.fm/story.html" type="text/html" />
+          </item></channel></rss>"#;
+        let mut found = find("https://e.fm/rss", &mut |_| Ok(xml.into())).unwrap();
+        let answer = resolved(&found);
+        assert_eq!(answer["language"], "en");
+        assert_eq!(
+            answer["subtitles"],
+            json!([{ "lang": "en", "name": "" }, { "lang": "ja", "name": "" }])
+        );
+        let (lang, t, kind) = selected_transcript(&found, Some("ja")).unwrap();
+        assert_eq!(
+            (lang, t.url.as_str(), kind),
+            ("ja", "https://e.fm/story.vtt", Kind::Vtt)
+        );
+        assert_eq!(
+            selected_transcript(&found, Some("en")).unwrap().1.url,
+            "https://e.fm/story.vtt?lang=en"
+        );
+        assert!(selected_transcript(&found, None).is_none());
+        assert!(selected_transcript(&found, Some("fr")).is_none());
+        found
+            .episode
+            .transcripts
+            .retain(|t| t.language.as_deref() != Some("ja"));
+        assert!(selected_transcript(&found, Some("ja")).is_none());
+    }
+
+    #[test]
+    fn unlabelled_tracks_fall_back_to_the_show_language_or_und() {
+        let mut found = find("https://feeds.example.fm/show", &mut web).unwrap();
+        found.episode.transcripts[1].language = None;
+        assert_eq!(
+            resolved(&found)["subtitles"],
+            json!([{ "lang": "ja", "name": "" }])
+        );
+        assert!(selected_transcript(&found, Some("ja")).is_some());
+        found.show.language = None;
+        assert_eq!(
+            resolved(&found)["subtitles"],
+            json!([{ "lang": "und", "name": "" }])
+        );
+        assert!(selected_transcript(&found, Some("und")).is_some());
+        assert!(selected_transcript(&found, Some("en")).is_none());
     }
 
     #[test]

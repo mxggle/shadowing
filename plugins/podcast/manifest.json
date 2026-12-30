@@ -1,7 +1,7 @@
 {
   "id": "podcast",
   "name": "播客导入",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "protocol": 1,
   "minAppVersion": "0.23.0",
   "author": "Shadowing",

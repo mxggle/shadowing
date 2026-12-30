@@ -87,14 +87,27 @@ pub async fn plugins_suggest(
     state: State<'_, AppState>,
     cache: State<'_, Catalog>,
     url: String,
+    library_feed: Option<String>,
 ) -> Result<Option<Offer>, String> {
+    if super::direct::Direct::parse(url.trim()).is_some() {
+        return Ok(None);
+    }
     let Ok(listed) = read(&cache, false).await else {
         return Ok(None);
     };
     let installed = versions(&state);
     let here = catalog::here();
     let usable = catalog::usable(&listed, here, &app_version(&app));
-    let found = catalog::suggest(&usable, url.trim(), &|id| installed.get(id).cloned());
+    let found =
+        catalog::suggest(&usable, url.trim(), &|id| installed.get(id).cloned()).or_else(|| {
+            // Some RSS URLs have no recognizable suffix or platform name.
+            if installed.contains_key("podcast")
+                || !super::verified_choice(url.trim(), library_feed.as_deref())
+            {
+                return None;
+            }
+            usable.iter().copied().find(|p| p.id == "podcast")
+        });
     Ok(found.map(|p| p.offer(here, installed.get(&p.id).map(String::as_str))))
 }
 

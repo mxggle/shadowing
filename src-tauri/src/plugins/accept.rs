@@ -9,8 +9,8 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-const MAX_AUDIO: u64 = 4 << 30;
-const MAX_VIDEO: u64 = 16 << 30;
+pub(super) const MAX_AUDIO: u64 = 4 << 30;
+pub(super) const MAX_VIDEO: u64 = 16 << 30;
 const MAX_SUBTITLE: u64 = 20 << 20;
 
 /// One file in the plugin's answer to `import/run`.

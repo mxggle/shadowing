@@ -9,8 +9,7 @@ import { IconButton, MenuItem, MenuSeparator } from "./ui";
 
 /**
  * ＋ in the sidebar header: every way to bring audio in, opening another
- * folder, and reading this one again. Import plugins add theirs here (docs/plugin-ui.md, slot ①); all link
- * importers share one 从链接导入… item, the link decides which plugin takes it.
+ * folder, and reading this one again. Direct media links and plugin importers share one 从链接导入… item.
  */
 export function AddMenu() {
   const plugins = useApp((s) => s.plugins);
@@ -32,16 +31,14 @@ export function AddMenu() {
       {open && (
         // Right-aligned and no wider than the sidebar, which clips what sticks out.
         <div role="menu" aria-label={t("添加音频")} className="absolute top-full right-0 z-20 mt-1.5 w-[228px] origin-top-right animate-pop-in rounded-[12px] bg-raised p-1 shadow-lift">
-          {sites.length > 0 && <>
           <MenuItem
             icon={<Link2 size={15} strokeWidth={1.9} />}
             label={t("从链接导入…")}
-            hint={sites.join(t("、"))}
+            hint={[t("音视频直链"), ...sites].join(t("、"))}
             title={t("复制链接后，在应用里按 {key} 也可以", { key: shortcut("⌘V") })}
             onClick={run(() => void useApp.getState().openImport())}
           />
           <MenuSeparator />
-          </>}
           <MenuItem icon={<FolderOpen size={15} strokeWidth={1.9} />} label={t("打开其他文件夹…")} onClick={run(() => void useApp.getState().chooseFolder())} />
           <MenuItem icon={<RefreshCw size={15} strokeWidth={1.9} />} label={t("重新扫描")} hint={t("往文件夹里放了新音频时")} onClick={run(() => void useApp.getState().rescan())} />
           <MenuSeparator />

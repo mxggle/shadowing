@@ -1,9 +1,10 @@
-//! 从链接导入: finds the plugin that takes a link, asks it what the link is
-//! (`import/resolve`), then has it download into a staging folder
-//! (`import/run`) and moves the result into the open folder (accept.rs).
+//! 从链接导入: supported media files use the app's own downloader. Other links
+//! can go through an importer. Both share the confirmation, queue and staging.
 //! One link read and one download at a time; progress goes out as `import:status`.
 
+use super::direct::Direct;
 use super::job::Job;
+use super::manifest::Importer;
 use super::rpc::Process;
 use super::{importer_for, Installed};
 use crate::AppState;
@@ -159,6 +160,55 @@ fn no_plugin(url: &str) -> String {
     }
 }
 
+pub(super) enum Handler {
+    Direct(Direct),
+    Plugin(Box<(Installed, Importer)>),
+}
+
+impl Handler {
+    // Check native support before even reading plugin manifests. A wildcard
+    // for feeds or MP3s must never claim a supported standalone media file.
+    fn find(state: &AppState, url: &str, feed: Option<&str>) -> Option<Self> {
+        Direct::parse(url)
+            .map(Self::Direct)
+            .or_else(|| importer_for(state, url, feed).map(|pair| Self::Plugin(Box::new(pair))))
+    }
+}
+
+/// Inspect local capabilities without starting a plugin, reading media, or
+/// passing the link to any site. Resolve and start recheck at time of use.
+#[tauri::command(async)]
+pub fn import_route(
+    state: State<AppState>,
+    url: String,
+    library_feed: Option<String>,
+) -> &'static str {
+    route(&state, url.trim(), library_feed.as_deref())
+}
+
+fn route(state: &AppState, url: &str, feed: Option<&str>) -> &'static str {
+    match Handler::find(state, url, feed) {
+        Some(Handler::Direct(_)) => "direct",
+        Some(Handler::Plugin(_)) => "plugin",
+        None => {
+            let disabled = super::scan(&super::root(state))
+                .into_iter()
+                .any(|(id, dir, m)| {
+                    super::install::disabled(&dir)
+                        && m.is_ok_and(|m| {
+                            m.importer_for(url).is_some()
+                                || (id == "podcast" && super::verified_choice(url, feed))
+                        })
+                });
+            if disabled {
+                "disabled"
+            } else {
+                "unknown"
+            }
+        }
+    }
+}
+
 /// Starts the plugin in its `data/` folder and says hello.
 pub(super) fn open(
     app: &AppHandle,
@@ -208,9 +258,14 @@ pub fn import_resolve(
     state: State<AppState>,
     imports: State<Imports>,
     url: String,
+    library_feed: Option<String>,
 ) -> Result<Resolved, String> {
     let url = url.trim().to_string();
-    let (plugin, importer) = importer_for(&state, &url).ok_or_else(|| no_plugin(&url))?;
+    let (plugin, importer) = match Handler::find(&state, &url, library_feed.as_deref()) {
+        Some(Handler::Direct(media)) => return Ok(media.resolve()),
+        Some(Handler::Plugin(pair)) => *pair,
+        None => return Err(no_plugin(&url)),
+    };
     let cancel = imports.claim(Slot::Resolving).ok_or(crate::i18n::pick(
         "正在读取另一个链接，请稍等",
         "Already reading another link. Wait a moment.",
@@ -266,25 +321,24 @@ pub fn import_start(
     subtitles: Option<String>,
     folder: String,
     video: Option<u32>,
+    library_feed: Option<String>,
 ) -> Result<(), String> {
     let root = state.root().ok_or(crate::i18n::pick(
         "请先打开一个文件夹，导入的音频会放在里面",
         "Open a folder first. Imported audio goes into it.",
     ))?;
     let url = url.trim().to_string();
-    let (plugin, importer) = importer_for(&state, &url).ok_or_else(|| no_plugin(&url))?;
+    let handler =
+        Handler::find(&state, &url, library_feed.as_deref()).ok_or_else(|| no_plugin(&url))?;
     let cancel = imports.claim(Slot::Downloading).ok_or(crate::i18n::pick(
         "正在下载另一个链接，请等它下载完",
         "Already downloading another link. Wait for it to finish.",
     ))?;
-    let staging = super::root(&state).join(".jobs").join(format!(
-        "{}-{}",
-        plugin.manifest.id,
-        crate::now_secs()
-    ));
+    let staging = super::root(&state)
+        .join(".jobs")
+        .join(format!("import-{}", crate::now_secs()));
     let job = Job {
-        plugin,
-        importer,
+        handler,
         url,
         title,
         subtitles,
@@ -319,5 +373,44 @@ pub fn import_cancel(imports: State<Imports>, what: String) {
     };
     if let Some(cancel) = imports.slot(slot).lock().unwrap().as_ref() {
         cancel.store(true, Ordering::Relaxed);
+    }
+}
+
+#[cfg(test)]
+mod routing_tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn media_precedes_all_plugins_and_other_links_follow_the_manifest() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::new(dir.path().join("state.json"), Default::default(), None);
+        let audio = "https://radio.example.org/lesson.mp3?download=1";
+        let video = "https://video.example.org/clip.mov";
+        let page = "https://radio.example.org/program/123";
+        let plain = "https://other.example.org/course";
+        let check = |url| route(&state, url, None);
+        assert_eq!(check(audio), "direct");
+        assert_eq!(check(video), "direct");
+        assert_eq!(check(page), "unknown");
+
+        let plugin = super::super::root(&state).join("lesson");
+        fs::create_dir_all(&plugin).unwrap();
+        let manifest = json!({
+            "id": "lesson", "name": "Lesson", "protocol": 1, "version": "1.0.0",
+            "main": { (super::super::manifest::platform()): "run" },
+            "contributes": {"importers": [{
+                "id": "show", "title": "Show", "match": ["https://radio.example.org/*","https://*/*.mov"]
+            }]}
+        });
+        fs::write(plugin.join("manifest.json"), manifest.to_string()).unwrap();
+        fs::write(plugin.join("run"), []).unwrap();
+        assert_eq!(check(audio), "direct");
+        assert_eq!(check(video), "direct");
+        assert_eq!(check(page), "plugin");
+        assert_eq!(check(plain), "unknown");
+        fs::write(plugin.join(".disabled"), []).unwrap();
+        assert_eq!(check(page), "disabled");
+        assert_eq!(check(audio), "direct");
     }
 }

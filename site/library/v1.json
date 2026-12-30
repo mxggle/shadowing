@@ -1,0 +1,1317 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Nihongo Tree",
+      "author": "Nihongo Tree",
+      "url": "https://nihongotree.com/daily/feed.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/fc/3e/38/fc3e3813-908c-e1b9-3208-a8c731b729ab/mza_8151782027525424933.jpg/144x144bb.jpg",
+      "appleId": "6832809714",
+      "durations": [0, 75, 1, 0, 0],
+      "timed": [0, 75, 1, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "OHAYO NIHONGO",
+      "author": "Ohayo Nihongo",
+      "url": "https://anchor.fm/s/1042701b4/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/73/97/8c/73978c7e-a64d-dce6-521b-cfb32d657f39/mza_13849445643017428998.jpg/144x144bb.jpg",
+      "appleId": "6825256103",
+      "durations": [0, 84, 0, 11, 5]
+    },
+    {
+      "kind": "yt",
+      "language": "ja",
+      "title": "飲食店の日本語会話",
+      "author": "あかね的日本語教室",
+      "url": "https://www.youtube.com/watch?v=VKzlp2D-L5o",
+      "cover": "https://i.ytimg.com/vi/VKzlp2D-L5o/mqdefault.jpg"
+    },
+    {
+      "kind": "yt",
+      "language": "ja",
+      "title": "【日本語の会話】買い物するときに使う日本語",
+      "author": "あかね的日本語教室",
+      "url": "https://www.youtube.com/watch?v=RR6ypxa8llg",
+      "cover": "https://i.ytimg.com/vi/RR6ypxa8llg/mqdefault.jpg"
+    },
+    {
+      "kind": "site",
+      "language": "ja",
+      "title": "エリンが挑戦！",
+      "author": "国際交流基金",
+      "url": "https://www.erin.jpf.go.jp/en/lesson/01/basic/",
+      "cover": "https://www.erin.jpf.go.jp/materials/basic/thumb/01.jpg"
+    },
+    {
+      "kind": "git",
+      "language": "ja",
+      "title": "Awesome Japanese",
+      "author": "yudataguy",
+      "url": "https://github.com/yudataguy/awesome-japanese"
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "2-Minute Bites",
+      "author": "Japanese with Miyuki",
+      "url": "https://media.rss.com/2-minute-bites-life-in-japan/feed.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/27/d7/61/27d761f4-3fe4-90f6-65d1-b4862245fce3/mza_15810446446181130279.jpg/144x144bb.jpg",
+      "appleId": "6823498047",
+      "durations": [0, 4, 0, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Japanese Daily News",
+      "author": "Japanese Daily News",
+      "url": "https://podcast.jpnotes.dev/rss.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/50/74/c6/5074c641-2bfe-467e-3850-6f72eafeeb2e/mza_15840156177820389005.jpg/144x144bb.jpg",
+      "appleId": "1896815841",
+      "durations": [0, 0, 0, 55, 45],
+      "timed": [0, 0, 0, 55, 45]
+    },
+    {
+      "kind": "yt",
+      "language": "ja",
+      "title": "Japanese Podcast for beginners / Ep3 Daily routine (Genki 1 level)",
+      "author": "Japanese with Shun",
+      "url": "https://www.youtube.com/watch?v=OeQzO5g4Y1o",
+      "cover": "https://i.ytimg.com/vi/OeQzO5g4Y1o/mqdefault.jpg"
+    },
+    {
+      "kind": "site",
+      "language": "ja",
+      "title": "いろどり 生活の日本語 入門",
+      "author": "国際交流基金",
+      "url": "https://www.irodori.jpf.go.jp/en/starter/pdf.html",
+      "cover": "https://www.irodori.jpf.go.jp/assets/img/starter.png"
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Japanese with Shun",
+      "author": "Shunsuke Otani",
+      "url": "https://feeds.redcircle.com/e8ab057c-683d-4375-a197-2dcc42d4f851",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/8a/8e/3e/8a8e3e9f-6810-1658-a4aa-a16bcef05960/mza_7363683509923378665.jpg/144x144bb.jpg",
+      "appleId": "1550709885",
+      "durations": [0, 0, 1, 24, 75]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Nihongo con Teppei",
+      "author": "Teppei",
+      "url": "https://nihongoconteppei.com/feed/podcast/",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/6a/30/4c/6a304ce0-6794-5472-f436-c687bdda2745/mza_7253643594919702969.png/144x144bb.jpg",
+      "appleId": "1471500012",
+      "durations": [100, 0, 0, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "6 Minute English",
+      "author": "BBC Radio",
+      "url": "https://podcasts.files.bbci.co.uk/p02pc9tn.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ba/98/35/ba9835eb-1ef3-60e4-bf05-3d141b8d1c7a/mza_3844641997714022659.jpg/100x100bb.jpg",
+      "appleId": "262026947",
+      "durations": [0, 0, 0, 100, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Podnews Daily",
+      "author": "Podnews LLC",
+      "url": "https://podnews.net/rss",
+      "cover": "https://cdn.podnews.net/static/podnews-2000x2000.png",
+      "durations": [0, 3, 54, 43, 0],
+      "timed": [0, 3, 53, 43, 0]
+    },
+    {
+      "kind": "yt",
+      "language": "en",
+      "title": "The psychology of gift giving",
+      "author": "BBC Learning English",
+      "url": "https://www.youtube.com/watch?v=q_97OvHN0jQ",
+      "cover": "https://i.ytimg.com/vi/q_97OvHN0jQ/mqdefault.jpg"
+    },
+    {
+      "kind": "yt",
+      "language": "en",
+      "title": "English at a restaurant #english #shorts",
+      "author": "BBC Learning English",
+      "url": "https://www.youtube.com/watch?v=Edl-l88L-C4",
+      "cover": "https://i.ytimg.com/vi/Edl-l88L-C4/mqdefault.jpg"
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "How to Pronounce",
+      "author": "VOA Learning English",
+      "url": "https://learningenglish.voanews.com/podcast/video.aspx?zoneId=6042",
+      "cover": "https://gdb.voanews.com/c42c0000-0aff-0242-c7cf-08d9f71235b4_w320_h320_q85.jpg",
+      "appleId": "1613993141",
+      "durations": [0, 100, 0, 0, 0],
+      "videoBins": [0, 100, 0, 0, 0]
+    },
+    {
+      "kind": "git",
+      "language": "en",
+      "title": "Awesome English",
+      "author": "awesome-english",
+      "url": "https://github.com/awesome-english/awesome-english"
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Words and Their Stories",
+      "author": "VOA Learning English",
+      "url": "https://learningenglish.voanews.com/podcast/?zoneId=987",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/df/85/1e/df851e0b-0086-8c50-3911-ee9f59aa1fc8/mza_17798541882050587263.jpg/144x144bb.jpg",
+      "appleId": "527237888",
+      "durations": [0, 0, 59, 41, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "10 Minutes Korean - Learn Korean Naturally",
+      "author": "10MK",
+      "url": "https://anchor.fm/s/1006e5360/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/36/bf/1b/36bf1b2e-b56f-10c0-a5a7-c423f4127d9a/mza_10671329053598318466.jpg/100x100bb.jpg",
+      "appleId": "1801055897",
+      "durations": [0, 0, 4, 39, 24]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "Talk To Me In 100% Korean",
+      "author": "Talk To Me In Korean",
+      "url": "https://rss.libsyn.com/shows/250718/destinations/1890089.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts114/v4/11/aa/ac/11aaac81-4ece-6802-7563-96b0567b3d22/mza_6652634395126972143.png/100x100bb.jpg",
+      "appleId": "1500848034",
+      "durations": [0, 1, 0, 0, 6]
+    },
+    {
+      "kind": "yt",
+      "language": "ko",
+      "title": "Korean Listening Practice for ALL Levels (A Fun and Short Story)",
+      "author": "Talk To Me In Korean",
+      "url": "https://www.youtube.com/watch?v=cWcbK176lQs",
+      "cover": "https://i.ytimg.com/vi/cWcbK176lQs/mqdefault.jpg"
+    },
+    {
+      "kind": "yt",
+      "language": "ko",
+      "title": "Korean Soft Spoken ASMR - Folktale Reading (젊어지는 샘물)",
+      "author": "Talk To Me In Korean",
+      "url": "https://www.youtube.com/watch?v=3K6AGsmxiHA",
+      "cover": "https://i.ytimg.com/vi/3K6AGsmxiHA/mqdefault.jpg"
+    },
+    {
+      "kind": "site",
+      "language": "ko",
+      "title": "온라인 세종학당",
+      "author": "세종학당재단",
+      "url": "https://www.iksi.or.kr/lms/main/lectureType.do"
+    },
+    {
+      "kind": "site",
+      "language": "ko",
+      "title": "IYAGI",
+      "author": "Talk To Me In Korean",
+      "url": "https://courses.talktomeinkorean.com/iyagi-listening-in-100-natural-korean-non"
+    },
+    {
+      "kind": "feed",
+      "language": "fr",
+      "title": "Coffee Break French",
+      "author": "Coffee Break Languages",
+      "url": "https://feeds.acast.com/public/shows/47990e88-454b-4e3b-bf78-75a172c33184",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/73/01/0a/73010a40-85a8-4d98-1f0d-b25d96b8e86f/mza_11764534205288833014.jpg/100x100bb.jpg",
+      "appleId": "263170419",
+      "durations": [0, 6, 2, 38, 54]
+    },
+    {
+      "kind": "feed",
+      "language": "fr",
+      "title": "Little Talk in Slow French",
+      "author": "Nagisa Morimoto",
+      "url": "https://www.spreaker.com/show/6084166/episodes/feed",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/6c/8e/65/6c8e65f2-e8d1-fbce-02bd-fecaafd5732b/mza_14640602584447142670.jpg/100x100bb.jpg",
+      "appleId": "1541856876",
+      "durations": [0, 0, 0, 1, 99],
+      "timed": [0, 0, 0, 0, 15]
+    },
+    {
+      "kind": "yt",
+      "language": "fr",
+      "title": "Having Breakfast in Slow French | Super Easy French 152",
+      "author": "Easy French",
+      "url": "https://www.youtube.com/watch?v=40IAXVvjSDA",
+      "cover": "https://i.ytimg.com/vi/40IAXVvjSDA/mqdefault.jpg"
+    },
+    {
+      "kind": "yt",
+      "language": "fr",
+      "title": "What Do The French Have For Breakfast? | Easy French 218",
+      "author": "Easy French",
+      "url": "https://www.youtube.com/watch?v=EAX8mc_ovDk",
+      "cover": "https://i.ytimg.com/vi/EAX8mc_ovDk/mqdefault.jpg"
+    },
+    {
+      "kind": "site",
+      "language": "fr",
+      "title": "Première classe",
+      "author": "TV5MONDE",
+      "url": "https://apprendre.tv5monde.com/fr/exercices/premiere-classe"
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "Easy German: Learn German with native speakers | Deutsch lernen mit Muttersprachlern",
+      "author": "Cari, Manuel und das Team von Easy German",
+      "url": "https://proxyfeed.svmaudio.com/feeds/easygerman/feed.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/4f/48/89/4f488920-28f6-b522-d107-9dd047055e9b/mza_11652693665754415823.jpg/100x100bb.jpg",
+      "appleId": "1482297423",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "Daily Facts in Easy German",
+      "author": "Comprehensible Input • Learn German (A1/A2)",
+      "url": "https://api.substack.com/feed/podcast/11273054.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/b4/ed/fb/b4edfbc1-c3ff-50eb-8c7e-09c5c666af90/mza_9622176655461937837.jpg/100x100bb.jpg",
+      "appleId": "6815201722",
+      "durations": [0, 1, 0, 8, 90],
+      "timed": [0, 0, 0, 8, 90]
+    },
+    {
+      "kind": "yt",
+      "language": "de",
+      "title": "Having Breakfast in Slow German",
+      "author": "Easy German",
+      "url": "https://www.youtube.com/watch?v=3a__H9ejF4s",
+      "cover": "https://i.ytimg.com/vi/3a__H9ejF4s/mqdefault.jpg"
+    },
+    {
+      "kind": "yt",
+      "language": "de",
+      "title": "What Germans have for Breakfast | Easy German 204",
+      "author": "Easy German",
+      "url": "https://www.youtube.com/watch?v=kwdnxwQCoXM",
+      "cover": "https://i.ytimg.com/vi/kwdnxwQCoXM/mqdefault.jpg"
+    },
+    {
+      "kind": "site",
+      "language": "de",
+      "title": "Easy German",
+      "author": "Easy Languages",
+      "url": "https://www.easygerman.org/"
+    },
+    {
+      "kind": "feed",
+      "language": "es",
+      "title": "Easy Spanish: Learn Spanish with everyday conversations | Conversaciones del día a día para aprender español",
+      "author": "Pau and the Easy Spanish team",
+      "url": "https://feeds.fireside.fm/easyspanish/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts114/v4/4c/63/0f/4c630f95-0cd9-2545-ab3a-c1d2588f09ac/mza_9317916818140148952.jpg/100x100bb.jpg",
+      "appleId": "1557471374",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "es",
+      "title": "Speak Spanish: Real Conversations for Beginner Learners",
+      "author": "Speak Spanish",
+      "url": "https://www.spreaker.com/show/6558051/episodes/feed",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/c3/f8/10/c3f8103b-5086-2037-65cd-7bb9f5a67f4a/mza_5714860050007888697.jpg/100x100bb.jpg",
+      "appleId": "1801999830",
+      "durations": [0, 0, 0, 0, 90],
+      "timed": [0, 0, 0, 0, 81]
+    },
+    {
+      "kind": "yt",
+      "language": "es",
+      "title": "Breakfast in Slow Spanish | Super Easy Spanish 105",
+      "author": "Easy Spanish",
+      "url": "https://www.youtube.com/watch?v=oYBl3CcVmZ4",
+      "cover": "https://i.ytimg.com/vi/oYBl3CcVmZ4/mqdefault.jpg"
+    },
+    {
+      "kind": "yt",
+      "language": "es",
+      "title": "Pau's Morning Routine in Slow Spanish | Super Easy Spanish 108",
+      "author": "Easy Spanish",
+      "url": "https://www.youtube.com/watch?v=obRbyVMIQLo",
+      "cover": "https://i.ytimg.com/vi/obRbyVMIQLo/mqdefault.jpg"
+    },
+    {
+      "kind": "site",
+      "language": "es",
+      "title": "Dreaming Spanish Podcast",
+      "author": "Dreaming Spanish",
+      "url": "https://podcast.dreamingspanish.com/"
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "TeaTime Chinese 茶歇中文",
+      "author": "Nathan Rao",
+      "url": "https://rss.libsyn.com/shows/330782/destinations/2693480.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/f3/99/a5/f399a586-9ea7-080e-2584-53e240ad4e12/mza_3958047185997869201.jpg/100x100bb.jpg",
+      "appleId": "1557463835",
+      "durations": [0, 1, 0, 1, 98],
+      "timed": [0, 0, 0, 0, 17]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "ChinesePod - Beginner",
+      "author": "ChinesePod LLC",
+      "url": "https://anchor.fm/s/109bf914/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/51/52/af/5152affe-7fd1-4937-6a8b-5fdc9861f116/mza_5926757141302167004.jpg/100x100bb.jpg",
+      "appleId": "1489328856",
+      "durations": [0, 0, 0, 20, 80],
+      "timed": [0, 0, 0, 2, 21]
+    },
+    {
+      "kind": "yt",
+      "language": "zh",
+      "title": "Gaining Face - Slow Chinese Stories | Intermediate Chinese | Chinese Conversation",
+      "author": "Mandarin Corner",
+      "url": "https://www.youtube.com/watch?v=rx9EW69Qtn8",
+      "cover": "https://i.ytimg.com/vi/rx9EW69Qtn8/mqdefault.jpg"
+    },
+    {
+      "kind": "yt",
+      "language": "zh",
+      "title": "Bicycle Ride To Downtown - Slow Chinese for Upper Level Beginners and Lower Level Intermediates",
+      "author": "Mandarin Corner",
+      "url": "https://www.youtube.com/watch?v=W21-KwY5AI4",
+      "cover": "https://i.ytimg.com/vi/W21-KwY5AI4/mqdefault.jpg"
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Learn Japanese with Masa sensei!",
+      "author": "Masa Sensei",
+      "url": "https://anchor.fm/s/5b809c64/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/4f/cf/ca/4fcfca7a-19e3-31b1-2200-dac337c86c3a/mza_3359295363387428386.jpg/100x100bb.jpg",
+      "appleId": "1606739611",
+      "durations": [0, 0, 0, 66, 34]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Slow Japanese",
+      "author": "Akari (Mochifika)",
+      "url": "https://anchor.fm/s/6ad2a4a0/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/aa/22/85/aa2285af-06c3-b003-4a89-c4add58443e7/mza_4647755176385390359.jpg/100x100bb.jpg",
+      "appleId": "1585564276",
+      "durations": [0, 0, 1, 44, 55]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Let’s learn Japanese from small talk!",
+      "author": "small talk in Japanese",
+      "url": "https://anchor.fm/s/88ddddc/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/28/aa/f3/28aaf339-ffe4-c32c-c6a9-c2fa5845d59d/mza_3640596176693652552.jpg/100x100bb.jpg",
+      "appleId": "1449307021",
+      "durations": [0, 1, 0, 2, 86]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Learn Japanese Pod",
+      "author": "Alex Brooke",
+      "url": "https://feeds.feedburner.com/learnjapanesepod",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/18/af/67/18af67ea-e1e5-6ed9-8612-afea31380581/mza_1692671944331905062.jpg/100x100bb.jpg",
+      "appleId": "82550696",
+      "durations": [32, 25, 0, 1, 42]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "The Miku Real Japanese Podcast | Japanese conversation | Japanese culture",
+      "author": "Miku",
+      "url": "https://rss.buzzsprout.com/1739827.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/42/ff/a6/42ffa607-6deb-0f03-34e5-dce693474619/mza_16367370163089091030.jpg/100x100bb.jpg",
+      "appleId": "1560531490",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Small Talk Café - Learn Japanese in Minutes",
+      "author": "Small Talk Café Productions",
+      "url": "https://feeds.castos.com/jn2m6",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f0/f4/41/f0f4419e-146f-293f-e8ad-c6ee7194df14/mza_11870725963496649658.jpg/100x100bb.jpg",
+      "appleId": "6781718621",
+      "durations": [0, 0, 88, 11, 1]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Coffee Break Japanese",
+      "author": "Coffee Break Languages",
+      "url": "https://feeds.acast.com/public/shows/6790e290455ab42f9db3adf1",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/cb/24/e0/cb24e0d5-fa81-9b8d-7766-b63f5a78905c/mza_422960037569198963.jpeg/100x100bb.jpg",
+      "appleId": "1792016585",
+      "durations": [0, 1, 2, 0, 20]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Let’s Talk in Japanese!",
+      "author": "Tomo",
+      "url": "https://anchor.fm/s/c56bd1c/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/c4/3f/97/c43f97cb-d2bd-505c-4624-150bde920f1b/mza_5154009728585939195.jpg/100x100bb.jpg",
+      "appleId": "1470844095",
+      "durations": [0, 4, 4, 17, 75],
+      "timed": [0, 4, 4, 13, 35]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "The Very Simple Japanese Podcast: Short Stories to Help You Learn Japanese",
+      "author": "Onigiri",
+      "url": "https://anchor.fm/s/1084cb75c/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/94/3a/d9/943ad961-b40b-b25e-6c63-3b4c43fe65d6/mza_11664801297044978993.jpg/100x100bb.jpg",
+      "appleId": "1835145846",
+      "durations": [0, 0, 2, 9, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Learn Japanese with Sally 🇯🇵Beginner to Intermediate🇯🇵 Japanese Podcast ✨",
+      "author": "Japanese Instructor Sally",
+      "url": "https://anchor.fm/s/105e002f8/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/cc/a1/75/cca17584-c90d-9bbc-ea8c-6398dd5e431b/mza_549359074176173923.jpg/100x100bb.jpg",
+      "appleId": "1821624614",
+      "durations": [0, 32, 30, 9, 29]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "にほんごタイム | Learn Japanese with Sayuri",
+      "author": "Nihongo-sayuri",
+      "url": "https://anchor.fm/s/d9ef502c/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/3d/b1/ef/3db1ef22-bd25-faec-1860-f8106272b5d4/mza_7844141766039915118.jpg/100x100bb.jpg",
+      "appleId": "1678079870",
+      "durations": [0, 37, 6, 42, 11]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "The Bite size Japanese Podcast",
+      "author": "Layla from Bite Size Japanese",
+      "url": "https://anchor.fm/s/463a19c0/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e4/2d/0c/e42d0c99-fcf5-62d3-c7c9-5798132a5a0e/mza_17884888145447841227.png/100x100bb.jpg",
+      "appleId": "1588405417",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Tanaka Radio | Japanese Podcast",
+      "author": "Learn Japanese with Tanaka san",
+      "url": "https://anchor.fm/s/c4d1df34/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/6d/4d/60/6d4d6088-8cb9-03a3-a7ab-41c0f8227bf4/mza_7314349975190428038.jpg/100x100bb.jpg",
+      "appleId": "1651130584",
+      "durations": [0, 0, 1, 18, 9]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Learn Japanese with Noriko",
+      "author": "Japanese with Noriko",
+      "url": "https://anchor.fm/s/1380f800/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts124/v4/f3/8b/3f/f38b3fa6-249f-6f29-89b9-4bf767736265/mza_16587768291611260861.jpg/100x100bb.jpg",
+      "appleId": "1500470294",
+      "durations": [0, 0, 2, 14, 84]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Learn Japanese with Rippa",
+      "author": "RippaX Labs",
+      "url": "https://anchor.fm/s/1086bc944/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/6d/c5/a9/6dc5a9d9-82f1-223e-0264-1b2439a6284f/mza_3891705819833049730.jpg/100x100bb.jpg",
+      "appleId": "1834130501",
+      "durations": [0, 26, 30, 38, 6]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Genki Flow — Learn Japanese in 5 Minutes",
+      "author": "JIVX.com",
+      "url": "https://s3.jivx.com/podcast/feed.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/82/2b/41/822b41da-0ce9-aa9c-8891-80449eaf9601/mza_5751290524434094397.jpg/100x100bb.jpg",
+      "appleId": "1882864694",
+      "durations": [0, 0, 17, 36, 3]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Nihongo Short Story by Noriko",
+      "author": "Learn Japanese with stories!",
+      "url": "https://anchor.fm/s/81109d44/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/79/57/51/79575160-5778-3cdf-2913-02b9ba704a85/mza_6268127862589742724.jpg/100x100bb.jpg",
+      "appleId": "1609630388",
+      "durations": [0, 70, 10, 3, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Real Life Japan 【Learn Japanese from Japan's hot topic】",
+      "author": "Ernest Mok, Naoya Kinoshita",
+      "url": "https://anchor.fm/s/e72be9d0/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/72/67/69/726769ce-3675-9e31-ec28-a8dde91d9f28/mza_11122003532558492225.jpg/100x100bb.jpg",
+      "appleId": "1704795959",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Slow and Easy Japanese with Mana",
+      "author": "Learn Japanese with Mana (Japonais avec Mana)",
+      "url": "https://anchor.fm/s/11161b504/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/05/f0/fd/05f0fddb-6bc7-0011-97bb-7ddd413b05cc/mza_11593061877384838396.jpg/100x100bb.jpg",
+      "appleId": "1893602174",
+      "durations": [0, 0, 2, 5, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Nihongo Toranomaki -Learn Japanese from Real conversation!!",
+      "author": "Makiko",
+      "url": "https://anchor.fm/s/72db771c/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/86/12/8a/86128a01-fed8-8910-3fba-aec0c1f35c36/mza_14719769324413431551.jpg/100x100bb.jpg",
+      "appleId": "1594764332",
+      "durations": [0, 1, 0, 0, 99]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Easy Japanese: Conversation Lessons | NHK WORLD-JAPAN",
+      "author": "NHK WORLD-JAPAN",
+      "url": "https://www3.nhk.or.jp/nhkworld/lesson/en/rss/podcast.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/41/aa/c5/41aac5e7-30ab-928b-8b17-407fe997b680/mza_4855014797240377618.jpg/100x100bb.jpg",
+      "appleId": "1482221142",
+      "durations": [48, 0, 0, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Lazy Fluency - Japanese Podcast | 英会話",
+      "author": "Joey & Ayami",
+      "url": "https://rss.libsyn.com/shows/402296/destinations/3322481.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/12/1e/09/121e0938-5017-d0c0-4096-1d82d5b67a16/mza_2504626892281816028.png/100x100bb.jpg",
+      "appleId": "1611111523",
+      "durations": [0, 0, 0, 0, 100],
+      "timed": [0, 0, 0, 0, 2]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Learn Japanese | JapanesePod101.com (Audio)",
+      "author": "JapanesePod101.com",
+      "url": "https://www.japanesepod101.com/wp-feed-audio.php",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/51/83/1f/51831f65-933b-51ac-215c-6a615706250e/mza_5367088522895403889.jpg/100x100bb.jpg",
+      "appleId": "112831729",
+      "durations": [0, 15, 20, 24, 19],
+      "videoBins": [0, 13, 11, 2, 2]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Comprehensible Japanese Beginner - Nihongo-Learning",
+      "author": "Yuta",
+      "url": "https://anchor.fm/s/8bff5718/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/23/f3/5b/23f35b1c-9d58-1ec3-cef4-60f78ce4d473/mza_14996620859512462067.jpg/100x100bb.jpg",
+      "appleId": "1615691224",
+      "durations": [0, 0, 6, 10, 2]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "やさしい日本語じかん｜Easy Japanese Listening Podcast 🍵🎧",
+      "author": "Megumi めぐみ",
+      "url": "https://anchor.fm/s/10d869b5c/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/3d/7b/7e/3d7b7e45-7a27-45ae-46e8-f7c00218cb3b/mza_16783701179725978113.jpg/100x100bb.jpg",
+      "appleId": "1867661540",
+      "durations": [0, 1, 0, 10, 33]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Momoko To Nihongo (Japanese Listening for Beginners & Intermediates)",
+      "author": "Momoko",
+      "url": "https://anchor.fm/s/14f00410/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/1f/c7/cd/1fc7cdb3-820b-bff2-7167-38f6b96b61a1/mza_11564488998102429172.jpg/100x100bb.jpg",
+      "appleId": "1502161857",
+      "durations": [0, 0, 0, 27, 73]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "少しゆっくり日本語 Listening Practice with Native Japanese",
+      "author": "Ryuichi",
+      "url": "https://anchor.fm/s/5274bc54/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f8/5a/12/f85a12e7-c86f-b4ef-4761-b327a7c20391/mza_7376585781419313237.jpg/100x100bb.jpg",
+      "appleId": "1607647672",
+      "durations": [0, 2, 3, 36, 59]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Japanese Listening by Japanese Class N16",
+      "author": "Japanese Class N16",
+      "url": "https://anchor.fm/s/10e77f7a4/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/b7/da/3f/b7da3f7d-1c87-2bab-34e2-a84ea8552068/mza_2063955884796093294.jpg/100x100bb.jpg",
+      "appleId": "1895722558",
+      "durations": [0, 0, 3, 7, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Japanese Listening with Aya",
+      "author": "Aya",
+      "url": "https://anchor.fm/s/11a7463a8/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/1c/9e/87/1c9e873f-ab6a-ec3d-7750-00e3d6441409/mza_1102899715184070791.jpg/100x100bb.jpg",
+      "appleId": "6837841610",
+      "durations": [0, 5, 8, 24, 1]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "SAKURA TIPS｜Listen to Japanese",
+      "author": "Mari",
+      "url": "https://anchor.fm/s/3c2daac8/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts114/v4/d6/91/f1/d691f128-189d-dec7-3960-40c17311ac55/mza_2810471674216431153.jpg/100x100bb.jpg",
+      "appleId": "1536540690",
+      "durations": [0, 0, 54, 46, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "FUN Japanese Listening",
+      "author": "Dr. Asuka Tsuchiya",
+      "url": "https://anchor.fm/s/5c30f67c/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/89/34/97/8934978e-a118-bbfa-5ff6-4c99964cf264/mza_12298803345973202732.jpg/100x100bb.jpg",
+      "appleId": "946464408",
+      "durations": [0, 13, 38, 37, 12]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "News in Slow Japanese / The Podcast",
+      "author": "Sakura: Study Japanese Listening with our Announcer from Japan",
+      "url": "https://newsinslowjapanese.com/feed/podcast/",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/71/24/a8/7124a851-1749-6523-030f-00b7907bf8c6/mza_17721202325172547129.jpg/100x100bb.jpg",
+      "appleId": "673108764",
+      "durations": [53, 46, 1, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "Slow Japanese Listening Podcast",
+      "author": "uyo",
+      "url": "https://rss.buzzsprout.com/2466563.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/86/ac/9e/86ac9e8b-cbbc-c1cc-1d38-6494b9caa377/mza_13808294059780914560.jpg/100x100bb.jpg",
+      "appleId": "1806307977",
+      "durations": [0, 9, 8, 17, 15]
+    },
+    {
+      "kind": "feed",
+      "language": "ja",
+      "title": "日本語教師たまのフリートーク｜Japanese Listening",
+      "author": "てくてく日本語",
+      "url": "https://anchor.fm/s/e40d2c14/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/b8/1c/ca/b81cca68-2f14-e1e4-8f42-607077e6e100/mza_3430391464845052519.jpg/100x100bb.jpg",
+      "appleId": "1692974629",
+      "durations": [0, 0, 0, 27, 73]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learn English | EnglishClass101.com",
+      "author": "EnglishClass101.com",
+      "url": "https://www.englishclass101.com/wp-feed-audio-video.php",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/6a/5d/ae/6a5dae07-1174-dfe1-62c5-aa4b2ff93366/mza_2679248944706651363.jpg/100x100bb.jpg",
+      "appleId": "323145903",
+      "durations": [0, 25, 13, 13, 6],
+      "videoBins": [0, 22, 7, 3, 5]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Easy English: Learn English with everyday conversations",
+      "author": "Isi & Mitch",
+      "url": "https://feeds.fireside.fm/easyenglish/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/8b/e4/21/8be421e6-2331-de70-e4a8-0a43f234b0a4/mza_17917379900531690977.jpg/100x100bb.jpg",
+      "appleId": "1647991952",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learn English Through Listening",
+      "author": "Hilary Platt",
+      "url": "https://anchor.fm/s/58e3cbfc/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/a5/22/d6/a522d68b-a151-bd43-fb2e-1154405efbf4/mza_16068612576795142137.jpg/100x100bb.jpg",
+      "appleId": "1134891957",
+      "durations": [0, 0, 0, 7, 93]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Real Life English with Camille",
+      "author": "Learn English with Camille",
+      "url": "https://feed.podbean.com/reallifeenglishwithcamille/feed.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/3f/a5/04/3fa50488-e24a-7653-4d62-fb8af167fefb/mza_6109473880387472343.jpg/100x100bb.jpg",
+      "appleId": "1729798824",
+      "durations": [0, 0, 4, 20, 46]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "RealLife English: Learn and Speak Confident, Natural English",
+      "author": "RealLife English",
+      "url": "https://rss.libsyn.com/shows/41632/destinations/126390.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts112/v4/6a/16/96/6a16968c-e765-54f6-d222-ed5fbe16efdc/mza_17156835718007196421.png/100x100bb.jpg",
+      "appleId": "600128442",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "SBS Learn English",
+      "author": "SBS",
+      "url": "https://sbs-ondemand.streamguys1.com/sbs-learn-english/",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/3e/79/a7/3e79a793-7d5d-6b83-a1a0-fcebcbe6d994/mza_8594483313301964077.jpg/100x100bb.jpg",
+      "appleId": "1598253687",
+      "durations": [0, 21, 30, 19, 30]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Speak English Now Podcast: Learn English | Speak English without grammar.",
+      "author": "Georgiana, founder of SpeakEnglishPodcast.com",
+      "url": "https://rss.libsyn.com/shows/95915/destinations/491662.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/6e/fa/c8/6efac86f-d9ae-e31b-3ae6-ea6ca43380e6/mza_12347604421466927243.jpg/100x100bb.jpg",
+      "appleId": "1216879060",
+      "durations": [0, 0, 0, 2, 98]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Daily Easy English Expression Podcast",
+      "author": "Coach Shane",
+      "url": "https://rss.libsyn.com/shows/54133/destinations/197908.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/1a/59/3f/1a593fb9-0a6a-1556-9e49-70de0189fa63/mza_1870991887510831346.jpg/100x100bb.jpg",
+      "appleId": "878268013",
+      "durations": [0, 1, 22, 76, 1]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learn English with Bob the Canadian",
+      "author": "Bob the Canadian",
+      "url": "https://anchor.fm/s/1079b7dd4/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/3b/db/a0/3bdba093-6790-696d-9493-801617830524/mza_8668017545502861276.jpg/100x100bb.jpg",
+      "appleId": "1498325643",
+      "durations": [0, 0, 35, 15, 50]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learning English For Work",
+      "author": "BBC News",
+      "url": "https://podcasts.files.bbci.co.uk/p0h6ffwg.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/97/e3/71/97e3711e-dd33-9114-8944-2597478a4f5e/mza_5716563979489173010.jpg/100x100bb.jpg",
+      "appleId": "1726947236",
+      "durations": [0, 10, 1, 68, 21]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "English Learning for Curious Minds | A More Interesting Way To Learn English",
+      "author": "Leonardo English",
+      "url": "https://feeds.transistor.fm/leonardo-english-english-language-learning-for-curious-minds",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/23/a3/cd/23a3cd71-88ec-7bee-d0f7-d18752b1d5e1/mza_16883907159795938954.jpg/100x100bb.jpg",
+      "appleId": "1489301603",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learning English Conversations",
+      "author": "BBC Radio",
+      "url": "https://podcasts.files.bbci.co.uk/p02pc9zn.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/9d/9f/9a/9d9f9ac2-18ed-fef1-6b5a-2370cb2d2eca/mza_16678796634995991769.jpg/100x100bb.jpg",
+      "appleId": "262026989",
+      "durations": [0, 79, 13, 6, 2]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learning English from the News",
+      "author": "BBC Radio",
+      "url": "https://podcasts.files.bbci.co.uk/p05hw4bq.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/0d/0d/f8/0d0df862-76cd-1779-953e-8e332ba0c946/mza_14074668406081675853.jpg/100x100bb.jpg",
+      "appleId": "1291980917",
+      "durations": [0, 0, 0, 97, 3]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learning English Stories",
+      "author": "BBC Radio",
+      "url": "https://podcasts.files.bbci.co.uk/p02pc9s1.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f7/c4/f5/f7c4f52e-525c-4214-f7a7-b1c087ef8ad2/mza_11004143992691265319.jpg/100x100bb.jpg",
+      "appleId": "925326414",
+      "durations": [0, 0, 45, 55, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learning English Vocabulary",
+      "author": "BBC Radio",
+      "url": "https://podcasts.files.bbci.co.uk/p02pc9xz.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/c9/f7/d1/c9f7d1c3-7d9f-286c-bd34-dd9ed6c8dbae/mza_15142415083290293434.jpg/100x100bb.jpg",
+      "appleId": "1036379102",
+      "durations": [0, 39, 0, 61, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learning Easy English",
+      "author": "BBC",
+      "url": "https://podcasts.files.bbci.co.uk/p0hsrwv5.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ca/43/99/ca439923-ed6a-90a6-e3b3-056802b84c20/mza_6408114298553732245.jpg/100x100bb.jpg",
+      "appleId": "1742967932",
+      "durations": [0, 0, 6, 94, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learning English Grammar",
+      "author": "BBC Radio",
+      "url": "https://podcasts.files.bbci.co.uk/p02pc9wq.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/a7/a8/92/a7a89295-49a4-70f7-978f-02e1dd79e104/mza_15000125055783101974.jpg/100x100bb.jpg",
+      "appleId": "1080974028",
+      "durations": [0, 0, 0, 100, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "American English Podcast",
+      "author": "Shana Thompson",
+      "url": "https://rss.pdrl.fm/bce084/feeds.megaphone.fm/americanenglishpodcast",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/c1/b5/60/c1b560a1-585d-5f25-6ff5-195161e03f53/mza_8466093335227729312.jpg/100x100bb.jpg",
+      "appleId": "1456966267",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Learn English Vocabulary",
+      "author": "Jack Radford",
+      "url": "https://feeds.redcircle.com/9656e588-076a-46b0-a243-91eb2734ed90",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/a9/31/ca/a931ca6f-cf20-0956-6b48-a907cef7f940/mza_7316743751552407541.jpg/100x100bb.jpg",
+      "appleId": "1522516308",
+      "durations": [0, 0, 0, 18, 82]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "All Ears English Podcast",
+      "author": "Lindsay McMahon and Michelle Kaplan",
+      "url": "https://feeds.megaphone.fm/allearsenglish",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/cb/a1/13/cba113a7-999d-3c3d-a594-900adb69624e/mza_7992161192502469150.jpg/100x100bb.jpg",
+      "appleId": "751574016",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "en",
+      "title": "Slow English Podcast",
+      "author": "Slow English Podcast With Emilie",
+      "url": "https://anchor.fm/s/101e4fb7c/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e9/0d/57/e90d5779-b10c-842d-6266-1b3150018d03/mza_2730639504478693154.jpg/100x100bb.jpg",
+      "appleId": "1832239099",
+      "durations": [0, 0, 30, 56, 14]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "From Zero to Fluent Korean",
+      "author": "From Zero to Fluent",
+      "url": "https://anchor.fm/s/d944e0ec/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/0e/2f/52/0e2f521a-def1-f047-2dc9-ed4ef40f2b59/mza_9559036158000127155.jpg/100x100bb.jpg",
+      "appleId": "1665445642",
+      "durations": [0, 0, 0, 0, 24]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "Essential Korean Podcast",
+      "author": "Essential Korean",
+      "url": "https://rss.buzzsprout.com/815050.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/c4/2c/66/c42c66d4-9a78-332e-77a8-21ad547fd048/mza_1431778206748762760.jpg/100x100bb.jpg",
+      "appleId": "1496534463",
+      "durations": [0, 1, 0, 3, 59]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "Talkbokki: Learn Casual Korean through Natural Conversations",
+      "author": "Talkbokki 톡보끼",
+      "url": "https://feeds.acast.com/public/shows/6707eb7349f0b2961de16677",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/8a/f4/0d/8af40d84-2ba9-1668-3ef4-8838350cda0b/mza_9600775122846490129.jpeg/100x100bb.jpg",
+      "appleId": "1773338368",
+      "durations": [0, 1, 0, 0, 99]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "Learn Korean | KoreanClass101.com",
+      "author": "KoreanClass101.com",
+      "url": "https://www.koreanclass101.com/wp-feed-audio-video.php",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/6b/d3/b0/6bd3b05b-1d3c-d4a5-aef8-72f4040683ae/mza_3746289863646433964.jpg/100x100bb.jpg",
+      "appleId": "262223371",
+      "durations": [0, 24, 17, 8, 19],
+      "videoBins": [0, 23, 9, 1, 2]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "Slow Korean with Stories",
+      "author": "Slow Korean with Stories",
+      "url": "https://anchor.fm/s/10a94d170/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/4c/84/e5/4c84e524-6c50-797f-0d11-024b2a1cfbc9/mza_1477476220000445448.jpg/100x100bb.jpg",
+      "appleId": "1846838093",
+      "durations": [0, 7, 4, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "Easy Korean with Yeoni Ssaem",
+      "author": "YeoniKorean",
+      "url": "https://anchor.fm/s/db958680/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/be/95/fd/be95fd11-4331-e52e-1c84-65ee273219c2/mza_11769083929546342365.jpg/100x100bb.jpg",
+      "appleId": "1674920378",
+      "durations": [0, 2, 6, 33, 3]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "Talk To Me In Korean - Core Grammar Lessons Only",
+      "author": "Talk To Me In Korean",
+      "url": "https://rss.libsyn.com/shows/108334/destinations/588916.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/ad/d3/f4/add3f43d-bc77-0374-5b3c-4b1d255aa844/mza_6151837313928860308.jpg/100x100bb.jpg",
+      "appleId": "1327769095",
+      "durations": [0, 1, 0, 7, 23]
+    },
+    {
+      "kind": "feed",
+      "language": "ko",
+      "title": "Slow Korean",
+      "author": "Kim Explains Korean",
+      "url": "https://anchor.fm/s/fb454588/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/6e/82/63/6e826394-c704-5465-9a5f-b0da74986b22/mza_6327840805272966239.jpg/100x100bb.jpg",
+      "appleId": "1769484238",
+      "durations": [0, 0, 11, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "fr",
+      "title": "French Made Easy",
+      "author": "Mathilde Kien",
+      "url": "https://anchor.fm/s/11a6150d8/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/61/08/01/610801b6-6380-6120-eba4-8d57ee70b63d/mza_2280856653829850153.jpg/100x100bb.jpg",
+      "appleId": "1501998875",
+      "durations": [0, 0, 17, 68, 15]
+    },
+    {
+      "kind": "feed",
+      "language": "fr",
+      "title": "Real Life French",
+      "author": "Choses à Savoir",
+      "url": "https://feeds.acast.com/public/shows/660691ed8268a800165f2bdd",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/e3/d0/6d/e3d06d53-f4f9-35fc-1bcb-ccb9f6a6b364/mza_15184354446017988987.jpg/100x100bb.jpg",
+      "appleId": "1628949690",
+      "durations": [0, 3, 22, 75, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "fr",
+      "title": "Learn French by Podcast",
+      "author": "learnfrenchbypodcast.com",
+      "url": "https://rss.libsyn.com/shows/19268/destinations/15770.xml",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/3c/78/32/3c7832f3-520a-8630-c844-d68bdf1b7e91/mza_1874989222460489719.jpg/100x100bb.jpg",
+      "appleId": "160256534",
+      "durations": [2, 0, 1, 9, 88]
+    },
+    {
+      "kind": "feed",
+      "language": "fr",
+      "title": "LanguaTalk Slow French: Learn French With Gaëlle | French podcast for A2-B1",
+      "author": "LanguaTalk.com",
+      "url": "https://anchor.fm/s/e1ba1904/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/91/7a/3b/917a3b61-db76-4a2c-7c18-75d588447d7b/mza_9218461823565826570.jpg/100x100bb.jpg",
+      "appleId": "1580594077",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "fr",
+      "title": "Easy French: Learn French through authentic conversations | Conversations authentiques pour apprendre le français",
+      "author": "Hélène & Judith",
+      "url": "https://feeds.fireside.fm/easyfrench/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/3a/97/78/3a9778d3-4932-96d9-fb69-95dfae76e61a/mza_11621599327333719166.jpg/100x100bb.jpg",
+      "appleId": "1624981488",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "fr",
+      "title": "Learn French with daily podcasts",
+      "author": "Choses à Savoir",
+      "url": "https://feeds.acast.com/public/shows/66068dc22d276f001657edb1",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/91/42/30/91423010-347e-6184-c133-9cb0ef7a5156/mza_8242445813090492372.jpg/100x100bb.jpg",
+      "appleId": "191303933",
+      "durations": [0, 36, 63, 1, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "Learn German with Thomas",
+      "author": "Thomas Schulze",
+      "url": "https://anchor.fm/s/f880340c/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/a5/19/55/a5195569-6a98-7557-cb74-2c37ec63941d/mza_17722405703644468512.jpg/100x100bb.jpg",
+      "appleId": "1756330876",
+      "durations": [0, 0, 0, 32, 68]
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "Slow German",
+      "author": "Annik Rubens",
+      "url": "https://feed.slowgerman.com/feed/mp3",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/19/f6/0b/19f60bbe-3bb3-ce26-b346-e60dfbb3518c/mza_3134750145267089852.jpg/100x100bb.jpg",
+      "appleId": "1085828103",
+      "durations": [0, 3, 7, 70, 20],
+      "timed": [0, 0, 0, 2, 1]
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "Nicos Weg – German course A1 | Videos | DW Learn German",
+      "author": "DW",
+      "url": "https://www.omnycontent.com/d/playlist/4bbc2710-b45c-4959-b6e6-b46b00ea378f/0dfa307c-b9ac-42e4-ad89-b4ae00db9320/862653a8-dcee-42b4-b6b7-b4ae00db9328/podcast.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/85/98/d5/8598d5a2-8e25-1bde-e57d-1678d9455a6d/mza_7340700418723508891.jpg/100x100bb.jpg",
+      "appleId": "1690816886",
+      "durations": [0, 76, 0, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "Learn German | GermanPod101.com",
+      "author": "GermanPod101.com",
+      "url": "https://www.germanpod101.com/wp-feed-audio-video.php",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts113/v4/15/fe/a2/15fea23d-7e1f-de33-63d9-d189f6c6171c/mza_7590440803037119698.jpg/100x100bb.jpg",
+      "appleId": "275948755",
+      "durations": [1, 27, 11, 8, 16],
+      "videoBins": [0, 24, 6, 1, 1]
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "Coffee Break German",
+      "author": "Coffee Break Languages",
+      "url": "https://feeds.acast.com/public/shows/0c3c53a1-180f-435a-9453-cec3883b4ada",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/77/eb/5e/77eb5ef8-2cf0-457f-f063-696c855e299b/mza_4060652957614734358.jpg/100x100bb.jpg",
+      "appleId": "595399272",
+      "durations": [0, 6, 1, 27, 66]
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "German Stories - Learn German with Stories",
+      "author": "german-stories.com",
+      "url": "https://feeds.acast.com/public/shows/69b7c0ad4266c9b1c7621f83",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/0e/8f/76/0e8f7662-5bae-f459-fc65-86fdd72ab30c/mza_1849258563597029645.jpg/100x100bb.jpg",
+      "appleId": "1598118159",
+      "durations": [0, 0, 1, 0, 99]
+    },
+    {
+      "kind": "feed",
+      "language": "de",
+      "title": "Learn German with Micro Stories",
+      "author": "upwordo.com",
+      "url": "https://www.spreaker.com/show/5748804/episodes/feed",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/67/28/33/67283375-8745-e1c0-47a4-b6ba0371e672/mza_8067310219193005794.jpg/100x100bb.jpg",
+      "appleId": "1661275966",
+      "durations": [0, 80, 20, 0, 0],
+      "timed": [0, 1, 0, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "es",
+      "title": "Simple Stories in Spanish",
+      "author": "Small Town Spanish Teacher",
+      "url": "https://rss.buzzsprout.com/849883.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/fe/54/03/fe5403bf-9f8c-6638-2e32-f748ee65e26e/mza_2810493705258660062.jpg/100x100bb.jpg",
+      "appleId": "1497441201",
+      "durations": [0, 0, 0, 6, 94]
+    },
+    {
+      "kind": "feed",
+      "language": "es",
+      "title": "Learn Spanish | SpanishPod101.com",
+      "author": "SpanishPod101.com",
+      "url": "https://www.spanishpod101.com/wp-feed-audio-video.php",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts123/v4/f9/e0/71/f9e07135-6259-4e72-03d4-0a9c9be7be3c/mza_5875966876274898759.jpg/100x100bb.jpg",
+      "appleId": "270572701",
+      "durations": [0, 28, 10, 16, 13],
+      "videoBins": [0, 24, 7, 1, 5]
+    },
+    {
+      "kind": "feed",
+      "language": "es",
+      "title": "Chill Spanish Listening Practice",
+      "author": "Anthony Morey",
+      "url": "https://anchor.fm/s/51d84fcc/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/f7/f2/7f/f7f27f3b-61fe-2e0c-2e1c-d90de9dc41dc/mza_7196979967521178560.jpg/100x100bb.jpg",
+      "appleId": "1717340033",
+      "durations": [0, 0, 42, 57, 1]
+    },
+    {
+      "kind": "feed",
+      "language": "es",
+      "title": "How to Spanish Podcast",
+      "author": "How to Spanish Podcast",
+      "url": "https://anchor.fm/s/10594f934/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/2b/ac/1a/2bac1a81-b6df-8780-c162-f677a36f8fef/mza_7013069378263432193.jpg/100x100bb.jpg",
+      "appleId": "1458420685",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "es",
+      "title": "Coffee Break Spanish",
+      "author": "Coffee Break Languages",
+      "url": "https://feeds.acast.com/public/shows/985e7c00-8945-4e0d-a4da-b93049180ce1",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/8c/60/bb/8c60bbc0-0bfb-13c9-ec70-ec7812061d5e/mza_3440928626851101255.jpg/100x100bb.jpg",
+      "appleId": "201598403",
+      "durations": [0, 6, 1, 39, 54]
+    },
+    {
+      "kind": "feed",
+      "language": "es",
+      "title": "Learn Spanish with Stories",
+      "author": "Lingo Mastery Spanish",
+      "url": "https://rss.buzzsprout.com/1869192.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/7e/29/42/7e294245-d62c-1a54-0ee2-044b4e2cc0cf/mza_14918927897699565112.jpg/100x100bb.jpg",
+      "appleId": "1590978173",
+      "durations": [0, 0, 0, 0, 100]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "台味中文 Learn Chinese, the Taiwanese Way",
+      "author": "台味語言 TheTaiwaneseWay",
+      "url": "https://feed.firstory.me/rss/user/ckqulk5tn5lbb097693kz70uc",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/23/bf/4c/23bf4c59-8662-5182-dd5f-9519ca5e6b4c/mza_947460311578084541.jpg/100x100bb.jpg",
+      "appleId": "1575840702",
+      "durations": [0, 0, 0, 8, 46]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "Slow Chinese Podcast - 慢速汉语 Learn Chinese 学中文",
+      "author": "Learn Chinese with Mei",
+      "url": "https://anchor.fm/s/5669fedc/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/3d/e6/4d/3de64df4-05da-c032-6162-f8d495a5dad5/mza_217489937581693333.jpg/100x100bb.jpg",
+      "appleId": "1562798369",
+      "durations": [0, 0, 1, 11, 14]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "Easy Mandarin News | Learn Chinese with Daily News",
+      "author": "Easy Mandarin News",
+      "url": "https://rss.buzzsprout.com/2509414.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/31/5d/fd/315dfd55-0ee3-c6cd-cb50-211940ab0604/mza_13454275442952897120.jpg/100x100bb.jpg",
+      "appleId": "1819425599",
+      "durations": [0, 100, 0, 0, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "MaoMi Chinese",
+      "author": "MaoMi Chinese",
+      "url": "https://rss.buzzsprout.com/1426696.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/8f/95/6c/8f956cfd-d4f4-1cfa-bf97-8c38b480297b/mza_18249530676929980802.jpg/100x100bb.jpg",
+      "appleId": "1548129463",
+      "durations": [0, 0, 10, 90, 0]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "Chillchat (Learn Chinese and Chill)",
+      "author": "Chilling Chinese",
+      "url": "https://rss.buzzsprout.com/510028.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/b9/35/37/b9353735-2dca-b032-c3c8-c5d58c5c8fd0/mza_14525636893400573869.jpg/100x100bb.jpg",
+      "appleId": "1475774488",
+      "durations": [0, 2, 0, 27, 71]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "Speak Chinese Like A Taiwanese Local",
+      "author": "Learn Chinese with Fangfang",
+      "url": "https://anchor.fm/s/e326d2f0/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/80/88/88/808888f2-a252-9845-05b7-a63c04b56d18/mza_13001654689170843602.jpg/100x100bb.jpg",
+      "appleId": "1690920176",
+      "durations": [0, 0, 0, 75, 25]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "Talk Chineasy - Learn Chinese every day with ShaoLan",
+      "author": "Chineasy by ShaoLan",
+      "url": "https://feeds.soundcloud.com/users/soundcloud:users:260574053/sounds.rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/26/27/4c/26274c56-f69c-c644-05e9-fe0518406a6c/mza_1249301203404815261.jpg/100x100bb.jpg",
+      "appleId": "1191490521",
+      "durations": [0, 0, 8, 82, 10]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "Speak Chinese Naturally -Learn Chinese (Mandarin)",
+      "author": "Speak Chinese Naturally",
+      "url": "https://anchor.fm/s/1d7d70a4/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/4b/8c/11/4b8c1198-17f2-91b3-90b6-4d26b51592a0/mza_595760025285807466.png/100x100bb.jpg",
+      "appleId": "1459401769",
+      "durations": [0, 0, 0, 24, 76]
+    },
+    {
+      "kind": "feed",
+      "language": "zh",
+      "title": "You Can Learn Chinese",
+      "author": "Jared Turner",
+      "url": "https://anchor.fm/s/f047cea8/podcast/rss",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/af/30/e2/af30e256-f42f-098b-c76c-d0122a0122f2/mza_5145035581046964581.jpeg/100x100bb.jpg",
+      "appleId": "1451549039",
+      "durations": [0, 0, 0, 0, 100]
+    }
+  ]
+}

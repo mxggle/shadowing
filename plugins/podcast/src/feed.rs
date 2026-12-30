@@ -8,6 +8,8 @@ use roxmltree::{Document, Node, ParsingOptions};
 pub struct Show {
     pub title: String,
     pub author: String,
+    /// The original artwork URL. The host decides whether and when to fetch it.
+    pub cover: Option<String>,
     /// `ja`, `en`…: the first part of the feed's `<language>`, lower case.
     pub language: Option<String>,
     pub episodes: Vec<Episode>,
@@ -147,7 +149,18 @@ pub fn parse(xml: &str) -> Result<Show, String> {
     if author.is_empty() {
         author = text(&channel, "author", None);
     }
+    let cover = child(&channel, "image", Some(ITUNES))
+        .and_then(|n| n.attribute("href"))
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+        .or_else(|| {
+            let image = child(&channel, "image", None)?;
+            let url = text(&image, "url", None);
+            (!url.is_empty()).then_some(url)
+        });
     Ok(Show {
+        cover,
         title: text(&channel, "title", None),
         author,
         language: short_language(&text(&channel, "language", None)),

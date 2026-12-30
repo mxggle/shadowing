@@ -1,5 +1,6 @@
 // The only module that talks to Rust. Everything else imports from here.
 import { invoke } from "@tauri-apps/api/core";
+import type { DiscoveryMetadata } from "./discovery";
 import type { TakePitch } from "./pitch";
 import type { PlayMode } from "../audio/logic";
 import type { Lang, LangSetting } from "./i18n";
@@ -885,7 +886,7 @@ export const api = {
     /** The plugin list on the website, for this computer (`fresh`: not the copy read in the last 10 minutes). */
     catalog: (fresh: boolean) => invoke<CatalogPlugin[]>("plugins_catalog", { fresh }),
     /** A listed plugin that could import this link (null when none, or the list can't be read). */
-    suggest: (url: string) => invoke<CatalogPlugin | null>("plugins_suggest", { url }),
+    suggest: (url: string, libraryFeed?: string) => invoke<CatalogPlugin | null>("plugins_suggest", { url, libraryFeed }),
     /** Downloads a listed plugin, checks it against the list and installs it (or updates it). */
     installListed: (id: string) => invoke<PluginInfo[]>("plugins_install_listed", { id }),
     setEnabled: (id: string, enabled: boolean) => invoke<PluginInfo[]>("plugins_set_enabled", { id, enabled }),
@@ -899,14 +900,24 @@ export const api = {
     /** What the annotating plugins mark on each sentence (empty when none does). */
     annotate: (texts: string[]) => invoke<Annotation[]>("plugins_annotate", { texts }),
   },
+  discovery: {
+    catalog: (etag: string | null, manual: boolean) =>
+      invoke<{ text: string | null; etag: string | null }>("discovery_catalog", { etag, manual }),
+    read: (url: string) => invoke<DiscoveryMetadata>("discovery_read", { url }),
+    cover: (url: string) => invoke<string>("discovery_cover", { url }),
+    open: (url: string) => invoke<void>("discovery_open", { url }),
+  },
   imports: {
+    /** Pure capability check. Running or installing a plugin requires a separate user action. */
+    route: (url: string, libraryFeed?: string) =>
+      invoke<"direct" | "plugin" | "disabled" | "unknown">("import_route", { url, libraryFeed }),
     /** The clipboard, when it holds one web link. */
     clipboard: () => invoke<string | null>("import_clipboard"),
-    resolve: (url: string) => invoke<Resolved>("import_resolve", { url }),
+    resolve: (url: string, libraryFeed?: string) => invoke<Resolved>("import_resolve", { url, libraryFeed }),
     /** `folder`: subfolder of the open folder ("" = the folder itself). Ends with an `import:status`. */
     /** `video`: bring the picture too, at most this tall (null: only the sound). */
-    start: (url: string, title: string, subtitles: string | null, folder: string, video: number | null) =>
-      invoke<void>("import_start", { url, title, subtitles, folder, video }),
+    start: (url: string, title: string, subtitles: string | null, folder: string, video: number | null, libraryFeed?: string) =>
+      invoke<void>("import_start", { url, title, subtitles, folder, video, libraryFeed }),
     /** Stops reading the link in the sheet, or the running download. */
     cancel: (what: "resolve" | "download") => invoke<void>("import_cancel", { what }),
   },

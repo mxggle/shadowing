@@ -1,14 +1,20 @@
 import { exercise } from "./lib/exercises";
-// Plugins and 从链接导入 part of the single store. A plugin (src-tauri/src/plugins)
-// says what a link is, then downloads it in the background. Downloads queue up
+// Plugins and 从链接导入 part of the single store. The native importer handles
+// direct files and calls a matching plugin for other links. Downloads queue up
 // here and run one at a time; each shows as a row in the folder group it lands in
 // (lib/imports.ts, Library.tsx), and becomes a normal track when it's done.
 import { listen } from "@tauri-apps/api/event";
 import { api, type CatalogPlugin, type ImportStatus, type PluginInfo, type Resolved, type Settings } from "./lib/api";
-import { linkSites, nextDownload, type Download } from "./lib/imports";
+import { nextDownload, type Download } from "./lib/imports";
 import type { AppState } from "./store";
 
+interface LibraryImport {
+  feed?: string;
+  language: string;
+}
+
 export interface LinkImport {
+  library?: LibraryImport;
   /** The link to download: the pasted one, or the episode picked from its list. */
   url: string;
   /** The link as pasted (shown in the field). */
@@ -27,6 +33,8 @@ export interface LinkImport {
 }
 
 export interface ImportState {
+  discoveryOpen: boolean;
+  setDiscoveryOpen(open: boolean): void;
   plugins: PluginInfo[];
   /** The 从链接导入 sheet, while open. */
   linkImport: LinkImport | null;
@@ -37,8 +45,8 @@ export interface ImportState {
   loadPlugins(): Promise<void>;
   setPlugins(plugins: PluginInfo[]): void;
   /** Opens the sheet; with a link (or one on the clipboard) it is read at once. */
-  openImport(url?: string): Promise<void>;
-  resolveImport(url: string, justInstalled?: string): Promise<void>;
+  openImport(url?: string, library?: LibraryImport): Promise<void>;
+  resolveImport(url: string, justInstalled?: string, library?: LibraryImport): Promise<void>;
   /** Switches the sheet to another of the things the link names (an episode), keeping the list shown. */
   pickChoice(url: string): Promise<void>;
   /** Installs the plugins picked in the first-run guide, one after another, in the background. */
@@ -94,7 +102,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     const next = nextDownload(get().downloads);
     if (!next) return;
     update(next.id, { state: "downloading", message: "", done: 0, total: 0 });
-    api.imports.start(next.url, next.title, next.subtitles, next.folder, next.video).catch((e) => {
+    api.imports.start(next.url, next.title, next.subtitles, next.folder, next.video, next.libraryFeed).catch((e) => {
       update(next.id, { state: "failed", message: String(e) });
       pump();
     });
@@ -102,6 +110,8 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
 
   return {
     plugins: [],
+    discoveryOpen: false,
+    setDiscoveryOpen: (discoveryOpen) => set({ discoveryOpen }),
     linkImport: null,
     downloads: [],
     starter: {},
@@ -147,19 +157,18 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
       }
     },
 
-    async openImport(url) {
-      if (!linkSites(get().plugins).length) return;
+    async openImport(url, library) {
       set({ linkImport: blank(url ?? "") });
       const link = url ?? (await api.imports.clipboard().catch(() => null));
-      if (link && get().linkImport) await get().resolveImport(link);
+      if (link && get().linkImport) await get().resolveImport(link, undefined, library);
     },
 
-    async resolveImport(url, justInstalled) {
+    async resolveImport(url, justInstalled, library) {
       url = url.trim();
       if (!url) return;
-      set({ linkImport: { ...blank(url), resolving: true, justInstalled } });
+      set({ linkImport: { ...blank(url), resolving: true, justInstalled, library } });
       try {
-        const resolved = await api.imports.resolve(url);
+        const resolved = await api.imports.resolve(url, library?.feed);
         // Closed or changed to another link meanwhile: this answer is stale.
         // A show's link: download the episode shown (`chosen`), not whichever is newest by then.
         if (get().linkImport?.url === url) patch({ url: resolved.chosen ?? url, resolving: false, resolved, progress: null });
@@ -167,8 +176,11 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
         if (get().linkImport?.url !== url) return;
         patch({ resolving: false, error: String(e), progress: null });
         // Maybe a plugin in the list takes it: offer to install that one.
-        const suggestion = await api.plugins.suggest(url).catch(() => null);
-        if (suggestion && get().linkImport?.url === url && !get().linkImport?.resolved) patch({ suggestion });
+        const suggestion = await api.plugins.suggest(url, library?.feed).catch(() => null);
+        if (suggestion && get().linkImport?.url === url && !get().linkImport?.resolved) {
+          // A missing importer is explained by the installation offer itself.
+          patch({ suggestion, error: suggestion.installed ? String(e) : null });
+        }
       }
     },
 
@@ -178,7 +190,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
       // The answer so far stays (with its list) while the other one is read.
       set({ linkImport: { ...link, url, resolving: true, progress: null, error: null } });
       try {
-        const resolved = await api.imports.resolve(url);
+        const resolved = await api.imports.resolve(url, link.library?.feed);
         if (get().linkImport?.url === url) patch({ url: resolved.chosen ?? url, resolving: false, resolved, progress: null });
       } catch (e) {
         // Back to the episode still shown, so 下载 gets what the sheet says.
@@ -196,7 +208,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
         if (get().linkImport?.url === link.url) patch({ installing: false, error: String(e) });
         return;
       }
-      if (get().linkImport?.url === link.url) await get().resolveImport(link.pasted, link.suggestion.update ? undefined : link.suggestion.id);
+      if (get().linkImport?.url === link.url) await get().resolveImport(link.pasted, link.suggestion.update ? undefined : link.suggestion.id, link.library);
     },
 
     startImport(subtitles, folder, video) {
@@ -206,6 +218,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
       const download: Download = {
         id: ++lastId,
         url: link.url,
+        libraryFeed: link.library?.feed,
         title: link.resolved.title,
         subtitles,
         video,
@@ -215,7 +228,7 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
         done: 0,
         total: 0,
       };
-      set({ linkImport: null, downloads: [...get().downloads, download] });
+      set({ linkImport: null, discoveryOpen: false, downloads: [...get().downloads, download] });
       pump();
     },
 
@@ -236,7 +249,6 @@ export function createImportSlice(set: Set, get: Get, persistSettings: (patch: P
     },
 
     async pasteLink() {
-      if (!linkSites(get().plugins).length) return;
       const url = await api.imports.clipboard().catch(() => null);
       if (url) await get().openImport(url);
     },

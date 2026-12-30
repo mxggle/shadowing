@@ -127,7 +127,7 @@ export function ImportDialog() {
           </IconButton>
         </header>
         <div className="scrollbar-none overflow-y-auto px-6 pt-5 pb-6">
-          <UrlField key={link.pasted} url={link.pasted} busy={link.resolving || link.installing} />
+          <UrlField key={"url:" + link.pasted} url={link.pasted} busy={link.resolving || link.installing} />
           {(preparingTools || (link.justInstalled && link.resolved)) && !link.error && (
             <p className="mt-3 text-[12px] leading-relaxed text-muted" role="status">
               {preparingTools
@@ -178,7 +178,7 @@ function UrlField({ url, busy }: { url: string; busy: boolean }) {
         className={fieldClass}
         value={text}
         autoFocus={!url}
-        placeholder={t("粘贴链接：YouTube 视频、播客…")}
+        placeholder={t("粘贴音视频直链、YouTube 视频或播客链接")}
         spellCheck={false}
         onChange={(e) => setText(e.target.value)}
       />
@@ -248,9 +248,12 @@ function Suggestion({ plugin, installing, error }: { plugin: CatalogPlugin; inst
 function Confirm({ resolved }: { resolved: Resolved }) {
   const folder = useApp((s) => s.folder);
   const learning = useApp((s) => s.guide.language);
+  const library = useApp((s) => s.linkImport?.library);
   const start = useApp((s) => s.startImport);
   const chooseFolder = useApp((s) => s.chooseFolder);
-  const [subtitles, setSubtitles] = useState(() => pickSubtitle(resolved.subtitles, resolved.language, learning) ?? "");
+  // RSS often declares the language of the explanation instead of the speech.
+  const [subtitles, setSubtitles] = useState(() =>
+    pickSubtitle(resolved.subtitles, library?.feed ? library.language : resolved.language, library?.language ?? learning) ?? "");
   const [sub, setSub] = useState(resolved.folder ?? resolved.via);
   const reading = useApp((s) => !!s.linkImport?.resolving);
   // The episode being read shows as picked while it loads.
@@ -260,7 +263,8 @@ function Confirm({ resolved }: { resolved: Resolved }) {
   const videos = resolved.videos ?? [];
   // 0: only the sound; else the picture too, at most this tall (as last time).
   const [video, setVideo] = useState(() => pickHeight(videos, useApp.getState().settings.importVideo));
-  const meta = [resolved.uploader, resolved.duration ? formatTime(resolved.duration) : null, resolved.via].filter(Boolean);
+  const direct = !resolved.plugin;
+  const meta = [resolved.uploader, resolved.duration ? formatTime(resolved.duration) : null, direct ? t("音视频直链") : resolved.via].filter(Boolean);
 
 
   return (
@@ -352,7 +356,7 @@ function Confirm({ resolved }: { resolved: Resolved }) {
       </div>
 
       <p className="mt-4 text-[11px] leading-relaxed text-faint">
-        {video > 0
+        {direct ? t("下载原始文件，不转码。只下载你有权使用的内容。") : video > 0
           ? t("下载 mp4 画面（H.264）和原始的 m4a 音轨，合成一个视频，不转码。字幕断句不好时，可以移除后改用转写。只下载你有权使用的内容。")
           : videos.length > 0
             ? t("下载原始的 m4a 音轨，不转码。字幕断句不好时，可以移除后改用转写。只下载你有权使用的内容。")

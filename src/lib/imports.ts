@@ -1,6 +1,6 @@
 // 从链接导入: which subtitles to bring along, how progress reads, and the
 // downloads waiting or running in the track list (one runs at a time).
-import type { ImportChoice, PluginInfo, Resolved, Track } from "./api";
+import { api, type ImportChoice, type PluginInfo, type Resolved, type Track } from "./api";
 import { locale, t } from "./i18n";
 import { formatTime } from "./time";
 
@@ -8,6 +8,8 @@ import { formatTime } from "./time";
 export interface Download {
   id: number;
   url: string;
+  /** Explicit podcast routing only for a feed verified by the Library. */
+  libraryFeed?: string;
   title: string;
   subtitles: string | null;
   /** The picture too, at most this tall (null: only the sound). */
@@ -69,6 +71,14 @@ export function linkSites(plugins: PluginInfo[]): string[] {
   return [...new Set(plugins.filter((p) => !p.disabled && !p.problem).flatMap((p) => p.importers))];
 }
 
+/** Use the same local matchers and installable catalog as the import sheet.
+ * No site names or plugin IDs are needed to decide which action to show. */
+export async function linkAction(url: string, feed?: string) {
+  const route = await api.imports.route(url, feed);
+  if (route !== "unknown") return route;
+  return await api.plugins.suggest(url, feed) ? "suggest" : "external";
+}
+
 // Unicode White_Space (what Rust's `split_whitespace` and `trim` use), not JS's `\s`.
 const SPACE = "\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 const SPACES = new RegExp(`[${SPACE}]+`);
@@ -121,7 +131,7 @@ export function downloadLine(d: Download): string {
   if (d.state === "queued") return t("等前一个下载完");
   if (d.state === "failed") return d.message;
   if (d.state === "finishing") return t("已导入");
-  return progressText(d.message || t("开始下载"), d.done, d.total);
+  return progressText(d.message || (d.done ? t("下载") : t("开始下载")), d.done, d.total);
 }
 
 export interface Group {

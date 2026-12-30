@@ -6,6 +6,7 @@ import { SceneButton } from "../ExerciseEntries";
 import { SupportCard } from "../SupportEntry";
 import { TextLink } from "../ui";
 import { Onboarding } from "./Onboarding";
+import { DiscoveryButton } from "../DiscoveryButton";
 
 /**
  * Shown while no folder is open. The first time it is the onboarding;
@@ -44,6 +45,7 @@ function Returning() {
             <FolderOpen size={16} strokeWidth={1.9} /> {t("打开文件夹")}
           </BigButton>
           <RecentFolders />
+          <div className="mt-4"><DiscoveryButton /></div>
           <TextLink className="mt-5" onClick={() => void startPractice()}>
             {t("先用示例练一下")}
           </TextLink>

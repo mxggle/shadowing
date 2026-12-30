@@ -258,7 +258,7 @@ fn conventional_programs_have_the_same_lifecycle_and_missing_programs_are_broken
     json["contributes"] = serde_json::json!({"importers":[{"id":"one","title":"Sample","match":["https://example.com/*"]}]});
     fs::write(&file, json.to_string()).unwrap();
     let state = crate::AppState::new(tmp.path().join("state.json"), Default::default(), None);
-    let available = || super::super::importer_for(&state, "https://example.com/a").is_some();
+    let available = || super::super::importer_for(&state, "https://example.com/a", None).is_some();
     assert!(available());
     set_enabled(&root, "fake", false).unwrap();
     assert!(!available());

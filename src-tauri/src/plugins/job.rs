@@ -1,11 +1,9 @@
-//! One download (`import/run`): the plugin writes into a staging folder, then
+//! One download: the app or a plugin writes into a staging folder, then
 //! the audio (or the video) is moved into the open folder and the subtitles kept (accept.rs).
 
 use super::accept::{self, Made};
-use super::import::{open, progress_of, Status};
-use super::manifest::Importer;
+use super::import::{open, progress_of, Handler, Status};
 use super::rpc::is_cancelled;
-use super::Installed;
 use crate::transcript::{self, Source};
 use crate::AppState;
 use serde::Deserialize;
@@ -23,8 +21,7 @@ struct RunResult {
 }
 
 pub struct Job {
-    pub plugin: Installed,
-    pub importer: Importer,
+    pub(super) handler: Handler,
     pub url: String,
     pub title: String,
     pub subtitles: Option<String>,
@@ -33,7 +30,7 @@ pub struct Job {
     /// The open folder, and the subfolder of it the audio goes in.
     pub root: PathBuf,
     pub folder: String,
-    /// Where the plugin writes; emptied afterwards.
+    /// Where files are staged until accepted.
     pub staging: PathBuf,
     pub cancel: Arc<AtomicBool>,
 }
@@ -56,7 +53,24 @@ impl Job {
 
     /// The plugin's title for what it downloaded (else the one shown before), and its files.
     fn download(&self, app: &AppHandle) -> Result<(String, accept::Picked), String> {
-        let mut process = open(app, &self.plugin, &self.cancel)?;
+        let (plugin, importer) = match &self.handler {
+            Handler::Direct(media) => {
+                let picked = media.download(&self.staging, &self.cancel, |done, total| {
+                    let _ = app.emit(
+                        "import:status",
+                        Status::Downloading {
+                            title: self.title.clone(),
+                            message: String::new(),
+                            done,
+                            total,
+                        },
+                    );
+                })?;
+                return Ok((self.title.clone(), picked));
+            }
+            Handler::Plugin(pair) => pair.as_ref(),
+        };
+        let mut process = open(app, plugin, &self.cancel)?;
         let mut notify = |method: &str, params: &Value| {
             if let Some((message, done, total)) = progress_of(method, params) {
                 let title = self.title.clone();
@@ -71,7 +85,7 @@ impl Job {
         };
         let params = json!({
             "url": self.url,
-            "importer": self.importer.id,
+            "importer": importer.id,
             "outDir": self.staging,
             "subtitles": self.subtitles,
             "video": self.video,
@@ -97,10 +111,10 @@ impl Job {
         let audio = state.audio(&dest.to_string_lossy())?;
         let key = audio.to_string_lossy().into_owned();
         let mut subtitles = false;
-        if let Some((file, lang)) = picked.subtitle {
+        if let (Handler::Plugin(pair), Some((file, lang))) = (&self.handler, picked.subtitle) {
             // The audio is in; subtitles that won't read are only a missed extra.
             if let Ok(mut t) = transcript::read_subtitle(&file, Source::Imported) {
-                let via = &self.importer.title;
+                let via = &pair.1.title;
                 t.origin = match lang.as_str() {
                     "" => tr!("{via} 字幕", "{via} subtitles"),
                     lang => tr!("{via} 字幕 · {lang}", "{via} subtitles · {lang}"),
