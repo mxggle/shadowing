@@ -4,7 +4,7 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
-## [Unreleased]
+## [0.35.2] - 2026-12-30
 
 ### Added
 - The **two-step Library tour** highlights Library and Add source so you can save a podcast, YouTube video or learning site from a public link. Skip the tour at any time or replay it from What's New.
