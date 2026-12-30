@@ -13,7 +13,8 @@
   <a href="#安装">下载安装</a> ·
   <a href="https://shadowing.nihongo.day/#try">在线试用</a> ·
   <a href="CHANGELOG.md">更新日志</a> ·
-  <a href="README.md">English</a>
+  <a href="README.md">English</a> ·
+  <a href="README.ja.md">日本語</a>
   <br>
   <a href="#素材库">素材库</a> ·
   <a href="#插件系统">插件系统</a> ·
