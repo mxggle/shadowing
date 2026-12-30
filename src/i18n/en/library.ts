@@ -7,6 +7,14 @@ export const library: Record<string, Entry> = {
   示例: "Sample",
 
   // Library and saved sources
+  "第 {step} 步，共 2 步": "Step {step} of 2",
+  "收藏自己的素材来源": "Save your own sources",
+  "在素材库里按语言找素材，也能添加常听的播客和视频。": "Browse by language or add your favorite podcasts and videos.",
+  "填写链接": "Enter link",
+  "打开素材库": "Open Library",
+  "粘贴公开链接": "Paste a public link",
+  "支持播客、YouTube 和学习网站。保存后，在「我添加的」里就能找到。": "Add a podcast, YouTube link or learning site. Find it later under Saved.",
+  "查看素材库引导": "Take the Library tour",
   "素材库": "Library",
   "发现素材": "Discover",
   "我添加的": "Saved",
@@ -209,7 +217,6 @@ export const library: Record<string, Entry> = {
   // Updates and What's New
   关闭: "Close",
   "已更新到 {version}": "Updated to {version}",
-  "……": "…",
   知道了: "Got it",
   看看新功能: "See what's new",
   "正在检查更新…": "Checking for updates…",

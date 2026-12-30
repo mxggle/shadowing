@@ -358,6 +358,14 @@ button {
 /* 注音 (a plugin's readings): a word keeps its characters together under a reading wider than it. */
 ruby { ruby-align: center; }
 
+/* Two quiet pulses, then a steady outline for the rest of the step. */
+.library-pointer {
+  animation: library-pointer 1.6s ease-in-out 2;
+}
+@keyframes library-pointer {
+  50% { inset: -6px; opacity: 0.35; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

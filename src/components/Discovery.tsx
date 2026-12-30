@@ -3,8 +3,8 @@ import { useStore } from "zustand";
 import { ArrowLeft, BookOpen, Check, ExternalLink, Film, FolderOpen, Headphones, LibraryBig, LoaderCircle, Plus, RefreshCw, Search, X, Tv } from "lucide-react";
 import { api } from "../lib/api";
 import {
-  defaultFilter, enrich, episodeMatches, languages, libraryKey, matches,
-  parseSource, readSources, sameSource, sampleCount, studyLanguage,
+  defaultFilter, enrich, episodeMatches, getSavedSources, languages, libraryKey, matches,
+  parseSource, sameSource, sampleCount, studyLanguage,
   type DiscoveryMetadata, type Filter, type Kind, type Source,
 } from "../lib/discovery";
 import { createLibraryCatalog } from "../lib/libraryCatalog";
@@ -12,6 +12,7 @@ import { locale, t, tk } from "../lib/i18n";
 import { languageName, linkAction } from "../lib/imports";
 import { formatTime } from "../lib/time";
 import { useApp } from "../store";
+import { LibraryCoach } from "./guide/LibraryCoach";
 import { Button, fieldClass, IconButton, TextLink } from "./ui";
 
 const labels: Record<Kind, string> = {
@@ -108,10 +109,6 @@ function Card({ source, filter, saved, select, toggle }: {
   );
 }
 
-function getSaved() {
-  try { return readSources(localStorage.getItem(libraryKey)); } catch { return null; }
-}
-
 const close = () => useApp.getState().setDiscoveryOpen(false);
 
 // Recheck on installation or when a plugin is toggled in Settings. URL and
@@ -162,11 +159,12 @@ export default function Discovery() {
   const downloading = useApp((s) => s.downloads.some((d) => d.state !== "failed"));
   const blocked = useApp((s) => !!s.linkImport || s.settingsOpen);
   const study = studyLanguage("follow", guide);
+  const tour = useApp((s) => s.libraryTour === "source");
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [mine, setMine] = useState(false);
   const [filter, setFilter] = useState<Filter>(defaultFilter);
-  const [saved, setSaved] = useState(getSaved);
+  const [saved, setSaved] = useState(getSavedSources);
   const [detail, setDetail] = useState<Source>();
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
@@ -177,6 +175,12 @@ export default function Discovery() {
   const items = collection.filter((s) => matches(s, filter, selected));
   const find = (s: Source) => saved?.find((a) => sameSource(a, s));
   const back = () => { setDetail(undefined); setAdding(false); setError(""); setNotice(""); };
+
+  function addSource() {
+    if (tour) useApp.getState().endLibraryTour();
+    back();
+    setAdding(true);
+  }
 
   async function openFolder() {
     const before = useApp.getState().folder;
@@ -263,7 +267,9 @@ export default function Discovery() {
               <input type="search" className={fieldClass + " max-w-52 pl-8"} value={filter.query} placeholder={t("搜索素材")} aria-label={t("搜索素材")} onChange={(e) => change({ query: e.target.value })} />
             </label>
             <Button disabled={downloading} onClick={() => void openFolder()}><FolderOpen size={15} />{t("打开文件夹")}</Button>
-            <Button primary disabled={!saved} onClick={() => { back(); setAdding(true); }}><Plus size={15} />{t("添加来源")}</Button>
+            <LibraryCoach step="source" show={tour && !!saved && !blocked} onNext={addSource}>
+              <Button primary disabled={!saved} onClick={addSource}><Plus size={15} />{t("添加来源")}</Button>
+            </LibraryCoach>
           </>}
           <IconButton title={t("关闭 (Esc)")} onClick={close}><X /></IconButton>
         </div>

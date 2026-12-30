@@ -1,20 +1,10 @@
-// Rules for showing an update: what the release notes say, how far the download is.
+import { parseChangelog, type Release } from "./changelog";
 
-/** The top-level points of a release's CHANGELOG section, as plain text, at most `max`. */
-export function noteLines(notes: string | null, max = 4): { lines: string[]; more: boolean } {
-  const all = (notes ?? "")
-    .split("\n")
-    .filter((line) => /^[-*] /.test(line))
-    .map((line) =>
-      line
-        .slice(2)
-        .replace(/\*\*(.+?)\*\*/g, "$1")
-        .replace(/`([^`]+)`/g, "$1")
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-        .trim(),
-    )
-    .filter(Boolean);
-  return { lines: all.slice(0, max), more: all.length > max };
+/** Older manifests contain only a single release body, without a version heading. */
+export function updateReleases(notes: string | null, version: string): Release[] {
+  if (!notes) return [];
+  const listed = parseChangelog(notes);
+  return listed.length ? listed : parseChangelog(`## [${version}]\n${notes}`);
 }
 
 /** Whole percent downloaded, or null when the size isn't known. */

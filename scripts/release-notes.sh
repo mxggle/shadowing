@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Release notes for one version (the GitHub Release page): in English (its CHANGELOG.en.md section, then the install
-# steps), and the same in Chinese below in a 「中文」 fold (scripts/release-notes-zh.sh). With the Windows installer's
+# Release notes for GitHub and the updater. The release page has the featured English entries, then the install
+# steps, and the same in Chinese below in a 「中文」 fold (scripts/release-notes-zh.sh). With the Windows installer's
 # SHA-256 the steps cover Windows too; without it they're the Mac-only ones.
 # Usage: scripts/release-notes.sh <X.Y.Z> [sha256 of the dmg] [sha256 of the Windows setup .exe]
-#        scripts/release-notes.sh --changes <X.Y.Z>     — only the CHANGELOG.md section (Chinese; latest.json's notes)
-#        scripts/release-notes.sh --changes-en <X.Y.Z>  — only the CHANGELOG.en.md section (latest.json's notes_en)
+#        scripts/release-notes.sh --changes <X.Y.Z>     — featured CHANGELOG.md sections (Chinese; latest.json's notes)
+#        scripts/release-notes.sh --changes-en <X.Y.Z>  — featured CHANGELOG.en.md sections (latest.json's notes_en)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 changes_only=0
@@ -17,27 +17,22 @@ version="${1:?usage: scripts/release-notes.sh [--changes|--changes-en] <X.Y.Z> [
 sha="${2:-}"
 win_sha="${3:-}"
 repo="${GITHUB_REPOSITORY:-mxggle/shadowing}"
+# Share the app's choice of versions. A failed extraction stops the release.
+section=$(node --input-type=module -e '
+  import { readFileSync } from "node:fs";
+  import { updateNotes } from "./src/lib/featuredReleases.mjs";
+  console.log(updateNotes(readFileSync(process.argv[1], "utf8"), process.argv[2]));
+' "$changelog" "$version")
+if [ "$changes_only" = 1 ]; then
+  printf '%s\n' "$section"
+  exit 0
+fi
+
 plugin_version=$(node -p 'require("./plugins/youtube/manifest.json").version')
 furigana_version=$(node -p 'require("./plugins/furigana/manifest.json").version')
 podcast_version=$(node -p 'require("./plugins/podcast/manifest.json").version')
 summary_version=$(node -p 'require("./plugins/summary/manifest.json").version')
 contractions_version=$(node -p 'require("./plugins/contractions/manifest.json").version')
-
-# Everything under "## [X.Y.Z] - date" up to the next version heading or the link list at the end.
-section=$(awk -v v="$version" '
-  index($0, "## [" v "]") == 1 { on = 1; next }
-  on && (/^## \[/ || /^\[[^]]+\]: /) { exit }
-  on { print }
-' "$changelog" | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
-
-if [ -z "$(printf '%s' "$section" | tr -d '[:space:]')" ]; then
-  echo "$changelog has no section for $version" >&2
-  exit 1
-fi
-if [ $changes_only = 1 ]; then
-  printf '%s\n' "$section"
-  exit 0
-fi
 
 # A function, not $(cat <<EOF …): macOS's bash 3.2 can't parse an apostrophe in a here-document inside $( ).
 plugins_section() {

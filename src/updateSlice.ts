@@ -4,8 +4,9 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { listen } from "@tauri-apps/api/event";
 import { api, type AvailableUpdate, type UpdateProgress } from "./lib/api";
-import { announces } from "./lib/changelog";
-import { releases } from "./releases";
+import { announces, compareVersions } from "./lib/changelog";
+import { featuredReleases } from "./lib/featuredReleases.mjs";
+import { LIBRARY_RELEASE, releases } from "./releases";
 import type { AppState } from "./store";
 
 /** Let the window settle first; the check is quiet unless it finds something. */
@@ -103,7 +104,12 @@ export function createUpdateSlice(set: Set, get: Get): UpdateState {
         // A first run has nothing to compare with: this version's notes count as seen.
         if (!guide.welcomed) {
           if (guide.seenVersion !== current) get().saveGuide({ seenVersion: current });
-        } else if (announces(current, guide.seenVersion, true, releases())) set({ updatedTo: current });
+        } else {
+          if (announces(current, guide.seenVersion, true, releases())) set({ updatedTo: current });
+          // A patch may already have been acknowledged without seeing the library.
+          if (compareVersions(current, LIBRARY_RELEASE) >= 0 && featuredReleases(releases()).some((r) => r.version === LIBRARY_RELEASE))
+            get().queueLibraryTour();
+        }
       });
       void listen<UpdateProgress>("update:progress", ({ payload }) => {
         const { update } = get();

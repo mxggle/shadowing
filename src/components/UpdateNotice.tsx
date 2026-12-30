@@ -1,10 +1,12 @@
-import { X } from "lucide-react";
-import { highlightsSince } from "../lib/changelog";
+import { ChevronRight, X } from "lucide-react";
+import type { Release } from "../lib/changelog";
+import { featuredReleases } from "../lib/featuredReleases.mjs";
 import { readsChinese, t } from "../lib/i18n";
-import { noteLines, percent } from "../lib/update";
+import { updateReleases, percent } from "../lib/update";
 import { releases } from "../releases";
 import { useApp } from "../store";
 import type { UpdateStatus } from "../updateSlice";
+import { Notes } from "./WhatsNew";
 import { Button, fillNodes, IconButton } from "./ui";
 
 /** Floating card under the top bar: a newer version, its download, the answer to 检查更新…, or what an update just brought. */
@@ -29,33 +31,41 @@ export function UpdateNotice() {
   );
 }
 
-/** One point of the notes, two lines at most. The dot is drawn: WebKit shows no list marker beside clamped text. */
-function Point({ children }: { children: string }) {
+/** Give both releases a visible lead, with their full notes one click away. */
+function ReleasePreview({ list }: { list: Release[] }) {
   return (
-    <li className="flex gap-2.5">
-      <span aria-hidden className="mt-[8px] size-1 shrink-0 rounded-full bg-faint" />
-      <span className="line-clamp-2 min-w-0">{children}</span>
-    </li>
+    <div className="mt-2 max-h-[45vh] divide-y divide-line overflow-y-auto">
+      {list.map((release) => {
+        const group = release.groups.find((g) => g.items.length);
+        if (!group) return null;
+        const text = group.items[0].text.map((run) => run.text).join("");
+        return (
+          <details key={release.version} className="group py-2">
+            <summary className="cursor-pointer list-none text-[12px] [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-1.5 font-mono font-semibold tabular">
+                <ChevronRight size={13} className="text-faint group-open:rotate-90" aria-hidden />{release.version}
+                <span className="font-sans font-normal text-muted group-open:hidden">{group.title}</span>
+              </span>
+              <span className="mt-1 block leading-relaxed text-muted group-open:hidden">{text}</span>
+            </summary>
+            <Notes release={release} replay={false} />
+          </details>
+        );
+      })}
+    </div>
   );
 }
 
-/** Once, after an update: what it (and any version skipped on the way) brought, and 新功能 for the whole story. */
+/** Once after an update, with a link to the complete history and the tour. */
 function UpdatedBody({ version }: { version: string }) {
   const { dismissUpdated, setNewsOpen } = useApp.getState();
-  const points = highlightsSince(releases(), useApp.getState().guide.seenVersion, version);
+  const featured = featuredReleases(releases());
   return (
     <>
       <h3 className="pr-6 font-semibold">
         {fillNodes(t("已更新到 {version}"), { version: <span className="font-mono tabular">{version}</span> })}
       </h3>
-      {points.length > 0 && (
-        <ul className="mt-2.5 flex flex-col gap-1 text-[12px] leading-relaxed text-muted">
-          {points.slice(0, 4).map((line, i) => (
-            <Point key={i}>{line}</Point>
-          ))}
-          {points.length > 4 && <li className="pl-3.5 text-faint">{t("……")}</li>}
-        </ul>
-      )}
+      <ReleasePreview list={featured} />
       <div className="mt-3.5 flex justify-end gap-2">
         <Button onClick={dismissUpdated}>{t("知道了")}</Button>
         <Button primary onClick={() => setNewsOpen(true)}>
@@ -75,7 +85,8 @@ function UpdateBody({ update }: { update: UpdateStatus }) {
       return <p className="pr-6">{t("已是最新版本。")}</p>;
     case "available": {
       // English notes come from releases since CHANGELOG.en.md (latest.json's notes_en); older ones have none.
-      const { lines, more } = noteLines(readsChinese() ? update.notes : update.notesEn);
+      const notes = readsChinese() ? update.notes : update.notesEn;
+      const featured = updateReleases(notes, update.version);
       return (
         <>
           <h3 className="pr-6 font-semibold">
@@ -84,14 +95,7 @@ function UpdateBody({ update }: { update: UpdateStatus }) {
           <p className="mt-0.5 text-[12px] text-faint">
             {fillNodes(t("当前 {current}，更新后自动重新打开，设置和字幕都保留。"), { current: <span className="font-mono tabular">{update.current}</span> })}
           </p>
-          {lines.length > 0 && (
-            <ul className="mt-2.5 flex flex-col gap-1 text-[12px] leading-relaxed text-muted">
-              {lines.map((line, i) => (
-                <Point key={i}>{line}</Point>
-              ))}
-              {more && <li className="pl-3.5 text-faint">{t("……")}</li>}
-            </ul>
-          )}
+          {featured.length > 0 && <ReleasePreview list={featured} />}
           <div className="mt-3.5 flex justify-end gap-2">
             <Button onClick={dismissUpdate}>{t("稍后")}</Button>
             <Button primary onClick={() => void installUpdate()}>

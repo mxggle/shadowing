@@ -186,6 +186,10 @@ export function matches(s: Source, f: Filter, language: string) {
 // lists are re-read when opened, so no signed episode URLs are saved here.
 export const libraryKey = "shadowing.library.v1";
 
+export function getSavedSources() {
+  try { return readSources(localStorage.getItem(libraryKey)); } catch { return null; }
+}
+
 export function readSources(json: string | null): Source[] {
   const data: unknown = JSON.parse(json ?? "[]");
   if (!Array.isArray(data)) throw new Error("Invalid library");

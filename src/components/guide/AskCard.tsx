@@ -22,6 +22,8 @@ const busy = (s: AppState) =>
   s.statsOpen ||
   s.wizardOpen ||
   s.newsOpen ||
+  s.discoveryOpen ||
+  s.libraryTour === "library" ||
   s.feedbackOpen ||
   !!s.linkImport ||
   (s.updateNotice && s.update.state !== "idle") ||
