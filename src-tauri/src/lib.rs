@@ -482,6 +482,7 @@ pub fn run() {
             feedback::feedback_send,
             feedback_shots::feedback_dropped,
             support::support_open,
+            support::support_open_author_x,
             plugins::plugins_list,
             plugins::install::plugins_pick,
             plugins::install::plugins_install,
