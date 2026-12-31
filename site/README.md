@@ -21,7 +21,7 @@
   随应用发布的插件（`scripts/release-plugins.sh`）不用手动改：发布以后 `scripts/site-after-release.sh` 把新版本的 zip、大小和 SHA-256 写进来
   （新插件按它的 manifest 加一条），连同首页的下载大小一起提交到 `main`。第三方插件照旧手动加。提交入口是 GitHub 的 issue 表单 `.github/ISSUE_TEMPLATE/plugin.yml`。
 - 首页的「插件」一节（`#plugins`）里那个导入确认框和下载中的两行是照应用的 `ImportLink.tsx` 用 HTML 画的，不是截图；应用里的样子变了要跟着改。
-- `install.sh`：一键安装脚本，用户在终端运行 `curl -fsSL https://shadowing.nihongo.day/install.sh | bash`。它用 curl 下载最新的 .dmg（curl 下载的文件没有隔离标记，打开时不会说“已损坏”），挂载后把 Shadowing.app 复制进“应用程序”（替换旧版、先关掉正在运行的），校验签名（只认 Shadowing 自己的证书，哈希写在脚本里）再打开。安装一节的命令框和 README、Release 说明里都用这一行。`vercel.json` 让它以 `text/plain` 返回，浏览器里能直接看内容。
+- `install.sh`：一键安装脚本，用户在终端运行 `curl -fsSL https://shadowing.nihongo.day/install.sh | bash`。它用 curl 下载最新的 .dmg，挂载后把 Shadowing.app 复制进“应用程序”（替换旧版、先关掉正在运行的），校验签名（只认个人团队 63863YLGMS 的 Developer ID 和之前的自签证书，都写在脚本里）再打开。安装一节的命令框和 README、Release 说明里都用这一行。`vercel.json` 让它以 `text/plain` 返回，浏览器里能直接看内容。
 - `api/feedback.mjs`（线上是 `POST /api/feedback`）：接收应用里写的意见反馈，在私有仓库 `mxggle/shadowing-feedback` 里开成一条 issue
   （标签是来源 `feedback` / `card-3days` 和 `app:macos` / `app:windows`）。应用从 Rust 发送（`src-tauri/src/feedback.rs`），不经过网页界面。
   它是 Vercel 的 Node.js 函数：`api/` 里文件名不以 `_` 开头的文件都会成为一个地址，所以这里只放这一个。

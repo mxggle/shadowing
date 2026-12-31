@@ -854,10 +854,10 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <li><h3>Download installer</h3><p><a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">Download the latest release</a> (~12 MB).</p></li>
         <li><h3>Drag to Applications</h3><p>Open the downloaded .dmg and drag Shadowing into your Applications folder.</p></li>
         <li>
-          <h3>Gatekeeper or “App is damaged” prompt</h3>
-          <p>The app is not yet notarized by Apple, so macOS may show a warning or say the file is “damaged” (it isn't). Press ⌘ Space to open Terminal, paste this command, and press Enter to install and launch directly:</p>
+          <h3>First launch</h3>
+          <p>The app is signed with an Apple Developer ID and notarized by Apple. Open it from Applications, and choose Open when macOS asks about an app downloaded from the internet.</p>
+          <p>Or skip the first two steps: paste this command into Terminal and press Enter to install directly:</p>
           <div class="cmd"><code id="cmd">curl -fsSL https://shadowing.nihongo.day/install.sh | bash</code><button id="copy" type="button">Copy</button></div>
-          <p>You can also use this one-liner to install directly without downloading the .dmg manually.</p>
         </li>
         <li><h3>Automatic updates</h3><p>The app notifies you when updates are ready. Review release notes and install with one click. Release binaries are cryptographically verified before launch.</p></li>
       </ol>

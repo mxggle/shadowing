@@ -854,10 +854,10 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
         <li><h3>下載安裝檔</h3><p>點擊此處<a href="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg">下載最新版本</a>，大小約 12 MB。</p></li>
         <li><h3>拖移至「應用程式」</h3><p>按兩下載回的 .dmg 檔案，在打開的視窗中將 Shadowing 拖移至「應用程式」檔案夾。</p></li>
         <li>
-          <h3>無法開啟或顯示「已損毀」時</h3>
-          <p>應用程式尚未進行 Apple 公證，透過瀏覽器下載的軟體可能遭系統 Gatekeeper 攔截，偶爾會顯示「已損毀」，但檔案本身完全正常。請按 ⌘ 空白鍵開啟「終端機」，貼上下列指令並按 Enter，系統便會自動下載、安裝至「應用程式」檔案夾並直接開啟，往後直接按兩下即可啟動：</p>
+          <h3>首次開啟</h3>
+          <p>應用程式已具備 Apple Developer ID 簽章並通過 Apple 公證，在「應用程式」檔案夾中按兩下即可開啟。macOS 提示這是從網際網路下載的應用程式時，請按「打開」。</p>
+          <p>你也可以略過前兩步，在「終端機」貼上下列指令並按 Enter 直接安裝：</p>
           <div class="cmd"><code id="cmd">curl -fsSL https://shadowing.nihongo.day/install.sh | bash</code><button id="copy" type="button">複製</button></div>
-          <p>你也可以直接執行此指令，略過前兩步直接完成安裝。</p>
         </li>
         <li><h3>日後自動更新</h3><p>推出新版本時應用程式會主動提醒，查閱更新說明後輕點即可更新完成，安裝檔皆預先通過簽名校驗。</p></li>
       </ol>

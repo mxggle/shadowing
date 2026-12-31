@@ -4,8 +4,7 @@
 #
 #   curl -fsSL https://shadowing.nihongo.day/install.sh | bash
 #
-# 为什么要这样装：应用还没有 Apple 公证，浏览器下载的安装包会被打上“隔离”标记，macOS 打开时就可能说“已损坏”。
-# curl 下载的文件没有这个标记，所以这样装好就能直接打开。脚本不改任何系统设置，再运行一次就是重新安装最新版。
+# 也可以在官网下载 .dmg 手动安装，应用有 Apple Developer ID 签名和公证。脚本不改任何系统设置，再运行一次就是重新安装最新版。
 # 测试用：SHADOWING_INSTALL_DIR=<文件夹> 装到别处；SHADOWING_NO_LAUNCH=1 不关掉正在运行的应用、装完也不打开。
 #
 # 整个脚本放在 main 里、最后一行才调用：下载到一半断了的话什么都不会执行。

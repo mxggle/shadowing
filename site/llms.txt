@@ -35,7 +35,7 @@ Site in Simplified Chinese (default), Traditional Chinese, English, Japanese and
 
 - [macOS (Apple Silicon) .dmg](https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg)
 - [Windows (x64) installer](https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-windows-x64-setup.exe)
-- macOS one-line install (the app isn't notarized; this avoids the "damaged" warning): `curl -fsSL https://shadowing.nihongo.day/install.sh | bash`
+- macOS one-line install (optional; the app is signed with an Apple Developer ID and notarized, so the .dmg opens normally): `curl -fsSL https://shadowing.nihongo.day/install.sh | bash`
 
 ## Optional
 
