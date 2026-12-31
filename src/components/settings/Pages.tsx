@@ -1,9 +1,9 @@
 // The settings pages that are mostly rows: 通用, AI 功能 and 关于 (快捷键 and 插件 have their own files).
 import { getVersion } from "@tauri-apps/api/app";
-import { AlertTriangle, ChevronDown } from "lucide-react";
+import { AlertTriangle, ChevronDown, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { featureReady, setupKey } from "../../lib/aiReady";
-import type { Appearance, Feature } from "../../lib/api";
+import { api, type Appearance, type Feature } from "../../lib/api";
 import { t, tk } from "../../lib/i18n";
 import { isWindows } from "../../lib/platform";
 import { useApp } from "../../store";
@@ -142,6 +142,12 @@ export function AboutPage() {
           action={t("写反馈")}
           onClick={() => useApp.getState().setFeedbackOpen(true)}
         />
+        <Row title={t("作者：{author}", { author: "@szyproto" })}>
+          <Button onClick={() => void api.support.openAuthorX().catch(() => {})}>
+            X
+            <ExternalLink size={12} strokeWidth={1.75} className="text-muted" />
+          </Button>
+        </Row>
       </Group>
       <SupportCard className="mt-6" />
     </>

@@ -876,6 +876,8 @@ export const api = {
   support: {
     /** Opens Buy Me a Coffee in the browser; Rust has the link (src-tauri/src/support.rs). */
     open: () => invoke<void>("support_open"),
+    /** Opens the author's fixed X profile in the browser. */
+    openAuthorX: () => invoke<void>("support_open_author_x"),
   },
   plugins: {
     list: () => invoke<PluginInfo[]>("plugins_list"),
