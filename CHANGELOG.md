@@ -3,6 +3,11 @@
 这里记录每个版本对使用者可见的变化。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.35.3] - 2026-12-31
+
+### 新增
+- 在「关于」中点击 @szyproto 即可打开开发者的 X 主页。
+
 ## [0.35.2] - 2026-12-30
 
 ### 新增
