@@ -13,9 +13,10 @@
 set -eEuo pipefail
 
 URL="https://github.com/mxggle/shadowing/releases/latest/download/Shadowing-macos-arm64.dmg"
-# 只装用 Shadowing 自己的证书签名的应用（scripts/release-assets.sh 用的“Shadowing Code Signing”，有效期到 2036 年；
-# H"…" 是它的 SHA-1）。安装包万一被换掉，这里会拒绝，而不是绕过系统检查把它装上打开。换签名证书时这里要一起改。
-REQ='identifier "dev.shadowing.app" and certificate leaf = H"07bf6eb3d5708fe1a8501e95f0e576ff9c0eb848"'
+# 只装 Shadowing 自己签名的应用，两种都认：开发者的 Apple Developer ID（团队 63863YLGMS，0.35.2 起的公证版），
+# 和之前用的自签证书“Shadowing Code Signing”（有效期到 2036 年；H"…" 是它的 SHA-1）。安装包万一被换掉，
+# 这里会拒绝，而不是绕过系统检查把它装上打开。换签名证书时这里要一起改。
+REQ='identifier "dev.shadowing.app" and (certificate leaf = H"07bf6eb3d5708fe1a8501e95f0e576ff9c0eb848" or (anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "63863YLGMS"))'
 
 if [ -t 1 ]; then B=$'\033[1m' R=$'\033[31m' G=$'\033[32m' N=$'\033[0m'; else B="" R="" G="" N=""; fi
 step() { printf '%s==>%s %s\n' "$B" "$N" "$*"; }
