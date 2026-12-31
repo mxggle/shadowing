@@ -4,6 +4,11 @@ Changes in each version that people using the app can see. The format follows [K
 and versions follow [Semantic Versioning](https://semver.org/).
 This is the English copy of [CHANGELOG.md](CHANGELOG.md) (Chinese): every version is in both.
 
+## [0.35.3] - 2026-12-31
+
+### Added
+- Open the developer’s X profile by selecting @szyproto in About.
+
 ## [0.35.2] - 2026-12-30
 
 ### Added
